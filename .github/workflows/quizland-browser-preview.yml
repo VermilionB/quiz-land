@@ -219,10 +219,13 @@ jobs:
           node scripts/quizland-temperament-smoke.mjs
           node --test scripts/quizland-joke-iq-model.test.mjs
           node scripts/quizland-joke-iq-smoke.mjs
+          node scripts/quizland-filter-smoke.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: quizland-demo-mobile-screenshot
-          path: ${{ runner.temp }}/quizland-demo-mobile.png
+          path: |
+            ${{ runner.temp }}/quizland-demo-mobile.png
+            ${{ runner.temp }}/quizland-demo-filters.png
           retention-days: 7
       - uses: actions/upload-artifact@v4
         with:

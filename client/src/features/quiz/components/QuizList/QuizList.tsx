@@ -6,16 +6,18 @@ import { useQuizListQuery } from '@/features/quiz/services/useQuizListQuery.ts';
 import { IntersectingWrapper } from '@/shared/components/IntersectingWrapper';
 import { Loader } from '@/shared/components/Loader';
 import type { TQuiz, TQuizListType } from '@/shared/types/quiz';
+import type { QuizFilters } from '@/shared/types/quiz-filter';
 
 import styles from './QuizList.module.css';
 
 interface IProps {
   listKey: string;
-  params?: { type: TQuizListType };
+  params?: { type: TQuizListType; filters?: QuizFilters };
+  emptyAction?: ReactNode;
   renderItem: (value: { data: TQuiz; index: number }) => ReactNode;
 }
 
-export const QuizList = ({ listKey, params = { type: 'public' }, renderItem }: IProps) => {
+export const QuizList = ({ listKey, params = { type: 'public' }, renderItem, emptyAction }: IProps) => {
   const { isLoading, data, isFetchingNextPage, fetchNextPage, hasNextPage } =
     useQuizListQuery(params);
 
@@ -73,6 +75,7 @@ export const QuizList = ({ listKey, params = { type: 'public' }, renderItem }: I
         <div className={styles.empty}>
           <div className={styles.emptyImage} />
           <p className={styles.emptyTitle}>Ничего не найдено</p>
+          {emptyAction}
         </div>
       )}
     </div>

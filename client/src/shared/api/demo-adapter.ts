@@ -1,6 +1,7 @@
 import type { AxiosAdapter } from 'axios';
 import type { TQuiz, TQuizAnswer, TQuizSession, TSessionCompleted } from '@/shared/types/quiz';
 import { buildUrl } from '@/shared/utils/buildUrl';
+import { matchesDemoFilters } from './demo-quiz-topics';
 import seeds from './demo-quizzes.json';
 import jokeIq from './demo-joke-iq.json';
 import { JOKE_IQ_ART, jokeIqSceneArt, scoreJokeIq, type JokeIqOutcome } from './demo-joke-iq-model';
@@ -137,8 +138,9 @@ export const demoAdapter: AxiosAdapter = async (config) => {
       const list = records
         .filter(q => type === 'my' ? q.authorId === identity.id : type === 'shared' ? false :
           type === 'progress' ? !!latest(q.id) : type === 'completed' ? [...sessions.values()].some(s => s.quizId === q.id && s.status === 'COMPLETED') : q.isPublic)
+        .filter(q => matchesDemoFilters(q, params))
         .map(q => ({ ...q, sessions: [...sessions.values()].reverse().filter(s => s.quizId === q.id).slice(0, 1) }));
-      result = list.slice((page - 1) * limit, page * limit);
+      result = params.demoCount === '1' ? list.length : list.slice((page - 1) * limit, page * limit);
     }
   } else if (entity === 'quiz' && ['post', 'patch'].includes(method)) {
     const existing = action ? getQuiz(action) : undefined;

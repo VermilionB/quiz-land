@@ -30,6 +30,32 @@
     }
   },
   "filter": {
+    "demo": {
+      "title": "Filters",
+      "reset": "Reset",
+      "resetAll": "Reset filters",
+      "show": "Show quizzes",
+      "counting": "Counting quizzes…",
+      "topicsLabel": "Topics",
+      "topicsHint": "Choose one or more",
+      "formatLabel": "Format",
+      "topics": {
+        "people": "Psychology & people",
+        "emotions": "Emotions & habits",
+        "geography": "Geography & travel",
+        "learning": "Science & learning",
+        "logic": "Logic & numbers",
+        "culture": "Culture & creativity"
+      },
+      "formats": {
+        "all": "All",
+        "profile": "Profile tests",
+        "trivia": "Trivia",
+        "scale": "Scored Q-tests"
+      },
+      "match_one": "{{count}} quiz found",
+      "match_other": "{{count}} quizzes found"
+    },
     "title": "Search for quizzes",
     "clear": "clear",
     "search": "Search"
