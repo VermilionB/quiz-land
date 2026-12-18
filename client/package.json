@@ -38,7 +38,7 @@
     "react-dom": "^19.2.0",
     "react-hook-form": "^7.67.0",
     "react-i18next": "^16.3.5",
-    "react-light-sheet": "^1.0.18",
+    "react-light-sheet": "file:vendor/react-light-sheet-1.3.50.tgz",
     "react-router": "^7.9.5",
     "react-simple-wysiwyg": "^3.4.1",
     "tailwind-merge": "^3.4.0",

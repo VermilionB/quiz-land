@@ -15,7 +15,25 @@ try {
   });
   await page.addInitScript(() => localStorage.setItem('show-intro', 'false'));
   await page.goto(new URL('#/quizzes', base).href);
-  await page.getByRole('button', { name: 'Фильтры', exact: true }).click();
+  const trigger = page.getByRole('button', { name: 'Фильтры', exact: true });
+  await trigger.focus();
+  await page.keyboard.press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Фильтры', exact: true });
+  await dialog.waitFor();
+  assert.equal(await dialog.getAttribute('aria-modal'), 'true');
+  assert.equal(await dialog.getByRole('button', { name: 'Закрыть', exact: true }).isVisible(), true);
+  for (const key of ['Tab', 'Shift+Tab', 'Shift+Tab', 'Tab']) {
+    await page.keyboard.press(key);
+    assert.equal(await dialog.evaluate(el => el.contains(document.activeElement)), true, 'focus stays in the sheet');
+  }
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({ state: 'hidden' });
+  assert.equal(await trigger.evaluate(el => document.activeElement === el), true, 'focus restored to filter trigger');
+  await page.keyboard.press('Enter');
+  await dialog.waitFor();
+  await dialog.getByRole('button', { name: 'Закрыть', exact: true }).click();
+  await dialog.waitFor({ state: 'hidden' });
+  await trigger.click();
   const count = (s) => page.getByText(s, { exact: true }).waitFor();
   const topic = (s) => page.getByRole('button', { name: s, exact: true });
   const format = (s) => page.getByRole('radio', { name: s, exact: true });

@@ -31,6 +31,8 @@
     }
   },
   "filter": {
+    "close": "Закрыть",
+    "drawerLabel": "Диалог",
     "demo": {
       "title": "Фильтры",
       "reset": "Сбросить",

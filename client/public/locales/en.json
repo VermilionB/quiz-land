@@ -30,6 +30,8 @@
     }
   },
   "filter": {
+    "close": "Close",
+    "drawerLabel": "Dialog",
     "demo": {
       "title": "Filters",
       "reset": "Reset",
