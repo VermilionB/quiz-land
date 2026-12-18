@@ -74,7 +74,10 @@ jobs:
             });
             await page.goto(url);
             const badge = page.getByText('Демо · без сервера', { exact: true });
-          await badge.waitFor();
+          await badge.waitFor().catch(async error => {
+            console.error('Browser startup diagnostics', await page.locator('body').innerText(), faults, network);
+            throw error;
+          });
           const rect = await badge.boundingBox();
           if (!rect || rect.height > 24 || rect.width > 200) throw new Error('Demo badge is too large');
           if (new Set(quizzes.map(q => q.slug)).size !== 20) throw new Error('Expected 20 distinct demo quizzes');
