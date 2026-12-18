@@ -205,9 +205,36 @@ jobs:
                   test.ack === events.some(e => e.name === 'web_app_expand')) {
                 throw new Error('Wrong fullscreen on ' + test.platform + ' ' + test.version + ': ' + JSON.stringify(events));
               }
+              if (test.platform === 'ios') {
+                const signed = new URLSearchParams(initData);
+                signed.set('start_param', 'ql_demo_quiz_q-joke-iq');
+                const freshLaunch = new URLSearchParams(launch);
+                freshLaunch.set('tgWebAppData', signed.toString());
+                // Init data overrides a competing public query value.
+                await native.goto(url + '?tgWebAppStartParam=ql_demo_quiz_logic-sprint#' + freshLaunch);
+                await native.waitForURL(/#\/quiz\/q-joke-iq$/);
+                await native.getByRole('button', { name: 'Начать', exact: true }).waitFor();
+                await native.waitForFunction(() => window.__nativeEvents.some(e => e.name === 'web_app_ready'));
+
+                freshLaunch.set('tgWebAppData', initData.toString());
+                freshLaunch.set('tgWebAppStartParam', 'ql_demo_quiz_no-such-quiz');
+                await native.goto(url + '?case=unknown#' + freshLaunch);
+                await native.waitForURL(/#\/quizzes$/);
+
+                freshLaunch.set('tgWebAppStartParam', 'ql_demo_quiz_q-four-modes');
+                await native.goto(url + '?case=published#' + freshLaunch);
+                await native.waitForURL(/#\/quiz\/q-four-modes$/);
+                await native.getByRole('button', { name: 'Начать', exact: true }).waitFor();
+              }
               console.log('Native bridge case passed:', test.platform, test.version);
               await native.close();
             }
+            await page.goto(url + '?tgWebAppStartParam=ql_demo_quiz_q-joke-iq#/' + 'quiz/' + sample.slug);
+            await page.getByText(sample.title, { exact: true }).first().waitFor();
+            if (!page.url().endsWith('#/quiz/' + sample.slug)) throw new Error('Explicit Pages link was overridden');
+            await page.goto(url + '?tgWebAppStartParam=ql_demo_quiz_q-joke-iq');
+            await page.waitForURL(/#\/quiz\/q-joke-iq$/);
+            await page.getByRole('button', { name: 'Начать', exact: true }).waitFor();
             if (await page.evaluate(() => document.fullscreenElement !== null)) throw new Error('Browser demo must not enter fullscreen');
             if (network.length || faults.length) throw new Error('Bridge test made external/API requests or threw: ' + [...network, ...faults]);
             console.log('Verified simulated Telegram iOS and Android bridge: ready, fullscreen + fallback, haptics and serverless demo.');
@@ -222,6 +249,7 @@ jobs:
           node scripts/quizland-filter-smoke.mjs
           command -v pdftoppm >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
           node scripts/quizland-export-smoke.mjs
+          node --test scripts/quizland-links.test.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: quizland-demo-mobile-screenshot

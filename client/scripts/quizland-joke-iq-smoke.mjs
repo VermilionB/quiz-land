@@ -54,7 +54,18 @@ try {
     assert.equal(await result.getByText(bank.questions[0].rationale, { exact: true }).count(), 1);
     await result.getByRole('button', { name: 'Поделиться результатом', exact: true }).click();
     const share = await page.evaluate(() => window.__shareValue);
-    assert.equal(new URL(share.url).hash, '#/quiz/' + bank.slug);
+    assert.equal(share.url, 'https://t.me/simple_quizz_bot/app?startapp=ql_demo_quiz_' + bank.slug);
+    if (!n) {
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async value => { window.__clipboard = value; } } });
+      });
+      page.once('dialog', dialog => dialog.accept());
+      await result.getByRole('button', { name: 'Поделиться результатом', exact: true }).click();
+      const copied = await page.evaluate(() => window.__clipboard);
+      assert.equal(copied.split('\n').at(-1), share.url);
+      assert.doesNotMatch(copied, /completed\/|submittedOption|telegram_id/);
+    }
     assert.match(share.text, /игровых баллов/);
     assert.match(share.text, /не IQ/);
     assert.deepEqual(failures, []);

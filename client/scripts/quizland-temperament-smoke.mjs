@@ -78,7 +78,7 @@ try {
     assert.equal(await result.locator('details').first().locator('li').count(), 8);
     await result.getByRole('button', { name: 'Поделиться результатом', exact: true }).click();
     const share = await page.evaluate(() => window.__shareValue);
-    assert.equal(new URL(share.url).hash, '#/quiz/' + data.slug);
+    assert.equal(share.url, 'https://t.me/simple_quizz_bot/app?startapp=ql_demo_quiz_' + data.slug);
     assert.ok(share.text);
     assert.doesNotMatch(share.text, /из 8|submittedOption|results?\//i);
     assert.deepEqual(failures, []);
