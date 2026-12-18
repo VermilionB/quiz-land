@@ -154,6 +154,7 @@ jobs:
                 ['user', JSON.stringify({ id: 2147483000, first_name: 'Bridge Test' })],
                 ['auth_date', String(Math.floor(Date.now() / 1000))],
                 ['hash', '0000000000000000000000000000000000000000000000000000000000000000'],
+              ['signature', 'CI_ONLY_SYNTHETIC_SIGNATURE'],
               ]);
               const launch = new URLSearchParams([
                 ['tgWebAppPlatform', test.platform],
@@ -162,7 +163,10 @@ jobs:
                 ['tgWebAppData', initData.toString()],
               ]);
               await native.goto(url + '#' + launch);
-              await native.getByText('Демо · без сервера', { exact: true }).waitFor();
+              await native.getByText('Демо · без сервера', { exact: true }).waitFor({ timeout: 10000 }).catch(async error => {
+              console.error('Native startup diagnostics', test, await native.locator('body').innerText(), await native.evaluate(() => window.__nativeEvents), faults);
+              throw error;
+            });
               await native.waitForFunction(() => window.__nativeEvents.some(e => e.name === 'web_app_ready'));
               if (test.full) {
                 await native.waitForFunction(() => window.__nativeEvents.some(e => e.name === 'web_app_request_fullscreen'));

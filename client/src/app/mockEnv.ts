@@ -1,15 +1,27 @@
-import { emitEvent, isTMA, mockTelegramEnv } from '@tma.js/sdk-react';
+import { emitEvent, mockTelegramEnv, request, retrieveLaunchParams } from '@tma.js/sdk-react';
 
 const demo = import.meta.env.VITE_QUIZLAND_DEMO === '1';
 const supportsBrowserFallback = demo || import.meta.env.DEV;
 
 async function hasNativeMiniAppBridge() {
-  if (!isTMA()) return false;
+  // Some browser shells can expose a native-looking object without launch data.
+  try {
+    retrieveLaunchParams();
+  } catch {
+    return false;
+  }
   const { TelegramWebviewProxy } = window as Window & {
     TelegramWebviewProxy?: { postEvent?: unknown };
   };
-  return typeof TelegramWebviewProxy?.postEvent === 'function'
-    || await isTMA('complete', { timeout: 1000 });
+  if (typeof TelegramWebviewProxy?.postEvent === 'function') return true;
+  if (window.self === window.top) return false;
+
+  try {
+    await request('web_app_request_theme', 'theme_changed', { timeout: 1000 });
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // The demo data adapter remains local even when the genuine Telegram bridge is used.
