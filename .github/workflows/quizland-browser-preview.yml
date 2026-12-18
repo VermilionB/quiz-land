@@ -188,6 +188,7 @@ jobs:
                   test.ack === events.some(e => e.name === 'web_app_expand')) {
                 throw new Error('Wrong fullscreen on ' + test.platform + ' ' + test.version + ': ' + JSON.stringify(events));
               }
+              console.log('Native bridge case passed:', test.platform, test.version);
               await native.close();
             }
             if (await page.evaluate(() => document.fullscreenElement !== null)) throw new Error('Browser demo must not enter fullscreen');

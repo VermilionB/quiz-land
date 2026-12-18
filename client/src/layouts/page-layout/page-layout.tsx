@@ -28,6 +28,7 @@ export function PageLayout({
     setNavigationVisible(withNavigation);
 
     if (back) {
+      if (!backButton.show.isAvailable()) return;
       backButton.show();
       return backButton.onClick(() => {
         if (backCallback) {
@@ -38,7 +39,7 @@ export function PageLayout({
       });
     }
 
-    backButton.hide();
+    backButton.hide.ifAvailable();
     // eslint-disable-next-line
   }, [back, backCallback, withNavigation]);
 
