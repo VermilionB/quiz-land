@@ -1,11 +1,15 @@
 import type { AxiosAdapter } from 'axios';
 import type { TQuiz, TQuizAnswer, TQuizSession, TSessionCompleted } from '@/shared/types/quiz';
 import seeds from './demo-quizzes.json';
+import temperament from './demo-temperament.json';
+import { scoreTemperament, TEMPERAMENT_ASSETS, temperamentQuestionAsset, type TemperamentResult } from './demo-temperament-model';
+
+type DemoCompleted = TSessionCompleted & { demoTemperament?: TemperamentResult };
 
 const today = new Date().toISOString();
 const identity = { id: 'demo-user', username: 'quizland_demo', avatar: '' };
 const author = { id: 'demo-quizland', username: 'Quizland', avatar: '' };
-const records: TQuiz[] = seeds.quizzes.map((seed) => ({
+const records: TQuiz[] = seeds.quizzes.map((seed): TQuiz => ({
   id: seed.slug, title: seed.title, description: seed.description,
   poster: `demo-covers/${seed.slug}.webp`, authorId: author.id, author, isPublic: true,
   category: '', resultPositive: seed.type === 'knowledge', timeLimit: 0, timeLimitChoice: false,
@@ -13,7 +17,7 @@ const records: TQuiz[] = seeds.quizzes.map((seed) => ({
   scoringAlgorithm: seed.type === 'knowledge' ? 'STRICT_MATCH' : 'WEIGHTED_SCALE',
   resultNotice: seed.type === 'assessment' ? 'Развлекательный тест, не медицинская оценка.' : undefined,
   results: seed.scoring?.bands.map(b => ({ from: b.min, to: b.max, title: b.title, text: `${b.title}. ${b.description}` })),
-  questions: seed.questions.map((q, order) => ({
+  questions: seed.questions.map((q, order): TQuiz['questions'][number] => ({
     id: q.id, order, text: q.prompt, quizId: seed.slug, type: 'SINGLE_CHOICE',
     field: 'TEXT', weight: 1, image: null,
     options: q.options.map((o, i) => ({
@@ -23,6 +27,24 @@ const records: TQuiz[] = seeds.quizzes.map((seed) => ({
     })),
   })),
 }));
+records.unshift({
+  id: temperament.slug, title: temperament.title,
+  description: `${temperament.subtitle}\n\n${temperament.intro}\n\n${temperament.disclaimer}`,
+  poster: `${TEMPERAMENT_ASSETS}/cover.webp`, authorId: author.id, author, isPublic: true,
+  category: '', resultPositive: false, timeLimit: 0, timeLimitChoice: false,
+  createdAt: today, updatedAt: today, scoringAlgorithm: 'PERSONALITY_TEST',
+  resultNotice: temperament.disclaimer,
+  questionCategories: temperament.archetypes.map(item => ({ id: item.id, text: item.title })),
+  categoriesCounts: Object.fromEntries(temperament.archetypes.map(item => [item.id, temperament.questions.length])),
+  questions: temperament.questions.map((question, order) => ({
+    id: question.id, order, text: question.prompt, quizId: temperament.slug, type: 'SINGLE_CHOICE',
+    field: 'TEXT', weight: 1, image: temperamentQuestionAsset(order),
+    options: question.options.map((option, i) => ({
+      id: option.id, order: i, text: option.text, questionId: question.id,
+      isCorrect: false, weight: null, image: null, category: option.category,
+    })),
+  })),
+});
 const sessions = new Map<string, TQuizSession>();
 const files = new Map<string, string>();
 let language = 'ru';
@@ -38,8 +60,20 @@ const getSession = (id?: string): TQuizSession => {
 };
 const latest = (id: string) => [...sessions.values()].reverse().find(s => s.quizId === id && s.status === 'IN_PROGRESS');
 const unwrapAsset = (v?: string) => (v ? files.get(v) || v : 'demo-poster.svg');
-const completed = (s: TQuizSession): TSessionCompleted => {
+const completed = (s: TQuizSession): DemoCompleted => {
   const quiz = getQuiz(s.quizId);
+  if (quiz.id === temperament.slug) {
+    const outcome = scoreTemperament(temperament, s.userAnswers || []);
+    return {
+      id: s.id, userId: s.userId, quizId: s.quizId, scoringAlgorithm: s.scoringAlgorithm, quiz,
+      score: null, timeSpentSeconds: s.timeSpentSeconds, feedbackNotice: outcome.disclaimer,
+      feedback: outcome.take || null, finalCategory: outcome.title,
+      categoryStatistic: outcome.counts.map(item => ({
+        id: item.id, title: item.title, value: item.votes, count: outcome.total,
+      })),
+      demoTemperament: outcome,
+    };
+  }
   return {
     id: s.id, userId: s.userId, quizId: s.quizId, scoringAlgorithm: s.scoringAlgorithm, quiz,
     score: s.score, timeSpentSeconds: s.timeSpentSeconds, feedbackNotice: quiz.resultNotice || null,
@@ -123,6 +157,10 @@ export const demoAdapter: AxiosAdapter = async (config) => {
     const session = getSession(data.sessionId);
     const q = getQuiz(session.quizId).questions.find(q => q.id === data.questionId);
     if (session.status !== 'IN_PROGRESS' || !q) throw new Error('Нет активного вопроса');
+    if (session.quizId === temperament.slug && (
+      !Array.isArray(data.submittedOptionIds) || data.submittedOptionIds.length !== 1 ||
+      !q.options.some(option => option.id === data.submittedOptionIds[0])
+    )) throw new Error('На каждый вопрос выбери ровно один вариант.');
     const answer: TQuizAnswer = {
       id: crypto.randomUUID(), sessionId: session.id, questionId: q.id,
       submittedOptionIds: Array.isArray(data.submittedOptionIds) ? data.submittedOptionIds.filter((v: unknown) => q.options.some(o => o.id === v)) : [],
@@ -136,7 +174,9 @@ export const demoAdapter: AxiosAdapter = async (config) => {
     session.timeSpentSeconds = Math.max(session.timeSpentSeconds, Number(data.seconds) || 0); result = true;
   } else if (entity === 'quiz-session' && action === 'complete' && method === 'post') {
     const session = getSession(id); const quiz = getQuiz(session.quizId);
-    session.score = quiz.questions.reduce((score, q) => {
+    if (quiz.id === temperament.slug && session.status !== 'IN_PROGRESS') throw new Error('Тест не активен.');
+    const temperamentResult = quiz.id === temperament.slug ? completed(session) : null;
+    session.score = temperamentResult ? null : quiz.questions.reduce((score, q) => {
       const answer = session.userAnswers?.find(a => a.questionId === q.id);
       if (!answer) return score;
       const selected = q.options.filter(o => answer.submittedOptionIds.includes(o.id));
@@ -145,7 +185,7 @@ export const demoAdapter: AxiosAdapter = async (config) => {
       return score + (selected.length > 0 && selected.length === q.options.filter(o => o.isCorrect).length && selected.every(o => o.isCorrect) ? 1 : 0);
     }, 0);
     session.status = 'COMPLETED'; session.completedAt = new Date().toISOString();
-    result = { ...session, ...completed(session) };
+    result = { ...session, ...(temperamentResult || completed(session)) };
   } else if (entity === 'quiz-session' && action === 'completed' && method === 'get') {
     const session = getSession(id);
     if (session.status !== 'COMPLETED') throw new Error('Тест не завершён');

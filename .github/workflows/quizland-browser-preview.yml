@@ -198,6 +198,8 @@ jobs:
             await browser.close();
           }
           JS
+          node --test scripts/quizland-temperament-model.test.mjs
+          node scripts/quizland-temperament-smoke.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: quizland-demo-mobile-screenshot

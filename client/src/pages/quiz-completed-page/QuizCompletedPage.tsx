@@ -7,12 +7,14 @@ import { Button } from '@/shared/components/Button';
 import { Description } from '@/shared/components/Description';
 import { LazyImage } from '@/shared/components/LazyImage';
 import { Time } from '@/shared/components/Time';
-import { ALGORITHMS_WITH_SCORE } from '@/shared/constants';
+import type { TemperamentResult as DemoTemperamentOutcome } from '@/shared/api/demo-temperament-model';
+import { ALGORITHMS_WITH_SCORE, IS_DEMO } from '@/shared/constants';
 import type { TSessionCompleted } from '@/shared/types/quiz';
 import { buildUrl } from '@/shared/utils/buildUrl';
 
 import { ProgressBar } from './components/ProgressBar';
 import { ResultBars } from './components/ResultBars';
+import { TemperamentResult } from './components/TemperamentResult';
 import styles from './QuizCompletedPage.module.css';
 
 interface IProps {
@@ -21,6 +23,10 @@ interface IProps {
 
 export default function QuizCompletedPage({ sessionData }: IProps) {
   const { data: userData } = useUserQuery();
+  if (IS_DEMO) {
+    const { demoTemperament } = sessionData as TSessionCompleted & { demoTemperament?: DemoTemperamentOutcome };
+    if (demoTemperament) return <TemperamentResult outcome={demoTemperament} quizId={sessionData.quizId} />;
+  }
 
   const {
     id,
