@@ -22,14 +22,21 @@ await page.route('**/*', route => {
 await page.addInitScript(() => {
   Object.defineProperty(navigator, 'share', { configurable: true, value: async args => { window.sharePayload = args; } });
 });
-await page.goto(app);
 const language = page.locator('select').filter({ has: page.locator('option[value="vi"]') });
 try {
   for (const lang of ['vi', 'en', 'ru']) {
+    await page.goto(app + '#/profile');
+    await language.waitFor();
+    assert.equal(await language.count(), 1, 'Expected one language selector in the profile');
     await language.selectOption(lang);
     await page.waitForFunction(lang => document.documentElement.lang === lang, lang);
     const ui = tr(lang);
+    await page.goto(app + '#/');
     await page.getByText(ui.quizUi.demoBadge, { exact: true }).waitFor();
+    assert.equal(await language.count(), 0, 'The language selector must not be on the home screen');
+    await page.goto(app + '#/quizzes');
+    await page.getByText(ui.quizzes_page.title, { exact: true }).waitFor();
+    assert.equal(await language.count(), 0, 'The language selector must not be in the catalog');
     const quizzes = read('demo-quizzes', lang).quizzes;
     const iq = read('demo-joke-iq', lang);
     const profile = read('demo-temperament', lang);
@@ -37,6 +44,7 @@ try {
       await page.goto(app + '#/quiz/' + quiz.slug);
       await page.getByText(quiz.title, { exact: true }).first().waitFor();
       await page.getByRole('button', { name: ui.quizUi.start, exact: true }).waitFor();
+      assert.equal(await language.count(), 0, 'The language selector must not be on a quiz intro');
     }
     if (lang !== 'ru') {
       for (const quiz of [quizzes[0], quizzes.find(q => q.type === 'assessment'), iq, profile]) {
@@ -58,16 +66,15 @@ try {
         assert.equal(share.url, 'https://t.me/simple_quizz_bot/app?startapp=ql_demo_quiz_' + quiz.slug);
         assert.doesNotMatch(share.text, /[А-Яа-яЁё]/u);
       }
-      // The selector also works from the library, not merely after a reload.
+      // The catalog remains in the selected language, including after reload.
       await page.goto(app + '#/quizzes');
       await page.getByText(ui.quizzes_page.title, { exact: true }).waitFor();
       await page.getByText(iq.title, { exact: true }).first().waitFor();
       await page.reload();
       await page.getByText(iq.title, { exact: true }).first().waitFor();
     }
-    await page.goto(app + '#/');
   }
   assert.deepEqual(network, []);
   assert.deepEqual(errors, []);
-  console.log('Verified 66 localized quiz intros, 8 complete localized sessions, language persistence and Telegram shares.');
+  console.log('Verified 66 localized quiz intros, 8 complete localized sessions, profile-only selection, persistence and Telegram shares.');
 } finally { await browser.close(); }

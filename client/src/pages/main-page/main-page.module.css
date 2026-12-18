@@ -39,5 +39,3 @@
 .demo .actions {
   gap: 0.5rem;
 }
-
-.demoToolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; }

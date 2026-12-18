@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 
 import { UserWelcome } from '@/features/user';
 import { PageLayout } from '@/layouts/page-layout';
-import { DemoLanguage } from '@/shared/components/DemoLanguage';
 import { Button } from '@/shared/components/Button';
 import { SectionHeader } from '@/shared/components/SectionHeader';
 import { IS_DEMO, shareDemo } from '@/shared/demo-share';
@@ -26,10 +25,7 @@ export default function MainPage() {
     <PageLayout back={false}>
       <div className={IS_DEMO ? `${styles.container} ${styles.demo}` : styles.container}>
         {IS_DEMO && (
-          <div className={styles.demoToolbar}>
-            <p className={styles.demoStatus} title={t('quizUi.demoHint')}>{t('quizUi.demoBadge')}</p>
-            <DemoLanguage />
-          </div>
+          <p className={styles.demoStatus} title={t('quizUi.demoHint')}>{t('quizUi.demoBadge')}</p>
         )}
         <div className={styles.userData}>
           <UserWelcome compact={IS_DEMO} />
