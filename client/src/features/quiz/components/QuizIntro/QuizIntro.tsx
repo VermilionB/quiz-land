@@ -6,6 +6,7 @@ import { Button } from '@/shared/components/Button';
 import { Description } from '@/shared/components/Description';
 import { LazyImage } from '@/shared/components/LazyImage';
 import { APP_URL } from '@/shared/constants';
+import { IS_DEMO, shareDemo } from '@/shared/demo-share';
 import type { TQuiz } from '@/shared/types/quiz';
 import { buildUrl } from '@/shared/utils/buildUrl';
 
@@ -13,6 +14,10 @@ import styles from './QuizIntro.module.css';
 import { QuizIntroSkeleton } from './QuizIntroSkeleton';
 
 const handleShare = (id: string, quizTitle: string) => {
+  if (IS_DEMO) {
+    void shareDemo(`Пройди тест: ${quizTitle}`, id);
+    return;
+  }
   shareURL(`${APP_URL}?startapp=${id}splitstart`, `Пройди тест: ${quizTitle}`);
 };
 

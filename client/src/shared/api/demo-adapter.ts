@@ -1,0 +1,166 @@
+import type { AxiosAdapter } from 'axios';
+import type { TQuiz, TQuizAnswer, TQuizSession, TSessionCompleted } from '@/shared/types/quiz';
+import seeds from './demo-quizzes.json';
+
+const today = new Date().toISOString();
+const identity = { id: 'demo-user', username: 'quizland_demo', avatar: '' };
+const author = { id: 'demo-quizland', username: 'Quizland', avatar: '' };
+const records: TQuiz[] = seeds.quizzes.map((seed) => ({
+  id: seed.slug, title: seed.title, description: seed.description,
+  poster: 'demo-poster.svg', authorId: author.id, author, isPublic: true,
+  category: '', resultPositive: seed.type === 'knowledge', timeLimit: 0, timeLimitChoice: false,
+  createdAt: today, updatedAt: today,
+  scoringAlgorithm: seed.type === 'knowledge' ? 'STRICT_MATCH' : 'WEIGHTED_SCALE',
+  resultNotice: seed.type === 'assessment' ? 'Развлекательный тест, не медицинская оценка.' : undefined,
+  results: seed.scoring?.bands.map(b => ({ from: b.min, to: b.max, title: b.title, text: `${b.title}. ${b.description}` })),
+  questions: seed.questions.map((q, order) => ({
+    id: q.id, order, text: q.prompt, quizId: seed.slug, type: 'SINGLE_CHOICE',
+    field: 'TEXT', weight: 1, image: null,
+    options: q.options.map((o, i) => ({
+      id: q.id + '-o' + i, order: i, text: o.text, questionId: q.id,
+      isCorrect: seed.type === 'knowledge' && o.points === 1,
+      weight: seed.type === 'assessment' ? o.points : null, image: null, category: null,
+    })),
+  })),
+}));
+const sessions = new Map<string, TQuizSession>();
+const files = new Map<string, string>();
+let language = 'ru';
+const getQuiz = (id?: string): TQuiz => {
+  const quiz = records.find(q => q.id === id);
+  if (!quiz) throw new Error('Тест не найден в демо');
+  return quiz;
+};
+const getSession = (id?: string): TQuizSession => {
+  const session = id ? sessions.get(id) : undefined;
+  if (!session) throw new Error('Результаты демо доступны только в этой вкладке');
+  return session;
+};
+const latest = (id: string) => [...sessions.values()].reverse().find(s => s.quizId === id && s.status === 'IN_PROGRESS');
+const unwrapAsset = (v?: string) => (v ? files.get(v) || v : 'demo-poster.svg');
+const completed = (s: TQuizSession): TSessionCompleted => {
+  const quiz = getQuiz(s.quizId);
+  return {
+    id: s.id, userId: s.userId, quizId: s.quizId, scoringAlgorithm: s.scoringAlgorithm, quiz,
+    score: s.score, timeSpentSeconds: s.timeSpentSeconds, feedbackNotice: quiz.resultNotice || null,
+    feedback: quiz.results?.find(band => Number(band.from) <= (s.score || 0) && Number(band.to) >= (s.score || 0))?.text || null,
+  };
+};
+
+export const demoAdapter: AxiosAdapter = async (config) => {
+  const url = new URL(config.url || '/', 'https://demo.invalid');
+  const method = (config.method || 'get').toLowerCase();
+  const [entity, action, id] = url.pathname.split('/').filter(Boolean);
+  const params = { ...Object.fromEntries(url.searchParams), ...config.params };
+  const data = typeof config.data === 'string' ? JSON.parse(config.data) : config.data || {};
+  let result: unknown;
+  if (entity === 'user' && (method === 'get' || method === 'patch')) {
+    if (method === 'patch' && ['ru', 'en'].includes(data.language)) language = data.language;
+    const done = [...sessions.values()].filter(s => s.status === 'COMPLETED');
+    result = {
+      ...identity, telegram_id: '0', first_name: 'Гость', language,
+      quizzes_created: records.filter(q => q.authorId === identity.id).length,
+      quizzes_completed: done.length,
+      average_score: done.length ? Math.round(done.reduce((a, s) => a + (s.score || 0), 0) / done.length) : 0,
+      total_time_spent: done.reduce((a, s) => a + s.timeSpentSeconds, 0), joined_at: today, last_active_at: today,
+    };
+  } else if (entity === 'quiz' && method === 'get') {
+    if (action) {
+      const q = getQuiz(action);
+      result = { ...q, hasActiveSession: !!latest(q.id) };
+    } else {
+      const type = params.type;
+      const page = Math.max(1, Number(params.page) || 1);
+      const limit = Math.min(60, Math.max(1, Number(params.limit) || 15));
+      const list = records
+        .filter(q => type === 'my' ? q.authorId === identity.id : type === 'shared' ? false :
+          type === 'progress' ? !!latest(q.id) : type === 'completed' ? [...sessions.values()].some(s => s.quizId === q.id && s.status === 'COMPLETED') : q.isPublic)
+        .map(q => ({ ...q, sessions: [...sessions.values()].reverse().filter(s => s.quizId === q.id).slice(0, 1) }));
+      result = list.slice((page - 1) * limit, page * limit);
+    }
+  } else if (entity === 'quiz' && ['post', 'patch'].includes(method)) {
+    const existing = action ? getQuiz(action) : undefined;
+    if (existing && existing.authorId !== identity.id) throw new Error('Редактировать можно только свой демо-тест');
+    const quizId = existing?.id || 'local-' + crypto.randomUUID();
+    const alg = data.scoringAlgorithm === 'WEIGHTED_SCALE' ? 'WEIGHTED_SCALE' : 'STRICT_MATCH';
+    const newQuiz: TQuiz = {
+      id: quizId, title: String(data.title || 'Мой тест'), description: String(data.description || ''),
+      poster: unwrapAsset(data.poster), authorId: identity.id, author: identity, isPublic: false,
+      category: '', resultPositive: data.resultPositive ?? true, timeLimit: Number(data.timeLimit) || 0,
+      timeLimitChoice: !!data.timeLimitChoice, createdAt: existing?.createdAt ?? today, updatedAt: today,
+      scoringAlgorithm: alg, results: data.results, resultNotice: data.resultNotice,
+      questions: (Array.isArray(data.questions) ? data.questions : []).map((q: Record<string, any>, order: number) => ({
+        id: quizId + '-q' + order, order, text: String(q.text || ''), quizId,
+        type: q.type || 'SINGLE_CHOICE', field: q.field || 'TEXT', weight: 1,
+        image: q.image ? unwrapAsset(q.image) : null,
+        options: (Array.isArray(q.options) ? q.options : []).map((o: Record<string, any>, i: number) => ({
+          id: quizId + '-q' + order + '-o' + i, order: i, text: String(o.text || ''),
+          questionId: quizId + '-q' + order, isCorrect: !!o.isCorrect, weight: Number(o.weight) || null,
+          image: o.image ? unwrapAsset(o.image) : null, category: null,
+        })),
+      })),
+    };
+    if (existing) records[records.indexOf(existing)] = newQuiz;
+    else records.unshift(newQuiz);
+    result = newQuiz;
+  } else if (entity === 'quiz' && action && method === 'delete') {
+    const quiz = getQuiz(action);
+    if (quiz.authorId !== identity.id) throw new Error('Удалять можно только свой демо-тест');
+    records.splice(records.indexOf(quiz), 1); result = { success: true };
+  } else if (entity === 'quiz-session' && action === 'start' && method === 'post') {
+    const quiz = getQuiz(id);
+    const ongoing = latest(quiz.id);
+    if (data.restart && ongoing) sessions.delete(ongoing.id);
+    const session = (!data.restart && ongoing) || {
+      id: crypto.randomUUID(), createdAt: today, startedAt: today, updatedAt: today, completedAt: null,
+      userId: identity.id, quizId: quiz.id, score: null, userAnswers: [],
+      scoringAlgorithm: quiz.scoringAlgorithm, status: 'IN_PROGRESS' as const, timeSpentSeconds: 0,
+    };
+    sessions.set(session.id, session);
+    const nextQuestionId = quiz.questions.find(q => !session.userAnswers?.some(a => a.questionId === q.id))?.id || null;
+    result = { session, status: !data.restart && ongoing ? 'resumed' : 'started', nextQuestionId };
+  } else if (entity === 'quiz-session' && action === 'submit-answer' && method === 'post') {
+    const session = getSession(data.sessionId);
+    const q = getQuiz(session.quizId).questions.find(q => q.id === data.questionId);
+    if (session.status !== 'IN_PROGRESS' || !q) throw new Error('Нет активного вопроса');
+    const answer: TQuizAnswer = {
+      id: crypto.randomUUID(), sessionId: session.id, questionId: q.id,
+      submittedOptionIds: Array.isArray(data.submittedOptionIds) ? data.submittedOptionIds.filter((v: unknown) => q.options.some(o => o.id === v)) : [],
+      submittedAnswerText: data.submittedAnswerText, timeSpentSeconds: Number(data.timeSpentSeconds) || 0,
+    };
+    session.userAnswers = [...(session.userAnswers || []).filter(a => a.questionId !== q.id), answer];
+    session.timeSpentSeconds = Math.max(session.timeSpentSeconds, answer.timeSpentSeconds);
+    result = answer;
+  } else if (entity === 'quiz-session' && action === 'update-time' && method === 'post') {
+    const session = getSession(data.sessionId);
+    session.timeSpentSeconds = Math.max(session.timeSpentSeconds, Number(data.seconds) || 0); result = true;
+  } else if (entity === 'quiz-session' && action === 'complete' && method === 'post') {
+    const session = getSession(id); const quiz = getQuiz(session.quizId);
+    session.score = quiz.questions.reduce((score, q) => {
+      const answer = session.userAnswers?.find(a => a.questionId === q.id);
+      if (!answer) return score;
+      const selected = q.options.filter(o => answer.submittedOptionIds.includes(o.id));
+      if (quiz.scoringAlgorithm === 'WEIGHTED_SCALE') return score + selected.reduce((a, o) => a + (o.weight || 0), 0);
+      if (q.type === 'TEXT_ANSWER') return score + (q.options.some(o => o.isCorrect && o.text.trim().toLowerCase() === answer.submittedAnswerText?.trim().toLowerCase()) ? 1 : 0);
+      return score + (selected.length > 0 && selected.length === q.options.filter(o => o.isCorrect).length && selected.every(o => o.isCorrect) ? 1 : 0);
+    }, 0);
+    session.status = 'COMPLETED'; session.completedAt = new Date().toISOString();
+    result = { ...session, ...completed(session) };
+  } else if (entity === 'quiz-session' && action === 'completed' && method === 'get') {
+    const session = getSession(id);
+    if (session.status !== 'COMPLETED') throw new Error('Тест не завершён');
+    result = completed(session);
+  } else if (entity === 'files' && !action && method === 'post') {
+    const file = data instanceof FormData ? data.get('file') : null;
+    if (!(file instanceof Blob)) throw new Error('Файл не выбран');
+    const fileName = crypto.randomUUID();
+    const tempPath = URL.createObjectURL(file); files.set(fileName, tempPath);
+    result = { tempPath, fileName, type: data.get('type') };
+  } else if (entity === 'files' && action === 'delete' && method === 'post') {
+    const src = files.get(data.fileName); if (src) URL.revokeObjectURL(src);
+    files.delete(data.fileName); result = { success: true };
+  } else {
+    throw new Error('Эта функция недоступна в браузерном демо');
+  }
+  return { config, data: { success: true, data: result, statusCode: 200, message: 'Demo', error: null }, status: 200, statusText: 'OK', headers: {} };
+};

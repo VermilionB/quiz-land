@@ -1,7 +1,8 @@
 import { emitEvent, isTMA, mockTelegramEnv } from '@tma.js/sdk-react';
 
-if (import.meta.env.DEV) {
-  if (!(await isTMA('complete'))) {
+const demo = import.meta.env.VITE_QUIZLAND_DEMO === '1';
+if (demo || import.meta.env.DEV) {
+  if (demo || !(await isTMA('complete'))) {
     const themeParams = {
       accent_text_color: '#6ab2f2',
       bg_color: '#17212b',
@@ -67,12 +68,11 @@ if (import.meta.env.DEV) {
               'user',
               JSON.stringify({
                 id: 12345,
-                first_name: 'antonios',
+                first_name: demo ? 'Гость' : 'antonios',
                 last_name: '',
                 language_code: 'ru',
-                photo_url:
-                  'https://t.me/i/userpic/320/ORtO6jjeg5kv2JcCYLDXKaA_I17Bagt_MOBM5FjM43Y.svg',
-                username: 'horbachAI',
+                ...(demo ? {} : { photo_url: 'https://t.me/i/userpic/320/ORtO6jjeg5kv2JcCYLDXKaA_I17Bagt_MOBM5FjM43Y.svg' }),
+                username: demo ? 'quizland_demo' : 'horbachAI',
               }),
             ],
           ]).toString(),

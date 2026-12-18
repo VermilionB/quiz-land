@@ -9,7 +9,7 @@ i18n
     fallbackLng: 'ru',
     lng: 'ru',
     backend: {
-      loadPath: '/quiz-land/locales/{{lng}}.json',
+      loadPath: `${import.meta.env.BASE_URL}locales/{{lng}}.json`,
     },
     interpolation: {
       escapeValue: false,

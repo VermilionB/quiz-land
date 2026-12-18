@@ -95,6 +95,7 @@ export default function QuizCompletedPage({ sessionData }: IProps) {
               onClick={() =>
                 shareResult({
                   sessionId: id,
+                  quizId,
                   quizTitle,
                   score: sessionData.score,
                   totalPoints,

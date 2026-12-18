@@ -1,5 +1,6 @@
 import { shareURL } from '@tma.js/sdk-react';
 
+import { IS_DEMO, shareDemo } from '@/shared/demo-share';
 import { APP_URL } from '@/shared/constants';
 
 export const getTotalPoints = (algorithm, questions) => {
@@ -18,7 +19,11 @@ export const getTotalPoints = (algorithm, questions) => {
   return questions.length;
 };
 
-export const shareResult = ({ sessionId, quizTitle, score, totalPoints }) => {
+export const shareResult = ({ sessionId, quizId, quizTitle, score, totalPoints }) => {
+  if (IS_DEMO) {
+    void shareDemo(`Мой результат в тесте «${quizTitle}»: ${score} из ${totalPoints}`, quizId);
+    return;
+  }
   shareURL(
     `${APP_URL}?startapp=${sessionId}splitcompleted`,
     `Мой результат в тесте: ${quizTitle} ${score} из ${totalPoints}`,

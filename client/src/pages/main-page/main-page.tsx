@@ -6,6 +6,7 @@ import { UserWelcome } from '@/features/user';
 import { PageLayout } from '@/layouts/page-layout';
 import { Button } from '@/shared/components/Button';
 import { SectionHeader } from '@/shared/components/SectionHeader';
+import { IS_DEMO, shareDemo } from '@/shared/demo-share';
 import { APP_URL } from '@/shared/constants';
 
 import styles from './main-page.module.css';
@@ -17,12 +18,14 @@ export default function MainPage() {
   const { t } = useTranslation();
 
   const handleShare = () => {
+    if (IS_DEMO) { void shareDemo(text); return; }
     shareURL(APP_URL, text);
   };
 
   return (
     <PageLayout back={false}>
       <div className={styles.container}>
+        {IS_DEMO && <p style={{ margin: '0 0 8px', padding: '8px 12px', background: '#4b3762', color: '#fff', borderRadius: 10 }}>Демо без Telegram: тестовые данные, результаты только в этой вкладке.</p>}
         <div className={styles.userData}>
           <UserWelcome />
         </div>
