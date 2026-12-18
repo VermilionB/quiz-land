@@ -6,13 +6,13 @@ import { Avatar } from '@/shared/components/Avatar';
 import { useUserQuery } from '../../services/useUserQuery';
 import styles from './user-welcome.module.css';
 
-export const UserWelcome = () => {
+export const UserWelcome = ({ compact = false }: { compact?: boolean }) => {
   const { t } = useTranslation();
   const { data } = useUserQuery();
   const nick = data?.first_name || data?.username;
 
   return (
-    <div className={styles.userWelcome}>
+    <div className={compact ? `${styles.userWelcome} ${styles.compact}` : styles.userWelcome}>
       <div className={styles.userInfo}>
         <Avatar image={data?.avatar} />
         <p className={styles.welcome}>

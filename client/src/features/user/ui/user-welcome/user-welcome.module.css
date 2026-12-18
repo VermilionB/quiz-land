@@ -77,3 +77,20 @@
   width: var(--default-padding);
   height: var(--default-padding);
 }
+
+.compact .userStatistic {
+  min-height: 7rem;
+  padding: 0.75rem;
+}
+
+.compact .userStatisticBtn {
+  margin-top: 0.75rem;
+}
+
+.compact .welcome {
+  margin-top: 0.5rem;
+}
+
+.compact .welcomeDesc {
+  font-size: 1rem;
+}

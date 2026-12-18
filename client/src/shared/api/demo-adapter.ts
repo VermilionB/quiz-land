@@ -7,7 +7,7 @@ const identity = { id: 'demo-user', username: 'quizland_demo', avatar: '' };
 const author = { id: 'demo-quizland', username: 'Quizland', avatar: '' };
 const records: TQuiz[] = seeds.quizzes.map((seed) => ({
   id: seed.slug, title: seed.title, description: seed.description,
-  poster: 'demo-poster.svg', authorId: author.id, author, isPublic: true,
+  poster: `demo-covers/${seed.slug}.webp`, authorId: author.id, author, isPublic: true,
   category: '', resultPositive: seed.type === 'knowledge', timeLimit: 0, timeLimitChoice: false,
   createdAt: today, updatedAt: today,
   scoringAlgorithm: seed.type === 'knowledge' ? 'STRICT_MATCH' : 'WEIGHTED_SCALE',

@@ -11,3 +11,31 @@
   gap: 1rem;
   margin-bottom: 2rem;
 }
+
+.demoStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 0 0.5rem;
+  color: #ddd2f0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.demoStatus::before {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: #c6abfa;
+  content: '';
+}
+
+.demo .userData,
+.demo .actions {
+  margin-bottom: 1rem;
+}
+
+.demo .actions {
+  gap: 0.5rem;
+}

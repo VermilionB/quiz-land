@@ -24,10 +24,14 @@ export default function MainPage() {
 
   return (
     <PageLayout back={false}>
-      <div className={styles.container}>
-        {IS_DEMO && <p style={{ margin: '0 0 8px', padding: '8px 12px', background: '#4b3762', color: '#fff', borderRadius: 10 }}>Демо без Telegram: тестовые данные, результаты только в этой вкладке.</p>}
+      <div className={IS_DEMO ? `${styles.container} ${styles.demo}` : styles.container}>
+        {IS_DEMO && (
+          <p className={styles.demoStatus} title='Тестовые данные. Результат хранится только в этой вкладке.'>
+            Демо · без сервера
+          </p>
+        )}
         <div className={styles.userData}>
-          <UserWelcome />
+          <UserWelcome compact={IS_DEMO} />
         </div>
         <div className={styles.actions}>
           <Button

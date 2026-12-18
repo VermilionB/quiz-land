@@ -73,10 +73,25 @@ jobs:
               return p.origin === origin && !/\/api(?:\/|$)/.test(p.pathname) ? route.continue() : route.abort();
             });
             await page.goto(url);
-            await page.getByText(/Демо без Telegram/).waitFor();
+            const badge = page.getByText('Демо · без сервера', { exact: true });
+          await badge.waitFor();
+          const rect = await badge.boundingBox();
+          if (!rect || rect.height > 24 || rect.width > 200) throw new Error('Demo badge is too large');
+          if (new Set(quizzes.map(q => q.slug)).size !== 20) throw new Error('Expected 20 distinct demo quizzes');
+          for (const quiz of quizzes) {
+            const cover = await page.request.get(url + 'demo-covers/' + quiz.slug + '.webp');
+            const bytes = await cover.body();
+            if (!cover.ok() || bytes.subarray(0, 4).toString() !== 'RIFF' || bytes.subarray(8, 12).toString() !== 'WEBP') {
+              throw new Error('Missing WebP cover for ' + quiz.slug);
+            }
+          }
+          await page.screenshot({ path: process.env.RUNNER_TEMP + '/quizland-demo-mobile.png' });
             await page.goto(url + '#/quiz/' + sample.slug);
             await page.getByText(sample.title, { exact: true }).first().waitFor();
-            await page.getByRole('button', { name: 'Начать', exact: true }).click();
+            const introCover = page.locator('img[src$="/' + sample.slug + '.webp"]').first();
+          await introCover.waitFor();
+          await introCover.evaluate(img => img.decode());
+          await page.getByRole('button', { name: 'Начать', exact: true }).click();
             for (const question of sample.questions) {
               await page.getByText(question.prompt, { exact: true }).waitFor();
               await page.getByText(question.options.find(o => o.points === 1).text, { exact: true }).click();
@@ -91,6 +106,11 @@ jobs:
             await browser.close();
           }
           JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quizland-demo-mobile-screenshot
+          path: ${{ runner.temp }}/quizland-demo-mobile.png
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: quizland-pages-dist
