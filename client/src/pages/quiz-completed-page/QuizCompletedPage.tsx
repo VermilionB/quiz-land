@@ -17,6 +17,7 @@ import { ProgressBar } from './components/ProgressBar';
 import { ResultBars } from './components/ResultBars';
 import { TemperamentResult } from './components/TemperamentResult';
 import { JokeIqResult } from './components/JokeIqResult';
+import { ResultExports } from './components/ResultExports';
 import styles from './QuizCompletedPage.module.css';
 
 interface IProps {
@@ -30,8 +31,8 @@ export default function QuizCompletedPage({ sessionData }: IProps) {
       demoTemperament?: DemoTemperamentOutcome;
       demoJokeIq?: JokeIqOutcome;
     };
-    if (demoJokeIq) return <JokeIqResult outcome={demoJokeIq} quizId={sessionData.quizId} />;
-    if (demoTemperament) return <TemperamentResult outcome={demoTemperament} quizId={sessionData.quizId} />;
+    if (demoJokeIq) return <JokeIqResult outcome={demoJokeIq} quizId={sessionData.quizId} quizTitle={sessionData.quiz.title} />;
+    if (demoTemperament) return <TemperamentResult outcome={demoTemperament} quizId={sessionData.quizId} quizTitle={sessionData.quiz.title} />;
   }
 
   const {
@@ -94,6 +95,18 @@ export default function QuizCompletedPage({ sessionData }: IProps) {
         {feedbackNotice && <p className={styles.feedbackNotice}>{feedbackNotice}</p>}
         {feedback && <Description text={feedback} />}
 
+        {IS_DEMO && (
+          <ResultExports card={{
+            quizTitle,
+            resultTitle: scoringAlgorithm === 'STRICT_MATCH' ? 'Результат викторины' :
+              scoringAlgorithm === 'WEIGHTED_SCALE' ? 'Результат Q-теста' : (finalCategory || 'Результат теста'),
+            stat: isScoreAlgorithm ? (score || 0) + ' из ' + totalPoints + ' баллов' : '',
+            summary: scoringAlgorithm === 'STRICT_MATCH' ? 'Тест пройден. Сравни результаты с друзьями!' :
+              'Игровая шкала отражает ответы в этом тесте.',
+            note: 'Результат из демоверсии Quizland.',
+            accent: scoringAlgorithm === 'STRICT_MATCH' ? 'mint' : 'rose',
+          }} />
+        )}
         {isCurrentUser ? (
           <div className={styles.actions}>
             <Button

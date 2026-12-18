@@ -6,9 +6,11 @@ import { Button } from '@/shared/components/Button';
 import { shareDemo } from '@/shared/demo-share';
 import { buildUrl } from '@/shared/utils/buildUrl';
 
+import { ResultExports } from './ResultExports';
+
 import styles from './TemperamentResult.module.css';
 
-export function JokeIqResult({ outcome, quizId }: { outcome: JokeIqOutcome; quizId: string }) {
+export function JokeIqResult({ outcome, quizId, quizTitle }: { outcome: JokeIqOutcome; quizId: string; quizTitle: string }) {
   return (
     <PageLayout>
       <article className={styles.root} data-testid='joke-iq-result'>
@@ -33,6 +35,13 @@ export function JokeIqResult({ outcome, quizId }: { outcome: JokeIqOutcome; quiz
             ))}
           </ol>
         </details>
+        <ResultExports card={{
+          quizTitle, resultTitle: outcome.title,
+          stat: outcome.points + ' игровых баллов',
+          summary: 'Верных ответов: ' + outcome.correct + ' из ' + outcome.total + '.',
+          note: 'Шуточная викторина. Не измеряет IQ.',
+          accent: 'gold',
+        }} />
         <div className={styles.actions}>
           <Button to={`/quiz/${quizId}`} after={<RotateCcw />}>Повторить</Button>
           <Button after={<Share2 />} onClick={() => void shareDemo(outcome.share, quizId)}>Поделиться результатом</Button>

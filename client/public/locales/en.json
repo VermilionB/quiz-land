@@ -1,4 +1,11 @@
 {
+  "resultExport": {
+    "title": "Result card",
+    "caption": "No name or answers, just a demo avatar.",
+    "png": "PNG image",
+    "pdf": "Save as PDF",
+    "failed": "Couldn't create the file. Try again."
+  },
   "common": {
     "create": "Create quiz",
     "share": "Share app",

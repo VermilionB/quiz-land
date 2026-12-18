@@ -6,9 +6,11 @@ import { Button } from '@/shared/components/Button';
 import { shareDemo } from '@/shared/demo-share';
 import { buildUrl } from '@/shared/utils/buildUrl';
 
+import { ResultExports } from './ResultExports';
+
 import styles from './TemperamentResult.module.css';
 
-export function TemperamentResult({ outcome, quizId }: { outcome: Outcome; quizId: string }) {
+export function TemperamentResult({ outcome, quizId, quizTitle }: { outcome: Outcome; quizId: string; quizTitle: string }) {
   const byCategory = new Map(outcome.counts.map(item => [item.id, item.title]));
   const evidence = (items: Outcome['evidence']) => (
     <ul className={styles.evidence}>
@@ -58,6 +60,13 @@ export function TemperamentResult({ outcome, quizId }: { outcome: Outcome; quizI
             ))}
           </ul>
         </details>
+        <ResultExports card={{
+          quizTitle, resultTitle: outcome.title,
+          stat: outcome.leaders.map(leader => leader.title + ' · ' + leader.votes + ' из ' + outcome.total).join('  /  '),
+          summary: outcome.mixed ? 'Несколько режимов набрали поровну. Профиль зависит от ситуации.' : 'Этот игровой режим чаще встречался в выбранных ситуациях.',
+          note: 'Развлекательный Q-тест. Не психологическая диагностика.',
+          accent: 'periwinkle',
+        }} />
         <div className={styles.actions}>
           <Button to={`/quiz/${quizId}`} after={<RotateCcw />}>Повторить</Button>
           <Button after={<Share2 />} onClick={() => void shareDemo(outcome.share, quizId)}>Поделиться результатом</Button>

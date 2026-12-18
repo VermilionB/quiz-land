@@ -1,0 +1,13 @@
+.section {
+  border: 1px solid #65639b;
+  border-radius: 1.05rem;
+  background: #282852;
+  color: #f3f1ff;
+  padding: 1rem;
+  margin-block: .625rem;
+  text-align: start;
+}
+.section h2 { margin: 0; font-size: 1.075rem; }
+.section p { margin: .375rem 0 .7rem; font-size: .875rem; color: #dfddf8; }
+.buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.buttons button { flex: 1 1 7rem; min-height: 44px; }
