@@ -5,8 +5,10 @@ import {
   initData,
   miniApp,
   mockTelegramEnv,
+  postEvent,
   retrieveLaunchParams,
   setDebug,
+  swipeBehavior,
   themeParams,
   viewport,
 } from '@tma.js/sdk-react';
@@ -76,7 +78,48 @@ export async function init(options: {
 
   // Don't hold first paint waiting for Telegram. Wait for its safe-area state
   // before requesting fullscreen, and fall back to an expanded sheet if needed.
-  void setupViewport(options.isMobile && !isBrowserMock);
+  const nativeMobile = options.isMobile && !isBrowserMock;
+  const protectVerticalSwipes = nativeMobile ? setupVerticalSwipeGuard() : undefined;
+  void setupViewport(nativeMobile).then(() => protectVerticalSwipes?.());
+}
+
+// This only changes Telegram's gesture over app content; native header
+// gestures and the Close button remain Telegram-controlled.
+function setupVerticalSwipeGuard() {
+  try {
+    if (!swipeBehavior.mount.isAvailable()) return;
+    swipeBehavior.mount();
+  } catch {
+    return;
+  }
+
+  let active = true;
+  const protect = () => {
+    if (!active || !swipeBehavior.disableVertical.isAvailable()) return;
+    try {
+      if (swipeBehavior.isVerticalEnabled()) {
+        swipeBehavior.disableVertical();
+      } else {
+        // The SDK restores its last state on reload. Reapply it to the host
+        // even when disableVertical() would skip the no-op.
+        postEvent('web_app_setup_swipe_behavior', { allow_vertical_swipe: false });
+      }
+    } catch {
+      // A host that rejects this optional feature can still scroll and exit.
+    }
+  };
+
+  protect();
+  window.addEventListener('pagehide', () => {
+    active = false;
+    try { swipeBehavior.enableVertical.ifAvailable(); } catch { /* host may have left */ }
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    active = true;
+    protect();
+  });
+  return protect;
 }
 
 async function setupViewport(preferFullscreen: boolean) {

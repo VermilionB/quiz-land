@@ -168,6 +168,21 @@ jobs:
               throw error;
             });
               await native.waitForFunction(() => window.__nativeEvents.some(e => e.name === 'web_app_ready'));
+              const supportsSwipeGuard = test.version === '9.0';
+              const atReady = await native.evaluate(() => window.__nativeEvents);
+              const readyIndex = atReady.findIndex(e => e.name === 'web_app_ready');
+              const initialSwipe = atReady.slice(0, readyIndex).findLast(e => e.name === 'web_app_setup_swipe_behavior');
+              if (supportsSwipeGuard ? initialSwipe?.data?.allow_vertical_swipe !== false : Boolean(initialSwipe)) {
+                throw new Error('Unexpected Telegram swipe setup before ready on ' + test.platform + ' ' + test.version);
+              }
+              if (supportsSwipeGuard) {
+                await native.evaluate(() => window.scrollTo(0, 250));
+                await native.waitForFunction(() => window.scrollY > 50);
+                await native.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+                await native.waitForFunction(() => window.__nativeEvents.findLast(e => e.name === 'web_app_setup_swipe_behavior')?.data?.allow_vertical_swipe === true);
+                await native.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+                await native.waitForFunction(() => window.__nativeEvents.findLast(e => e.name === 'web_app_setup_swipe_behavior')?.data?.allow_vertical_swipe === false);
+              }
               if (test.full) {
                 await native.waitForFunction(() => window.__nativeEvents.some(e => e.name === 'web_app_request_fullscreen'));
               }
@@ -180,6 +195,8 @@ jobs:
               await native.getByRole('button', { name: first, exact: true }).click();
               await native.getByText(sample.questions[1].prompt, { exact: true }).waitFor();
               const events = await native.evaluate(() => window.__nativeEvents);
+              const swipeEvents = events.filter(e => e.name === 'web_app_setup_swipe_behavior');
+              if (!supportsSwipeGuard && swipeEvents.length) throw new Error('Old Telegram client got unsupported swipe events');
               const haptics = events.filter(e => e.name === 'web_app_trigger_haptic_feedback');
               if (test.haptic ? haptics.length < 2 || haptics.some(e => e.data?.type !== 'impact' || e.data?.impact_style !== 'light') : haptics.length) {
                 throw new Error('Wrong haptics on ' + test.platform + ' ' + test.version + ': ' + JSON.stringify(events));
