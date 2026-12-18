@@ -2,10 +2,13 @@ import type { AxiosAdapter } from 'axios';
 import type { TQuiz, TQuizAnswer, TQuizSession, TSessionCompleted } from '@/shared/types/quiz';
 import { buildUrl } from '@/shared/utils/buildUrl';
 import seeds from './demo-quizzes.json';
+import jokeIq from './demo-joke-iq.json';
+import { JOKE_IQ_ART, jokeIqSceneArt, scoreJokeIq, type JokeIqOutcome } from './demo-joke-iq-model';
 import temperament from './demo-temperament.json';
 import { scoreTemperament, TEMPERAMENT_ASSETS, temperamentQuestionAsset, type TemperamentResult } from './demo-temperament-model';
 
-type DemoCompleted = TSessionCompleted & { demoTemperament?: TemperamentResult };
+type DemoCompleted = TSessionCompleted & { demoTemperament?: TemperamentResult; demoJokeIq?: JokeIqOutcome };
+const isCustomPath = (id: string) => id === temperament.slug || id === jokeIq.slug;
 
 const today = new Date().toISOString();
 const identity = { id: 'demo-user', username: 'quizland_demo', avatar: '' };
@@ -46,6 +49,22 @@ records.unshift({
     })),
   })),
 });
+records.unshift({
+  id: jokeIq.slug, title: jokeIq.title,
+  description: `${jokeIq.subtitle}\n\n${jokeIq.intro}\n\n${jokeIq.disclaimer}`,
+  poster: `${JOKE_IQ_ART}/cover.webp`, authorId: author.id, author, isPublic: true,
+  category: '', resultPositive: true, timeLimit: 0, timeLimitChoice: false,
+  createdAt: today, updatedAt: today, scoringAlgorithm: 'STRICT_MATCH',
+  resultNotice: jokeIq.disclaimer,
+  questions: jokeIq.questions.map((question, order) => ({
+    id: question.id, order, text: question.prompt, quizId: jokeIq.slug, type: 'SINGLE_CHOICE',
+    field: 'TEXT', weight: 1, image: jokeIqSceneArt(order),
+    options: question.options.map((option, i) => ({
+      id: option.id, order: i, text: option.text, questionId: question.id,
+      isCorrect: option.correct, weight: null, image: null, category: null,
+    })),
+  })),
+});
 const sessions = new Map<string, TQuizSession>();
 const files = new Map<string, string>();
 let language = 'ru';
@@ -63,6 +82,14 @@ const latest = (id: string) => [...sessions.values()].reverse().find(s => s.quiz
 const unwrapAsset = (v?: string) => (v ? files.get(v) || v : 'demo-poster.svg');
 const completed = (s: TQuizSession): DemoCompleted => {
   const quiz = getQuiz(s.quizId);
+  if (quiz.id === jokeIq.slug) {
+    const outcome = scoreJokeIq(jokeIq, s.userAnswers || []);
+    return {
+      id: s.id, userId: s.userId, quizId: s.quizId, scoringAlgorithm: s.scoringAlgorithm, quiz,
+      score: null, timeSpentSeconds: s.timeSpentSeconds, feedbackNotice: outcome.disclaimer,
+      feedback: outcome.description, demoJokeIq: outcome,
+    };
+  }
   if (quiz.id === temperament.slug) {
     const outcome = scoreTemperament(temperament, s.userAnswers || []);
     return {
@@ -158,7 +185,7 @@ export const demoAdapter: AxiosAdapter = async (config) => {
     const session = getSession(data.sessionId);
     const q = getQuiz(session.quizId).questions.find(q => q.id === data.questionId);
     if (session.status !== 'IN_PROGRESS' || !q) throw new Error('Нет активного вопроса');
-    if (session.quizId === temperament.slug && (
+    if (isCustomPath(session.quizId) && (
       !Array.isArray(data.submittedOptionIds) || data.submittedOptionIds.length !== 1 ||
       !q.options.some(option => option.id === data.submittedOptionIds[0])
     )) throw new Error('На каждый вопрос выбери ровно один вариант.');
@@ -175,9 +202,9 @@ export const demoAdapter: AxiosAdapter = async (config) => {
     session.timeSpentSeconds = Math.max(session.timeSpentSeconds, Number(data.seconds) || 0); result = true;
   } else if (entity === 'quiz-session' && action === 'complete' && method === 'post') {
     const session = getSession(id); const quiz = getQuiz(session.quizId);
-    if (quiz.id === temperament.slug && session.status !== 'IN_PROGRESS') throw new Error('Тест не активен.');
-    const temperamentResult = quiz.id === temperament.slug ? completed(session) : null;
-    session.score = temperamentResult ? null : quiz.questions.reduce((score, q) => {
+    if (isCustomPath(quiz.id) && session.status !== 'IN_PROGRESS') throw new Error('Тест не активен.');
+    const customResult = isCustomPath(quiz.id) ? completed(session) : null;
+    session.score = customResult ? null : quiz.questions.reduce((score, q) => {
       const answer = session.userAnswers?.find(a => a.questionId === q.id);
       if (!answer) return score;
       const selected = q.options.filter(o => answer.submittedOptionIds.includes(o.id));
@@ -186,7 +213,7 @@ export const demoAdapter: AxiosAdapter = async (config) => {
       return score + (selected.length > 0 && selected.length === q.options.filter(o => o.isCorrect).length && selected.every(o => o.isCorrect) ? 1 : 0);
     }, 0);
     session.status = 'COMPLETED'; session.completedAt = new Date().toISOString();
-    result = { ...session, ...(temperamentResult || completed(session)) };
+    result = { ...session, ...(customResult || completed(session)) };
   } else if (entity === 'quiz-session' && action === 'completed' && method === 'get') {
     const session = getSession(id);
     if (session.status !== 'COMPLETED') throw new Error('Тест не завершён');

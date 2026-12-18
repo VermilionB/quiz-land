@@ -20,7 +20,7 @@ interface IProps {
 
 export const QuizSessionStep = memo(
   ({ isTransition, isLoading, question, value, setValue }: IProps) => {
-    const isTemperament = IS_DEMO && question.quizId === 'q-four-modes';
+    const isIllustratedDemo = IS_DEMO && ['q-four-modes', 'q-joke-iq'].includes(question.quizId);
     const options = question.options.map((i) => ({
       image: i.image ? buildUrl(i.image) : null,
       label: i.text,
@@ -35,7 +35,7 @@ export const QuizSessionStep = memo(
           isLoading && styles.disabled,
         )}
       >
-        {question.image && (isTemperament ? (
+        {question.image && (isIllustratedDemo ? (
           <img className={styles.sceneArt} src={buildUrl(question.image)} alt='' decoding='async' />
         ) : (
           <LazyImage

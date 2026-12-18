@@ -7,6 +7,7 @@ import { Button } from '@/shared/components/Button';
 import { Description } from '@/shared/components/Description';
 import { LazyImage } from '@/shared/components/LazyImage';
 import { Time } from '@/shared/components/Time';
+import type { JokeIqOutcome } from '@/shared/api/demo-joke-iq-model';
 import type { TemperamentResult as DemoTemperamentOutcome } from '@/shared/api/demo-temperament-model';
 import { ALGORITHMS_WITH_SCORE, IS_DEMO } from '@/shared/constants';
 import type { TSessionCompleted } from '@/shared/types/quiz';
@@ -15,6 +16,7 @@ import { buildUrl } from '@/shared/utils/buildUrl';
 import { ProgressBar } from './components/ProgressBar';
 import { ResultBars } from './components/ResultBars';
 import { TemperamentResult } from './components/TemperamentResult';
+import { JokeIqResult } from './components/JokeIqResult';
 import styles from './QuizCompletedPage.module.css';
 
 interface IProps {
@@ -24,7 +26,11 @@ interface IProps {
 export default function QuizCompletedPage({ sessionData }: IProps) {
   const { data: userData } = useUserQuery();
   if (IS_DEMO) {
-    const { demoTemperament } = sessionData as TSessionCompleted & { demoTemperament?: DemoTemperamentOutcome };
+    const { demoTemperament, demoJokeIq } = sessionData as TSessionCompleted & {
+      demoTemperament?: DemoTemperamentOutcome;
+      demoJokeIq?: JokeIqOutcome;
+    };
+    if (demoJokeIq) return <JokeIqResult outcome={demoJokeIq} quizId={sessionData.quizId} />;
     if (demoTemperament) return <TemperamentResult outcome={demoTemperament} quizId={sessionData.quizId} />;
   }
 

@@ -217,6 +217,8 @@ jobs:
           JS
           node --test scripts/quizland-temperament-model.test.mjs
           node scripts/quizland-temperament-smoke.mjs
+          node --test scripts/quizland-joke-iq-model.test.mjs
+          node scripts/quizland-joke-iq-smoke.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: quizland-demo-mobile-screenshot
