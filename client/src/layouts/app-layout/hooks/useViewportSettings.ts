@@ -1,20 +1,21 @@
-import { swipeBehavior, useLaunchParams, viewport } from '@tma.js/sdk-react';
+import { swipeBehavior, useLaunchParams } from '@tma.js/sdk-react';
 import { useLayoutEffect } from 'react';
 
-const platforms = ['ios', 'android'];
+import { isBrowserMock } from '@/app/mockEnv';
+
+const platforms = ['ios', 'android', 'android_x'];
 
 export function useViewportSettings() {
   const { tgWebAppPlatform } = useLaunchParams();
   const isMobile = platforms.includes(tgWebAppPlatform);
 
   useLayoutEffect(() => {
-    if (swipeBehavior?.isSupported()) {
-      swipeBehavior?.mount();
-      swipeBehavior?.disableVertical();
-    }
-
-    if (isMobile && viewport.requestFullscreen?.isAvailable()) {
-      viewport.requestFullscreen();
+    if (!isMobile || isBrowserMock || !swipeBehavior.isSupported()) return;
+    try {
+      swipeBehavior.mount();
+      swipeBehavior.disableVertical();
+    } catch {
+      // A host that doesn't support changing swipe behavior can still run the app.
     }
   }, [isMobile]);
 

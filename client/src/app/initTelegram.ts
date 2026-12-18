@@ -11,6 +11,8 @@ import {
   viewport,
 } from '@tma.js/sdk-react';
 
+import { isBrowserMock } from './mockEnv';
+
 /**
  * Initializes the application and configures its dependencies.
  */
@@ -18,6 +20,7 @@ export async function init(options: {
   debug: boolean;
   eruda: boolean;
   mockForMacOS: boolean;
+  isMobile: boolean;
 }): Promise<void> {
   setDebug(options.debug);
   initSDK();
@@ -71,9 +74,34 @@ export async function init(options: {
     themeParams.bindCssVars();
   }
 
-  if (viewport.mount.isAvailable()) {
-    viewport.mount().then(() => {
-      viewport.bindCssVars();
-    });
+  // Don't hold first paint waiting for Telegram. Wait for its safe-area state
+  // before requesting fullscreen, and fall back to an expanded sheet if needed.
+  void setupViewport(options.isMobile && !isBrowserMock);
+}
+
+async function setupViewport(preferFullscreen: boolean) {
+  try {
+    if (viewport.mount.isAvailable()) {
+      await viewport.mount({ timeout: 1500 });
+      viewport.bindCssVars.ifAvailable();
+    }
+  } catch {
+    // A missing viewport response should not prevent the catalog from rendering.
+  }
+
+  if (!preferFullscreen) return;
+  try {
+    if (viewport.requestFullscreen.isAvailable()) {
+      await viewport.requestFullscreen({ timeout: 1800 });
+      return;
+    }
+  } catch {
+    // Telegram can deny fullscreen or an older WebView can fail to acknowledge it.
+  }
+
+  try {
+    viewport.expand.ifAvailable();
+  } catch {
+    // Ordinary browser/demo interaction remains usable.
   }
 }

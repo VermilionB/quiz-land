@@ -1,5 +1,8 @@
 import clsx from 'clsx';
 
+import { IS_DEMO } from '@/shared/constants';
+import { vibrationCallback } from '@/shared/utils/vibrationCallback';
+
 import styles from './Options.module.css';
 
 interface IProps {
@@ -31,7 +34,10 @@ export const Options = ({
               isActive && styles.itemActive,
               isImage && styles.itemImage,
             )}
-            onClick={() => onChange(option.value)}
+            onClick={() => {
+              if (IS_DEMO && !isLoading) vibrationCallback();
+              onChange(option.value);
+            }}
           >
             {isImage ? (
               <img

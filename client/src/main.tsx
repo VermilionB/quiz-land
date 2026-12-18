@@ -1,6 +1,6 @@
-import './app/mockEnv.ts';
+import { isBrowserMock } from './app/mockEnv.ts';
 
-import { retrieveLaunchParams } from '@tma.js/sdk-react';
+import { miniApp, retrieveLaunchParams } from '@tma.js/sdk-react';
 import { StrictMode } from 'react';
 import ReactDOM from 'react-dom/client';
 
@@ -22,13 +22,17 @@ try {
     debug,
     // eruda: isDev && ['ios', 'android'].includes(platform),
     eruda: false,
-    mockForMacOS: platform === 'macos',
+    mockForMacOS: platform === 'macos' && !isBrowserMock,
+    isMobile: ['ios', 'android', 'android_x'].includes(platform),
   }).then(() => {
     root.render(
       <StrictMode>
         <App />
       </StrictMode>,
     );
+    if (!isBrowserMock) {
+      try { miniApp.ready.ifAvailable(); } catch { /* optional host call */ }
+    }
   });
 } catch (_: any) {
   root.render(<EnvUnsupported />);

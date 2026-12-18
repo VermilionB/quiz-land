@@ -102,6 +102,93 @@ jobs:
             if (network.length) throw new Error('Unexpected network requests: ' + network.join(', '));
             if (faults.length) throw new Error('Browser errors: ' + faults.join(', '));
             console.log('Quizland browser-only preview verified: startup, quiz and result.');
+
+            // Simulate Telegram's transport and asynchronous acknowledgments, not a real device.
+            const theme = { bg_color: '#27243b', text_color: '#ffffff' };
+            const insets = { top: 18, bottom: 12, left: 0, right: 0 };
+            for (const test of [
+              { platform: 'ios', version: '9.0', ack: true, full: true, haptic: true },
+              { platform: 'android', version: '9.0', ack: false, full: true, haptic: true },
+              { platform: 'android', version: '6.0', ack: false, full: false, haptic: false },
+            ]) {
+              const native = await browser.newPage({ viewport: { width: 390, height: 844 } });
+              await native.route('**/*', route => {
+                const p = new URL(route.request().url());
+                if (p.origin !== origin || /\/api(?:\/|$)/.test(p.pathname)) {
+                  network.push(p.origin + p.pathname);
+                  return route.abort();
+                }
+                return route.continue();
+              });
+              native.on('pageerror', error => faults.push(error.message));
+              await native.addInitScript(({ test, theme, insets }) => {
+                window.__nativeEvents = [];
+                window.TelegramWebviewProxy = {
+                  postEvent(name, raw) {
+                    let data;
+                    try { data = JSON.parse(raw); } catch {}
+                    window.__nativeEvents.push({ name, data });
+                    const deliver = (event, content) => setTimeout(() => {
+                      const receive = window.Telegram?.WebView?.receiveEvent;
+                      if (receive) receive(event, content);
+                      else window.dispatchEvent(new MessageEvent('message', {
+                        source: window.parent, data: JSON.stringify({ eventType: event, eventData: content }),
+                      }));
+                    }, 20);
+                    if (name === 'web_app_request_theme') deliver('theme_changed', { theme_params: theme });
+                    if (name === 'web_app_request_viewport') deliver('viewport_changed', {
+                      height: 680, width: 390, is_expanded: false, is_state_stable: true,
+                    });
+                    if (name === 'web_app_request_safe_area') deliver('safe_area_changed', insets);
+                    if (name === 'web_app_request_content_safe_area') deliver('content_safe_area_changed', {
+                      top: 25, bottom: 0, left: 0, right: 0,
+                    });
+                    if (name === 'web_app_request_fullscreen') {
+                      if (test.ack) deliver('fullscreen_changed', { is_fullscreen: true });
+                      else deliver('fullscreen_failed', { error: 'UNSUPPORTED' });
+                    }
+                  },
+                };
+              }, { test, theme, insets });
+              const initData = new URLSearchParams([
+                ['user', JSON.stringify({ id: 2147483000, first_name: 'Bridge Test' })],
+                ['auth_date', String(Math.floor(Date.now() / 1000))],
+                ['hash', '0000000000000000000000000000000000000000000000000000000000000000'],
+              ]);
+              const launch = new URLSearchParams([
+                ['tgWebAppPlatform', test.platform],
+                ['tgWebAppVersion', test.version],
+                ['tgWebAppThemeParams', JSON.stringify(theme)],
+                ['tgWebAppData', initData.toString()],
+              ]);
+              await native.goto(url + '#' + launch);
+              await native.getByText('Демо · без сервера', { exact: true }).waitFor();
+              await native.waitForFunction(() => window.__nativeEvents.some(e => e.name === 'web_app_ready'));
+              if (test.full) {
+                await native.waitForFunction(() => window.__nativeEvents.some(e => e.name === 'web_app_request_fullscreen'));
+              }
+              if (!test.ack) {
+                await native.waitForFunction(() => window.__nativeEvents.some(e => e.name === 'web_app_expand'));
+              }
+              await native.goto(url + '#/quiz/' + sample.slug);
+              await native.getByRole('button', { name: 'Начать', exact: true }).click();
+              const first = sample.questions[0].options.find(o => o.points === 1).text;
+              await native.getByRole('button', { name: first, exact: true }).click();
+              await native.getByText(sample.questions[1].prompt, { exact: true }).waitFor();
+              const events = await native.evaluate(() => window.__nativeEvents);
+              const haptics = events.filter(e => e.name === 'web_app_trigger_haptic_feedback');
+              if (test.haptic ? haptics.length < 2 || haptics.some(e => e.data?.type !== 'impact' || e.data?.impact_style !== 'light') : haptics.length) {
+                throw new Error('Wrong haptics on ' + test.platform + ' ' + test.version + ': ' + JSON.stringify(events));
+              }
+              if (test.full !== events.some(e => e.name === 'web_app_request_fullscreen') ||
+                  test.ack === events.some(e => e.name === 'web_app_expand')) {
+                throw new Error('Wrong fullscreen on ' + test.platform + ' ' + test.version + ': ' + JSON.stringify(events));
+              }
+              await native.close();
+            }
+            if (await page.evaluate(() => document.fullscreenElement !== null)) throw new Error('Browser demo must not enter fullscreen');
+            if (network.length || faults.length) throw new Error('Bridge test made external/API requests or threw: ' + [...network, ...faults]);
+            console.log('Verified simulated Telegram iOS and Android bridge: ready, fullscreen + fallback, haptics and serverless demo.');
           } finally {
             await browser.close();
           }
