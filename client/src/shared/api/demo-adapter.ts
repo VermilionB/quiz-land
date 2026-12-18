@@ -1,5 +1,6 @@
 import type { AxiosAdapter } from 'axios';
 import type { TQuiz, TQuizAnswer, TQuizSession, TSessionCompleted } from '@/shared/types/quiz';
+import { buildUrl } from '@/shared/utils/buildUrl';
 import seeds from './demo-quizzes.json';
 import temperament from './demo-temperament.json';
 import { scoreTemperament, TEMPERAMENT_ASSETS, temperamentQuestionAsset, type TemperamentResult } from './demo-temperament-model';
@@ -8,7 +9,7 @@ type DemoCompleted = TSessionCompleted & { demoTemperament?: TemperamentResult }
 
 const today = new Date().toISOString();
 const identity = { id: 'demo-user', username: 'quizland_demo', avatar: '' };
-const author = { id: 'demo-quizland', username: 'Quizland', avatar: '' };
+const author = { id: 'demo-quizland', username: 'Quizland', avatar: buildUrl('quizland-avatar.webp') };
 const records: TQuiz[] = seeds.quizzes.map((seed): TQuiz => ({
   id: seed.slug, title: seed.title, description: seed.description,
   poster: `demo-covers/${seed.slug}.webp`, authorId: author.id, author, isPublic: true,

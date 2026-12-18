@@ -32,8 +32,16 @@ try {
       Object.defineProperty(navigator, 'share', { configurable: true, value: async value => { window.__shareValue = value; } });
     });
     if (index === 0) {
-      await page.goto(base.toString());
+      await page.goto(new URL('#/quizzes', base).toString());
       await page.getByText(data.title, { exact: true }).first().waitFor();
+      const authorAvatars = page.getByRole('img', { name: 'Quizland', exact: true });
+      await authorAvatars.first().waitFor();
+      assert.ok(await authorAvatars.count() >= 2);
+      for (const avatar of [authorAvatars.first(), authorAvatars.nth(1)]) {
+        const width = await avatar.evaluate(async img => { await img.decode(); return img.naturalWidth; });
+        assert.equal(width, 192);
+        assert.equal(await avatar.getAttribute('src'), new URL('quizland-avatar.webp', base).toString());
+      }
       for (const name of ['cover', ...data.questions.map((_,i) => 'q' + (i + 1)),
         'sanguine', 'choleric', 'phlegmatic', 'melancholic', 'mixed']) {
         const response = await page.request.get(new URL('demo-covers/temperament/' + name + '.webp', base).toString());
