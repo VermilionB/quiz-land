@@ -1,0 +1,99 @@
+name: Quizland browser preview build
+
+on:
+  push:
+    branches: [quizland-browser-demo]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/quizland-browser-demo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - name: Build frontend preview only
+        env:
+          VITE_QUIZLAND_DEMO: '1'
+        run: |
+          npx vite build --base /quiz-land/demo/ --outDir ../docs/demo --emptyOutDir
+          test -s ../docs/demo/index.html
+          test -s ../docs/demo/locales/ru.json
+          if grep -R -q -- 'tapir-excited-cleanly.ngrok-free.app' ../docs/demo; then
+            echo 'Old API origin must not be bundled in the demo' >&2
+            exit 1
+          fi
+      - name: Test standalone flow with API/network blocked
+        shell: bash
+        run: |
+          npm install --no-save --package-lock=false playwright@1.57.0
+          npx playwright install --with-deps chromium
+          mkdir -p "${RUNNER_TEMP}/quizland-preview/quiz-land"
+          cp -a ../docs/demo "${RUNNER_TEMP}/quizland-preview/quiz-land/"
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "${RUNNER_TEMP}/quizland-preview" >/tmp/quizland-preview.log 2>&1 &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          for i in {1..15}; do
+            curl -fsS http://127.0.0.1:4173/quiz-land/demo/ >/dev/null && break
+            sleep 1
+          done
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import { readFileSync } from 'node:fs';
+          const { quizzes } = JSON.parse(readFileSync('src/shared/api/demo-quizzes.json', 'utf8'));
+          const sample = quizzes.find(q => q.slug === 'logic-sprint');
+          if (!sample || quizzes.length < 20) throw new Error('Missing sample quiz');
+          const origin = 'http://127.0.0.1:4173';
+          const url = origin + '/quiz-land/demo/';
+          const browser = await chromium.launch();
+          try {
+            const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+            const network = [];
+            const faults = [];
+            page.on('pageerror', error => faults.push(error.message));
+            page.on('request', req => {
+              const p = new URL(req.url());
+              if (/^https?:/.test(p.protocol) && (p.origin !== origin || /\/api(?:\/|$)/.test(p.pathname))) {
+                network.push(p.origin + p.pathname);
+              }
+            });
+            await page.route('**/*', route => {
+              const p = new URL(route.request().url());
+              return p.origin === origin && !/\/api(?:\/|$)/.test(p.pathname) ? route.continue() : route.abort();
+            });
+            await page.goto(url);
+            await page.getByText(/Демо без Telegram/).waitFor();
+            await page.goto(url + '#/quiz/' + sample.slug);
+            await page.getByText(sample.title, { exact: true }).first().waitFor();
+            await page.getByRole('button', { name: 'Начать', exact: true }).click();
+            for (const question of sample.questions) {
+              await page.getByText(question.prompt, { exact: true }).waitFor();
+              await page.getByText(question.options.find(o => o.points === 1).text, { exact: true }).click();
+            }
+            await page.waitForURL(/#\/completed\//);
+            await page.getByText('Результат', { exact: true }).waitFor();
+            await page.getByRole('button', { name: 'Поделиться результатом' }).waitFor();
+            if (network.length) throw new Error('Unexpected network requests: ' + network.join(', '));
+            if (faults.length) throw new Error('Browser errors: ' + faults.join(', '));
+            console.log('Quizland browser-only preview verified: startup, quiz and result.');
+          } finally {
+            await browser.close();
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quizland-pages-dist
+          path: docs/demo/
+          if-no-files-found: error
+          retention-days: 7
