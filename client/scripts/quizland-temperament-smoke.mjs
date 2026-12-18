@@ -71,7 +71,7 @@ try {
     await result.getByRole('heading', { name: expected.title, exact: true }).waitFor();
     await result.locator('img[src$="/temperament/' + expected.art + '.webp"]').evaluate(img => img.decode());
     const actual = await result.locator('dl[aria-label="Голоса по четырём режимам"] dd strong').allTextContents();
-    assert.deepEqual(actual.map(Number), expected.counts);
+    assert.deepEqual(actual, expected.counts.map(votes => votes + ' из ' + data.questions.length));
     await result.getByText('Почему такой результат', { exact: true }).waitFor();
     await result.getByText('Какие ответы повлияли', { exact: true }).waitFor();
     await result.getByText('Разобрать все восемь ответов', { exact: true }).click();
