@@ -1,3 +1,5 @@
+import i18n from '@/shared/config/i18n';
+
 export type ResultCard = {
   quizTitle: string;
   resultTitle: string;
@@ -98,7 +100,7 @@ export function drawResultCard(model: ResultCard, canvas = document.createElemen
   ctx.moveTo(103, 80); ctx.lineTo(108, 94); ctx.lineTo(121, 100); ctx.lineTo(108, 105);
   ctx.lineTo(103, 119); ctx.lineTo(97, 105); ctx.lineTo(84, 100); ctx.lineTo(97, 94); ctx.closePath(); ctx.fill();
   text(ctx, 'QUIZLAND', 153, 112, 30, '#fff', 800);
-  text(ctx, 'МОЙ РЕЗУЛЬТАТ', 73, 217, 25, accent, 800);
+  text(ctx, i18n.t('quizUi.myResult'), 73, 217, 25, accent, 800);
   block(ctx, model.quizTitle, 70, 295, 800, 56, 66, 2, '#ffffff', 800);
 
   panel(ctx, 70, 441, 940, 635, 40, '#202346');
@@ -107,8 +109,8 @@ export function drawResultCard(model: ResultCard, canvas = document.createElemen
   ctx.fillStyle = '#23244d';
   ctx.beginPath(); ctx.arc(154, 519, 13, 0, 2 * Math.PI); ctx.fill();
   ctx.beginPath(); ctx.ellipse(154, 548, 22, 13, 0, Math.PI, 2 * Math.PI); ctx.fill();
-  text(ctx, 'Гость Quizland', 219, 524, 30, '#ffffff', 700);
-  text(ctx, 'Демо-аватар', 219, 555, 21, '#c6c8e9', 400);
+  text(ctx, i18n.t('quizUi.cardGuest'), 219, 524, 30, '#ffffff', 700);
+  text(ctx, i18n.t('quizUi.cardAvatar'), 219, 555, 21, '#c6c8e9', 400);
   block(ctx, model.resultTitle, 110, 653, 832, 62, 71, 2, '#ffffff', 800);
   block(ctx, model.stat, 113, 809, 820, 38, 46, 2, accent, 700);
   block(ctx, model.summary, 113, 929, 820, 27, 37, 3, '#e6e7fb', 400);
@@ -116,7 +118,7 @@ export function drawResultCard(model: ResultCard, canvas = document.createElemen
   ctx.fillStyle = 'rgba(216,214,255,.25)';
   ctx.fillRect(72, 1160, 936, 2);
   block(ctx, model.note, 73, 1221, 930, 24, 36, 2, '#cfcee8', 500);
-  text(ctx, 'QUIZLAND  /  ДЕМО', 72, 1310, 20, accent, 800);
+  text(ctx, i18n.t('quizUi.cardFooter'), 72, 1310, 20, accent, 800);
   return canvas;
 }
 

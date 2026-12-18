@@ -7,7 +7,7 @@ type Tier = { lo: number; hi: number; title: string; description: string };
 type Bank = { questions: Question[]; tiers: Tier[]; title: string; disclaimer: string };
 type Answer = { questionId: string; submittedOptionIds: string[] };
 
-export function scoreJokeIq(bank: Bank, answers: readonly Answer[]) {
+export function scoreJokeIq(bank: Bank, answers: readonly Answer[], labels?: { shareText: (points: number, title: string) => string }) {
   const byQuestion = new Map(answers.map(item => [item.questionId, item]));
   if (answers.length !== bank.questions.length || byQuestion.size !== answers.length) {
     throw new Error('Чтобы закончить тест, ответь на все восемь задач.');
@@ -32,7 +32,7 @@ export function scoreJokeIq(bank: Bank, answers: readonly Answer[]) {
   return {
     correct, total, points, title: tier.title, description: tier.description, breakdown,
     disclaimer: bank.disclaimer, art: `${JOKE_IQ_ART}/r${tierIndex + 1}.webp`,
-    share: `В «${bank.title}» у меня ${points} игровых баллов: «${tier.title}». Это шуточный тест, не IQ. Попробуешь?`,
+    share: labels?.shareText(points, tier.title) ?? `В «${bank.title}» у меня ${points} игровых баллов: «${tier.title}». Это шуточный тест, не IQ. Попробуешь?`,
   };
 }
 export type JokeIqOutcome = ReturnType<typeof scoreJokeIq>;

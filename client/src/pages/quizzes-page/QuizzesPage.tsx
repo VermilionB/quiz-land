@@ -5,6 +5,7 @@ import { QuizCard } from '@/features/quiz/components/QuizCard';
 import { QuizCardAuthor } from '@/features/quiz/components/QuizCard/quiz-card-author';
 import { QuizList } from '@/features/quiz/components/QuizList';
 import { PageLayout } from '@/layouts/page-layout';
+import { DemoLanguage } from '@/shared/components/DemoLanguage';
 import { Button } from '@/shared/components/Button';
 import { IS_DEMO } from '@/shared/constants';
 import { activeQuizFilters, EMPTY_QUIZ_FILTERS, type QuizFilters } from '@/shared/types/quiz-filter';
@@ -36,6 +37,7 @@ export default function QuizzesPage() {
         actions={<QuizzesPageFilter type={quizActiveTab} active={filters} onApply={setFilters} />}
       />
       <div className={styles.container}>
+        {IS_DEMO && <div style={{ display: 'flex', justifyContent: 'flex-end', paddingBlock: 4 }}><DemoLanguage /></div>}
         <div className={styles.tabBar}>
           <TabBar
             value={quizActiveTab}

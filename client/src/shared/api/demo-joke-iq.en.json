@@ -1,0 +1,259 @@
+{
+  "slug": "q-joke-iq",
+  "title": "The Lab of Ridiculous Logic",
+  "intro": "Eight short puzzles, each with one correct answer. You start with 60 game points and earn 15 more for each right answer.",
+  "subtitle": "A cat barista, a crew of crabs, and a DJ squid want to know if you can think past the absurdity.",
+  "disclaimer": "“IQ” is just a joke. The Absurd-o-Meter is a fictional game scale from 60 to 180 points. It doesn’t measure intelligence and isn’t a scientific assessment.",
+  "tiers": [
+    {
+      "lo": 0,
+      "hi": 2,
+      "title": "Detective in Training",
+      "description": "You’ve opened the case of the missing logic. Check the clues in the review; they won’t get away next time."
+    },
+    {
+      "lo": 3,
+      "hi": 4,
+      "title": "Wrangler of Weirdness",
+      "description": "Some of the crew are already handing over their tokens without a fight. For the remaining cases, go by the clues, not by how suspicious anyone looks."
+    },
+    {
+      "lo": 5,
+      "hi": 6,
+      "title": "Inspector of the Impossible",
+      "description": "You’ve explained most of the weirdness. Check where a funny story might have distracted you from the clues."
+    },
+    {
+      "lo": 7,
+      "hi": 8,
+      "title": "Chief of Absurdity",
+      "description": "The lab is leaving you the keys and access to the sugar cube stash. Virtually every case is closed."
+    }
+  ],
+  "questions": [
+    {
+      "id": "joke-iq-q1",
+      "scene": "The Cat Barista’s Sugar Piles",
+      "prompt": "A cat barista puts 3, 5, 9, and 17 sugar cubes on four saucers. Each time, the cat doubles the previous pile and keeps one cube. How many cubes go on the fifth saucer?",
+      "options": [
+        {
+          "id": "joke-iq-q1-o0",
+          "text": "25",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q1-o1",
+          "text": "33",
+          "correct": true
+        },
+        {
+          "id": "joke-iq-q1-o2",
+          "text": "31",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q1-o3",
+          "text": "34",
+          "correct": false
+        }
+      ],
+      "rationale": "The next pile has 17 × 2 − 1 = 33 cubes. The cat keeps one as a service fee."
+    },
+    {
+      "id": "joke-iq-q2",
+      "scene": "Crabs in Line on the Pier",
+      "prompt": "Three crabs are walking along a pier in this order from left to right: Rivet, Foam, and Breeze. First Rivet swaps places with Breeze. Then Foam swaps with the crab on her left. Who is on the right now?",
+      "options": [
+        {
+          "id": "joke-iq-q2-o0",
+          "text": "Foam",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q2-o1",
+          "text": "Breeze",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q2-o2",
+          "text": "Nobody is on the right",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q2-o3",
+          "text": "Rivet",
+          "correct": true
+        }
+      ],
+      "rationale": "After the first swap the order is Breeze, Foam, Rivet. Foam swaps with Breeze. Rivet stays on the right."
+    },
+    {
+      "id": "joke-iq-q3",
+      "scene": "The Octopus Goes Live",
+      "prompt": "An octopus flips a 3-minute and a 5-minute sand timer at the same time. The microphone goes on when the short timer runs out and off when the long one runs out. How long is the broadcast?",
+      "options": [
+        {
+          "id": "joke-iq-q3-o0",
+          "text": "2 minutes",
+          "correct": true
+        },
+        {
+          "id": "joke-iq-q3-o1",
+          "text": "3 minutes",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q3-o2",
+          "text": "5 minutes",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q3-o3",
+          "text": "8 minutes",
+          "correct": false
+        }
+      ],
+      "rationale": "Both timers run together. The broadcast starts at minute three and ends at minute five: 5 − 3 = 2."
+    },
+    {
+      "id": "joke-iq-q4",
+      "scene": "The Raccoon’s Very Honest Cash Register",
+      "prompt": "A raccoon sells 2 funhouse mirror tickets for 7 tokens each and 3 tickets to the Museum of Empty Frames for 4 tokens each. The customer hands over 30 tokens. What’s the change?",
+      "options": [
+        {
+          "id": "joke-iq-q4-o0",
+          "text": "5 tokens",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q4-o1",
+          "text": "6 tokens",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q4-o2",
+          "text": "4 tokens",
+          "correct": true
+        },
+        {
+          "id": "joke-iq-q4-o3",
+          "text": "8 tokens",
+          "correct": false
+        }
+      ],
+      "rationale": "The tickets cost 2 × 7 + 3 × 4 = 26 tokens. The change is 30 − 26 = 4."
+    },
+    {
+      "id": "joke-iq-q5",
+      "scene": "The Mail Gull and Three Doors",
+      "prompt": "A seagull has three letters: for a cat, a raccoon, and a squid. The red, purple, and turquoise doors each get one. The cat lives behind neither the turquoise nor the purple door. The raccoon doesn’t live behind the turquoise door. Where does each letter go?",
+      "options": [
+        {
+          "id": "joke-iq-q5-o0",
+          "text": "Red: raccoon; purple: cat; turquoise: squid",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q5-o1",
+          "text": "Red: cat; purple: squid; turquoise: raccoon",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q5-o2",
+          "text": "Red: squid; purple: raccoon; turquoise: cat",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q5-o3",
+          "text": "Red: cat; purple: raccoon; turquoise: squid",
+          "correct": true
+        }
+      ],
+      "rationale": "The cat can only be behind red. The raccoon can’t be behind turquoise, so it gets purple. That leaves turquoise for the squid."
+    },
+    {
+      "id": "joke-iq-q6",
+      "scene": "The Capybara’s Backpack",
+      "prompt": "A capybara wants to carry exactly two different items that weigh a total of 7 coins. There’s a whistle (1), a flashlight (2), a notebook (4), and a toy anchor (5). What should go in the bag?",
+      "options": [
+        {
+          "id": "joke-iq-q6-o0",
+          "text": "Whistle and anchor",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q6-o1",
+          "text": "Flashlight and anchor",
+          "correct": true
+        },
+        {
+          "id": "joke-iq-q6-o2",
+          "text": "Flashlight and notebook",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q6-o3",
+          "text": "Notebook and anchor",
+          "correct": false
+        }
+      ],
+      "rationale": "2 + 5 = 7. The other pairs listed weigh 6, 6, and 9. A toy anchor isn’t essential on land, but the math is on its side."
+    },
+    {
+      "id": "joke-iq-q7",
+      "scene": "The Building-Block Café",
+      "prompt": "A fish is building a café with four towers of 1, 2, 3, and 4 blocks. It takes one block off the top of each tower. How many blocks are left?",
+      "options": [
+        {
+          "id": "joke-iq-q7-o0",
+          "text": "4",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q7-o1",
+          "text": "7",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q7-o2",
+          "text": "6",
+          "correct": true
+        },
+        {
+          "id": "joke-iq-q7-o3",
+          "text": "9",
+          "correct": false
+        }
+      ],
+      "rationale": "There were 1 + 2 + 3 + 4 = 10 blocks. Remove one from each of the four towers and 6 remain."
+    },
+    {
+      "id": "joke-iq-q8",
+      "scene": "The Squid’s Late-Night Light Show",
+      "prompt": "A squid repeats one cycle of flashes: turquoise, coral, coral, purple. What color is the 18th flash?",
+      "options": [
+        {
+          "id": "joke-iq-q8-o0",
+          "text": "Coral",
+          "correct": true
+        },
+        {
+          "id": "joke-iq-q8-o1",
+          "text": "Purple",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q8-o2",
+          "text": "Turquoise",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q8-o3",
+          "text": "A random color every time",
+          "correct": false
+        }
+      ],
+      "rationale": "After 16 flashes, four full cycles are over. Flash 18 is the second one in the next cycle, so it’s coral."
+    }
+  ]
+}

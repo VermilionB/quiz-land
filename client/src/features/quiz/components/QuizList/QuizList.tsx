@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Masonry } from 'masonic';
 import { type ReactNode, useCallback, useMemo } from 'react';
 
@@ -18,6 +19,7 @@ interface IProps {
 }
 
 export const QuizList = ({ listKey, params = { type: 'public' }, renderItem, emptyAction }: IProps) => {
+  const { t, i18n } = useTranslation();
   const { isLoading, data, isFetchingNextPage, fetchNextPage, hasNextPage } =
     useQuizListQuery(params);
 
@@ -37,7 +39,7 @@ export const QuizList = ({ listKey, params = { type: 'public' }, renderItem, emp
     <div className={styles.list}>
       {!!flatData?.length && (
         <Masonry
-          key={`${listKey}-${flatData.length}`}
+          key={`${listKey}-${flatData.length}-${i18n.resolvedLanguage}`}
           items={flatData}
           columnGutter={16}
           columnWidth={120}
@@ -74,7 +76,7 @@ export const QuizList = ({ listKey, params = { type: 'public' }, renderItem, emp
       {isShowEmpty && (
         <div className={styles.empty}>
           <div className={styles.emptyImage} />
-          <p className={styles.emptyTitle}>Ничего не найдено</p>
+          <p className={styles.emptyTitle}>{t('quizUi.noResults')}</p>
           {emptyAction}
         </div>
       )}

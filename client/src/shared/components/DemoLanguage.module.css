@@ -1,0 +1,7 @@
+.picker { display: inline-flex; gap: .4rem; align-items: center; color: inherit; }
+.picker select {
+  border-radius: 10px; max-width: 9.1rem; padding: .35rem .55rem;
+  background: var(--tg-theme-secondary-bg-color, #282640); color: var(--tg-theme-text-color, #fff);
+  border: 1px solid currentColor; min-height: 34px; font-size: 14px;
+}
+.picker select:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

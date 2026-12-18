@@ -250,6 +250,8 @@ jobs:
           command -v pdftoppm >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
           node scripts/quizland-export-smoke.mjs
           node --test scripts/quizland-links.test.mjs
+          node --test scripts/quizland-localization.test.mjs
+          node scripts/quizland-localization-smoke.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: quizland-demo-mobile-screenshot

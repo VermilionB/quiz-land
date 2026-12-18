@@ -28,7 +28,7 @@ type Evidence = { id: string; scene: string; choice: string; category: string; r
 
 export const temperamentQuestionAsset = (index: number) => `${TEMPERAMENT_ASSETS}/q${index + 1}.webp`;
 
-export function scoreTemperament(manifest: TemperamentManifest, answers: readonly Answer[]) {
+export function scoreTemperament(manifest: TemperamentManifest, answers: readonly Answer[], labels?: { mixedTitle: string }) {
   const numeric = new Map(manifest.archetypes.map(item => [item.id, 0]));
   const answersByQuestion = new Map(answers.map(answer => [answer.questionId, answer]));
   if (answers.length !== manifest.questions.length || answersByQuestion.size !== answers.length) {
@@ -53,7 +53,7 @@ export function scoreTemperament(manifest: TemperamentManifest, answers: readonl
   const leaders = counts.filter(item => item.votes === max);
   const first = leaders[0];
   const mixed = leaders.length > 1;
-  const title = mixed ? 'Смешанный результат' : first.title;
+  const title = mixed ? (labels?.mixedTitle ?? 'Смешанный результат') : first.title;
   const joined = leaders.map(item => `«${item.title}»`).join(', ');
   const why = mixed
     ? manifest.scoring.tieWhy.replace('{votes}', String(max)).replace('{titles}', joined)

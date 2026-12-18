@@ -1,0 +1,251 @@
+{
+  "language": {
+    "label": "Ngôn ngữ ứng dụng",
+    "failed": "Không thể đổi ngôn ngữ."
+  },
+  "quizUi": {
+    "shareApp": "Làm và tạo bài trắc nghiệm trên Quizland!",
+    "demoBadge": "Demo · không cần máy chủ",
+    "demoHint": "Dữ liệu dùng thử. Kết quả chỉ được lưu trong tab này.",
+    "guest": "Khách",
+    "continue": "Tiếp tục",
+    "restart": "Làm lại từ đầu",
+    "start": "Bắt đầu",
+    "share": "Chia sẻ",
+    "shareQuiz": "Thử bài trắc nghiệm này: {{title}}",
+    "noResults": "Không tìm thấy bài trắc nghiệm",
+    "result": "Kết quả",
+    "triviaResult": "Kết quả đố vui",
+    "qResult": "Kết quả bài Q",
+    "testResult": "Kết quả trắc nghiệm",
+    "pointsOf": "{{score}}/{{total}} điểm",
+    "triviaSummary": "Đã hoàn thành! So sánh kết quả với bạn bè nhé.",
+    "qSummary": "Điểm vui này phản ánh các câu trả lời của bạn trong bài.",
+    "demoResult": "Kết quả từ bản dùng thử Quizland.",
+    "retry": "Chơi lại",
+    "shareResult": "Chia sẻ kết quả",
+    "takeQuiz": "Làm bài trắc nghiệm",
+    "resultCaption": "Kết quả của mình trong “{{title}}”: {{score}}/{{total}}",
+    "copied": "Đã sao chép liên kết",
+    "copyLink": "Sao chép liên kết",
+    "previous": "Quay lại",
+    "next": "Tiếp theo",
+    "exit": "Thoát",
+    "exitConfirm": "Bạn có muốn thoát khỏi bài này không?",
+    "catalog": "Về danh mục bài",
+    "notFound": "Có vẻ bài này không tồn tại.",
+    "hours": "giờ",
+    "minutes": "phút",
+    "seconds": "giây",
+    "myResult": "KẾT QUẢ CỦA TÔI",
+    "cardGuest": "Khách Quizland",
+    "cardAvatar": "Ảnh đại diện minh họa",
+    "cardFooter": "QUIZLAND  /  DEMO",
+    "notMedical": "Chỉ để giải trí, không phải đánh giá y khoa.",
+    "playPoints": "{{points}} điểm trò chơi",
+    "absurdScore": "Máy đo độ vô lý: {{points}} điểm trò chơi",
+    "scoreWhy": "Điểm số được tính thế nào",
+    "iqFormula": "Trả lời đúng {{correct}}/{{total}} câu. 60 điểm ban đầu + {{correct}} × 15 = {{points}}.",
+    "iqBreakdown": "Xem giải thích cả tám câu đố",
+    "yourAnswer": "Câu trả lời của bạn: {{answer}}",
+    "correctAnswer": "Đáp án đúng: {{answer}}",
+    "correctOf": "Trả lời đúng {{correct}}/{{total}} câu.",
+    "iqNotice": "Đố vui, không đo chỉ số IQ.",
+    "iqShare": "Mình được {{points}} điểm trong “{{quiz}}”: “{{title}}”. Đây là đố vui chứ không đo IQ. Bạn thử không?",
+    "mixedResult": "Kết quả kết hợp",
+    "classic": "Hình mẫu vui: khí chất {{classic}}",
+    "temperWhy": "Vì sao bạn có kết quả này",
+    "temperVotes": "Mỗi câu trả lời góp một phiếu cho một kiểu. Nhiều phiếu hơn không có nghĩa là tốt hơn.",
+    "temperTally": "Số phiếu của bốn kiểu",
+    "outOf": "{{count}}/{{total}}",
+    "temperStrength": "Trong những tình huống này, bạn có thể dựa vào {{strength}}.",
+    "temperAnswers": "Những câu trả lời ảnh hưởng đến kết quả",
+    "temperBreakdown": "Xem giải thích cả tám câu trả lời",
+    "temperSource": "Bốn kiểu khí chất bắt nguồn từ đâu?",
+    "temperSourceDesc": "Các nguồn này giải thích mô hình lịch sử và sự khác biệt với đánh giá khoa học. Câu hỏi do Quizland biên soạn.",
+    "temperMixed": "Nhiều kiểu bằng điểm. Kết quả có thể đổi tùy tình huống.",
+    "temperSingle": "Kiểu này xuất hiện nhiều nhất trong các câu trả lời của bạn.",
+    "temperNotice": "Bài Q giải trí, không phải chẩn đoán tâm lý.",
+    "profileCompleted": "Đã hoàn thành",
+    "profileProgress": "Đang làm",
+    "profileMy": "Bài của tôi",
+    "profileTitle": "Bài trắc nghiệm của bạn",
+    "createNew": "Tạo bài mới",
+    "demoNotFound": "Không tìm thấy bài trong bản demo",
+    "demoSessionMissing": "Kết quả demo chỉ có trong tab này",
+    "demoOwnEdit": "Bạn chỉ có thể sửa bài demo của mình",
+    "demoOwnDelete": "Bạn chỉ có thể xóa bài demo của mình",
+    "demoUntitled": "Bài của tôi",
+    "demoNoQuestion": "Không có câu hỏi đang mở",
+    "demoOneOption": "Hãy chọn đúng một phương án cho mỗi câu.",
+    "demoInactive": "Lượt làm bài này không còn hoạt động.",
+    "demoNotCompleted": "Bài trắc nghiệm chưa hoàn thành",
+    "demoNoFile": "Chưa chọn tệp",
+    "demoUnavailable": "Tính năng này không có trong bản demo trên trình duyệt"
+  },
+  "resultExport": {
+    "title": "Thẻ kết quả",
+    "caption": "Dùng ảnh đại diện minh họa, không kèm tên hay câu trả lời.",
+    "png": "Ảnh PNG",
+    "pdf": "Lưu PDF",
+    "failed": "Không tạo được tệp. Bạn thử lại nhé."
+  },
+  "common": {
+    "create": "Tạo bài trắc nghiệm",
+    "share": "Chia sẻ ứng dụng",
+    "all_quizzes": "Tất cả bài"
+  },
+  "navigation": {
+    "main": "Trang chủ",
+    "quizzes": "Trắc nghiệm",
+    "profile": "Hồ sơ"
+  },
+  "welcome": {
+    "hello": "Chào",
+    "description": "Cùng làm hoặc tạo một bài trắc nghiệm nhé!",
+    "completed": "Đã làm",
+    "created": "Đã tạo",
+    "to_profile": "Đến hồ sơ"
+  },
+  "main_page": {
+    "popular": "Bài trắc nghiệm phổ biến",
+    "more": "Xem tất cả"
+  },
+  "quizzes_page": {
+    "title": "Thư viện trắc nghiệm",
+    "search": "Tìm kiếm",
+    "tab": {
+      "public": "Công khai",
+      "my": "Bài của tôi",
+      "shared": "Được chia sẻ",
+      "progress": "Đang làm"
+    }
+  },
+  "filter": {
+    "close": "Đóng",
+    "drawerLabel": "Hộp thoại",
+    "title": "Tìm bài trắc nghiệm",
+    "clear": "Xóa",
+    "search": "Tìm kiếm",
+    "demo": {
+      "title": "Bộ lọc",
+      "reset": "Đặt lại",
+      "resetAll": "Xóa bộ lọc",
+      "show": "Xem kết quả",
+      "counting": "Đang đếm…",
+      "topicsLabel": "Chủ đề",
+      "topicsHint": "Có thể chọn nhiều chủ đề",
+      "formatLabel": "Định dạng",
+      "topics": {
+        "people": "Tâm lý và giao tiếp",
+        "emotions": "Cảm xúc và thói quen",
+        "geography": "Địa lý và du lịch",
+        "learning": "Khoa học và kiến thức",
+        "logic": "Logic và con số",
+        "culture": "Văn hóa và sáng tạo"
+      },
+      "formats": {
+        "all": "Tất cả",
+        "profile": "Khám phá bản thân",
+        "trivia": "Đố vui",
+        "scale": "Bài Q tính điểm"
+      },
+      "match_other": "Tìm thấy {{count}} bài"
+    }
+  },
+  "create_page": {
+    "title": "Tạo bài trắc nghiệm",
+    "description": "Tạo câu hỏi theo nhiều dạng, đặt giới hạn giờ hoặc thêm đáp án bằng ảnh.",
+    "main": {
+      "title": "Tiêu đề bài",
+      "title_placeholder": "Nhập tiêu đề…",
+      "description": "Mô tả bài",
+      "description_placeholder": "Nhập mô tả hoặc thể lệ…",
+      "poster": "Ảnh bìa",
+      "poster_placeholder": "PNG hoặc JPEG, tối đa 1 MB"
+    },
+    "time_limit": {
+      "title": "Giới hạn thời gian",
+      "description": "Đặt số phút để hoàn thành bài.",
+      "toggle_label": "Bật giới hạn",
+      "input_label": "Số phút",
+      "choice_label": "Cho phép lựa chọn",
+      "choice_description": "Người chơi có thể chọn làm bài có hoặc không tính giờ."
+    },
+    "questions": {
+      "title": "Câu hỏi",
+      "description": "Chọn cách tính kết quả rồi thêm câu hỏi và phương án trả lời.",
+      "add_question": "Thêm câu hỏi"
+    },
+    "question": {
+      "title": "Câu {{value}}",
+      "delete": "Xóa",
+      "field_title": "Nội dung câu hỏi",
+      "field_placeholder": "Nhập câu hỏi…",
+      "image": "Ảnh minh họa",
+      "image_placeholder": "PNG hoặc JPEG, tối đa 1 MB"
+    },
+    "options": {
+      "title": "Phương án {{value}}",
+      "placeholder": "Nhập câu trả lời…",
+      "add": "Thêm phương án",
+      "add_edit": "Thêm hoặc sửa phương án",
+      "modal_title": "Phương án cho câu {{value}}",
+      "add_variant": "Thêm lựa chọn",
+      "apply_options": "Áp dụng",
+      "right": "Đáp án đúng",
+      "type_description": "Chọn văn bản hoặc hình ảnh. Mỗi câu chỉ dùng một định dạng trả lời."
+    },
+    "result_feedbacks": {
+      "title": "Giải thích kết quả",
+      "description": {
+        "strict": "Hiển thị lời giải thích tùy theo số câu trả lời đúng.",
+        "weighted": "Hiển thị lời giải thích tùy theo tổng điểm.",
+        "personality": "Hiển thị lời giải thích tùy theo nhóm câu trả lời."
+      },
+      "notice_label": "Ghi chú (không bắt buộc)",
+      "notice_placeholder": "Nhập ghi chú…",
+      "add": "Thêm kết quả",
+      "result_title": "Kết quả {{value}}",
+      "label_from": "Từ",
+      "label_to": "Đến",
+      "field_title": "Nội dung kết quả",
+      "field_placeholder": "Nhập nội dung…",
+      "result_description": {
+        "strict": "Đặt khoảng số câu đúng cho kết quả này, ví dụ từ 3 đến 5.",
+        "weighted": "Đặt khoảng điểm cho kết quả này, ví dụ từ 10 đến 20.",
+        "personality": "Đặt tên và chọn điều kiện để hiển thị kết quả này."
+      }
+    },
+    "check_fields": "Kiểm tra thông tin đã nhập"
+  },
+  "validation": {
+    "required": "Bắt buộc",
+    "min_length": "Ít nhất {{value}} ký tự",
+    "max_length": "Tối đa {{value}} ký tự",
+    "length_limit": "Vượt giới hạn {{value}} ký tự",
+    "time_limit": "Thời gian tối đa: 7 giờ",
+    "questions": {
+      "required": "Bài phải có câu hỏi",
+      "min_length": "Ít nhất {{value}} câu hỏi"
+    },
+    "options": {
+      "required": "Câu hỏi phải có phương án trả lời",
+      "min_length": "Ít nhất {{value}} phương án"
+    },
+    "result_feedbacks": {
+      "from_greater_than_to": "Giá trị “Từ” không được lớn hơn “Đến”."
+    }
+  },
+  "shared": {
+    "load_image": "Tải ảnh lên",
+    "delete_image": "Xóa ảnh"
+  },
+  "errors": {
+    "image": {
+      "size": "Tệp không được lớn hơn {{value}} MB",
+      "format": "Chỉ hỗ trợ tệp PNG và JPEG",
+      "load": "Không tải lên được. Vui lòng thử lại."
+    }
+  }
+}

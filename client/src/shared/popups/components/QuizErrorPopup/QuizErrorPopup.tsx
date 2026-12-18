@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/components/Button';
 
 import styles from './QuizErrorPopup.module.css';
@@ -8,6 +9,7 @@ interface IProps {
 }
 
 export const QuizErrorPopup = ({ close, text }: IProps) => {
+  const { t } = useTranslation();
   return (
     <div className={styles.popup}>
       <p>{text}</p>
@@ -17,7 +19,7 @@ export const QuizErrorPopup = ({ close, text }: IProps) => {
         size='lg'
         onClick={close}
       >
-        В каталог
+        {t('quizUi.catalog')}
       </Button>
     </div>
   );

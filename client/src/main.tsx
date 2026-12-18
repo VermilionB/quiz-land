@@ -4,6 +4,7 @@ import { miniApp, retrieveLaunchParams, retrieveRawInitData } from '@tma.js/sdk-
 import { StrictMode } from 'react';
 import ReactDOM from 'react-dom/client';
 
+import { setInitialDemoLocale } from '@/shared/config/demo-locale';
 import { IS_DEMO } from '@/shared/constants';
 import { demoRouteFromStart } from '@/shared/demo-links';
 
@@ -28,7 +29,11 @@ try {
   let start = officialQuery;
   if (!isBrowserMock) {
     let initStart: string | null = null;
-    try { initStart = new URLSearchParams(retrieveRawInitData()).get('start_param'); } catch { /* no optional init data */ }
+    try {
+      const initParams = new URLSearchParams(retrieveRawInitData());
+      initStart = initParams.get('start_param');
+      if (IS_DEMO) setInitialDemoLocale(JSON.parse(initParams.get('user') || '{}')?.language_code);
+    } catch { /* Optional host metadata is not necessary for routing. */ }
     start = initStart ?? launchParams.tgWebAppStartParam ?? officialQuery;
   }
   // The query fallback can open public data in a browser only. It grants no

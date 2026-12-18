@@ -9,7 +9,7 @@ import styles from './user-welcome.module.css';
 export const UserWelcome = ({ compact = false }: { compact?: boolean }) => {
   const { t } = useTranslation();
   const { data } = useUserQuery();
-  const nick = data?.first_name || data?.username;
+  const nick = compact ? t('quizUi.guest') : data?.first_name || data?.username;
 
   return (
     <div className={compact ? `${styles.userWelcome} ${styles.compact}` : styles.userWelcome}>
@@ -35,7 +35,7 @@ export const UserWelcome = ({ compact = false }: { compact?: boolean }) => {
           <span>{t('welcome.to_profile')}</span>
           <button
             type='button'
-            title='в профиль'
+            title={t('welcome.to_profile')}
           >
             <ChevronRight />
           </button>

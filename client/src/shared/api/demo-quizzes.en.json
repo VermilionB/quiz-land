@@ -1,0 +1,2898 @@
+{
+  "schemaVersion": 1,
+  "locale": "en",
+  "quizzes": [
+    {
+      "slug": "logic-sprint",
+      "title": "Logic Without a Calculator",
+      "category": "Logic",
+      "type": "knowledge",
+      "description": "Six questions about logic. Earn one point for each correct answer.",
+      "questions": [
+        {
+          "id": "logic-sprint-1",
+          "prompt": "Complete the sequence: 2, 6, 12, 20, 30, …",
+          "options": [
+            {
+              "text": "42",
+              "points": 1
+            },
+            {
+              "text": "36",
+              "points": 0
+            },
+            {
+              "text": "40",
+              "points": 0
+            },
+            {
+              "text": "44",
+              "points": 0
+            }
+          ],
+          "explanation": "Each difference is 2 more than the last. Next, add 12."
+        },
+        {
+          "id": "logic-sprint-2",
+          "prompt": "Anya arrived before Boris, and Boris arrived before Vera. Who arrived last?",
+          "options": [
+            {
+              "text": "Anya",
+              "points": 0
+            },
+            {
+              "text": "Vera",
+              "points": 1
+            },
+            {
+              "text": "Boris",
+              "points": 0
+            },
+            {
+              "text": "There’s no way to tell",
+              "points": 0
+            }
+          ],
+          "explanation": "The two clues give this order: Anya → Boris → Vera."
+        },
+        {
+          "id": "logic-sprint-3",
+          "prompt": "There are blue and white socks in a dark room. How many must you grab without looking to guarantee a matching pair?",
+          "options": [
+            {
+              "text": "2",
+              "points": 0
+            },
+            {
+              "text": "4",
+              "points": 0
+            },
+            {
+              "text": "3",
+              "points": 1
+            },
+            {
+              "text": "5",
+              "points": 0
+            }
+          ],
+          "explanation": "The third sock will match at least one of the first two."
+        },
+        {
+          "id": "logic-sprint-4",
+          "prompt": "If yesterday was Sunday, what day will it be the day after tomorrow?",
+          "options": [
+            {
+              "text": "Tuesday",
+              "points": 0
+            },
+            {
+              "text": "Thursday",
+              "points": 0
+            },
+            {
+              "text": "Friday",
+              "points": 0
+            },
+            {
+              "text": "Wednesday",
+              "points": 1
+            }
+          ],
+          "explanation": "Today is Monday, so two days from now is Wednesday."
+        },
+        {
+          "id": "logic-sprint-5",
+          "prompt": "Three boxes weigh the same. Together they weigh 12 kg. What do two of them weigh?",
+          "options": [
+            {
+              "text": "8 kg",
+              "points": 1
+            },
+            {
+              "text": "4 kg",
+              "points": 0
+            },
+            {
+              "text": "6 kg",
+              "points": 0
+            },
+            {
+              "text": "9 kg",
+              "points": 0
+            }
+          ],
+          "explanation": "Each box weighs 12 ÷ 3 = 4 kg."
+        },
+        {
+          "id": "logic-sprint-6",
+          "prompt": "Four people shook hands. Each pair shook hands once. How many handshakes were there?",
+          "options": [
+            {
+              "text": "4",
+              "points": 0
+            },
+            {
+              "text": "6",
+              "points": 1
+            },
+            {
+              "text": "8",
+              "points": 0
+            },
+            {
+              "text": "12",
+              "points": 0
+            }
+          ],
+          "explanation": "Each person shook three hands. But 4 × 3 counts each handshake twice."
+        }
+      ]
+    },
+    {
+      "slug": "vietnam-first-steps",
+      "title": "Vietnam in Six Questions",
+      "category": "Vietnam",
+      "type": "knowledge",
+      "description": "Six questions about vietnam. Earn one point for each correct answer.",
+      "questions": [
+        {
+          "id": "vietnam-first-steps-1",
+          "prompt": "What’s the capital of Vietnam?",
+          "options": [
+            {
+              "text": "Ho Chi Minh City",
+              "points": 0
+            },
+            {
+              "text": "Hanoi",
+              "points": 1
+            },
+            {
+              "text": "Da Nang",
+              "points": 0
+            },
+            {
+              "text": "Hue",
+              "points": 0
+            }
+          ],
+          "explanation": "The capital is in the north of the country."
+        },
+        {
+          "id": "vietnam-first-steps-2",
+          "prompt": "What is Vietnam’s currency called?",
+          "options": [
+            {
+              "text": "Baht",
+              "points": 0
+            },
+            {
+              "text": "Kip",
+              "points": 0
+            },
+            {
+              "text": "Dong",
+              "points": 1
+            },
+            {
+              "text": "Riel",
+              "points": 0
+            }
+          ],
+          "explanation": "Its international currency code is VND."
+        },
+        {
+          "id": "vietnam-first-steps-3",
+          "prompt": "What is Tết in Vietnam?",
+          "options": [
+            {
+              "text": "The end of the rainy season",
+              "points": 0
+            },
+            {
+              "text": "A traditional hat",
+              "points": 0
+            },
+            {
+              "text": "A lantern festival in one city",
+              "points": 0
+            },
+            {
+              "text": "New Year on the lunisolar calendar",
+              "points": 1
+            }
+          ],
+          "explanation": "Tết is Vietnamese New Year."
+        },
+        {
+          "id": "vietnam-first-steps-4",
+          "prompt": "Which of these cities is in Vietnam?",
+          "options": [
+            {
+              "text": "Hoi An",
+              "points": 1
+            },
+            {
+              "text": "Luang Prabang",
+              "points": 0
+            },
+            {
+              "text": "Siem Reap",
+              "points": 0
+            },
+            {
+              "text": "Penang",
+              "points": 0
+            }
+          ],
+          "explanation": "Hoi An is in central Vietnam."
+        },
+        {
+          "id": "vietnam-first-steps-5",
+          "prompt": "What does “cảm ơn” mean in Vietnamese?",
+          "options": [
+            {
+              "text": "Good morning",
+              "points": 0
+            },
+            {
+              "text": "Thank you",
+              "points": 1
+            },
+            {
+              "text": "Goodbye",
+              "points": 0
+            },
+            {
+              "text": "How much does it cost?",
+              "points": 0
+            }
+          ],
+          "explanation": "Cảm ơn is how you say thanks."
+        },
+        {
+          "id": "vietnam-first-steps-6",
+          "prompt": "What will you get if you order cà phê sữa đá?",
+          "options": [
+            {
+              "text": "Iced tea with lemon",
+              "points": 0
+            },
+            {
+              "text": "Plain hot coffee",
+              "points": 0
+            },
+            {
+              "text": "Iced coffee with condensed milk",
+              "points": 1
+            },
+            {
+              "text": "Coconut water",
+              "points": 0
+            }
+          ],
+          "explanation": "Cà phê means coffee, sữa means milk, and đá means ice."
+        }
+      ]
+    },
+    {
+      "slug": "kitchen-science",
+      "title": "What’s Happening in the Kitchen?",
+      "category": "Food",
+      "type": "knowledge",
+      "description": "Six questions about food. Earn one point for each correct answer.",
+      "questions": [
+        {
+          "id": "kitchen-science-1",
+          "prompt": "Which gas makes bubbles in dough as yeast works?",
+          "options": [
+            {
+              "text": "Oxygen",
+              "points": 0
+            },
+            {
+              "text": "Nitrogen",
+              "points": 0
+            },
+            {
+              "text": "Carbon dioxide",
+              "points": 1
+            },
+            {
+              "text": "Helium",
+              "points": 0
+            }
+          ],
+          "explanation": "Yeast releases CO₂ during fermentation."
+        },
+        {
+          "id": "kitchen-science-2",
+          "prompt": "What keeps oil and water mixed in mayonnaise?",
+          "options": [
+            {
+              "text": "Salt alone",
+              "points": 0
+            },
+            {
+              "text": "Ice",
+              "points": 0
+            },
+            {
+              "text": "High heat",
+              "points": 0
+            },
+            {
+              "text": "Compounds in egg yolk that stabilize the emulsion",
+              "points": 1
+            }
+          ],
+          "explanation": "In classic mayonnaise, lecithin from the yolk helps hold the emulsion together."
+        },
+        {
+          "id": "kitchen-science-3",
+          "prompt": "Why does salt water freeze at a lower temperature than fresh water?",
+          "options": [
+            {
+              "text": "Dissolved salt lowers the freezing point",
+              "points": 1
+            },
+            {
+              "text": "Salt heats the water",
+              "points": 0
+            },
+            {
+              "text": "Salt turns water into oil",
+              "points": 0
+            },
+            {
+              "text": "Salt absorbs all the oxygen",
+              "points": 0
+            }
+          ],
+          "explanation": "Dissolved substances can lower a liquid’s freezing point."
+        },
+        {
+          "id": "kitchen-science-4",
+          "prompt": "What makes raw apple flesh turn brown when exposed to air?",
+          "options": [
+            {
+              "text": "Sugar freezing",
+              "points": 0
+            },
+            {
+              "text": "Enzymatic oxidation",
+              "points": 1
+            },
+            {
+              "text": "All the vitamins evaporating",
+              "points": 0
+            },
+            {
+              "text": "Salt crystallizing",
+              "points": 0
+            }
+          ],
+          "explanation": "Cutting or bruising the flesh lets enzymes react with oxygen."
+        },
+        {
+          "id": "kitchen-science-5",
+          "prompt": "What normally floats in fresh water at room temperature?",
+          "options": [
+            {
+              "text": "A steel spoon",
+              "points": 0
+            },
+            {
+              "text": "A piece of glass",
+              "points": 0
+            },
+            {
+              "text": "An ordinary ice cube",
+              "points": 1
+            },
+            {
+              "text": "A smooth stone",
+              "points": 0
+            }
+          ],
+          "explanation": "Ice is less dense than liquid water."
+        },
+        {
+          "id": "kitchen-science-6",
+          "prompt": "Which of these foods is usually made by fermenting milk?",
+          "options": [
+            {
+              "text": "Olive oil",
+              "points": 0
+            },
+            {
+              "text": "Mayonnaise",
+              "points": 0
+            },
+            {
+              "text": "Tomato paste",
+              "points": 0
+            },
+            {
+              "text": "Yogurt",
+              "points": 1
+            }
+          ],
+          "explanation": "Lactic acid bacteria help turn milk into yogurt."
+        }
+      ]
+    },
+    {
+      "slug": "digital-common-sense",
+      "title": "Digital Common Sense",
+      "category": "Technology",
+      "type": "knowledge",
+      "description": "Six questions about technology. Earn one point for each correct answer.",
+      "questions": [
+        {
+          "id": "digital-common-sense-1",
+          "prompt": "What does a password manager do?",
+          "options": [
+            {
+              "text": "Speed up the internet",
+              "points": 0
+            },
+            {
+              "text": "Save battery power",
+              "points": 0
+            },
+            {
+              "text": "Turn off video ads",
+              "points": 0
+            },
+            {
+              "text": "Store different passwords and help you create new ones",
+              "points": 1
+            }
+          ],
+          "explanation": "Unique passwords limit the damage from a single data breach."
+        },
+        {
+          "id": "digital-common-sense-2",
+          "prompt": "Which actually adds a second factor to password login?",
+          "options": [
+            {
+              "text": "Confirming with a security key",
+              "points": 1
+            },
+            {
+              "text": "Typing the same password again",
+              "points": 0
+            },
+            {
+              "text": "Choosing a long username",
+              "points": 0
+            },
+            {
+              "text": "Entering two identical passwords",
+              "points": 0
+            }
+          ],
+          "explanation": "A security key is a separate possession factor: something you have."
+        },
+        {
+          "id": "digital-common-sense-3",
+          "prompt": "Which format uses lossless compression for raster images?",
+          "options": [
+            {
+              "text": "Standard JPEG",
+              "points": 0
+            },
+            {
+              "text": "PNG",
+              "points": 1
+            },
+            {
+              "text": "MP3",
+              "points": 0
+            },
+            {
+              "text": "TXT",
+              "points": 0
+            }
+          ],
+          "explanation": "PNG generally keeps the original pixels intact."
+        },
+        {
+          "id": "digital-common-sense-4",
+          "prompt": "What’s the safest thing to do with a suspicious link supposedly from your bank?",
+          "options": [
+            {
+              "text": "Test it by logging in with your real password",
+              "points": 0
+            },
+            {
+              "text": "Reply with your details",
+              "points": 0
+            },
+            {
+              "text": "Open the bank’s official app yourself",
+              "points": 1
+            },
+            {
+              "text": "Forward the link to friends and ask them to log in",
+              "points": 0
+            }
+          ],
+          "explanation": "This way you don’t have to trust a link from someone else’s message."
+        },
+        {
+          "id": "digital-common-sense-5",
+          "prompt": "Which image size has a 16:9 aspect ratio?",
+          "options": [
+            {
+              "text": "1080 × 1080",
+              "points": 0
+            },
+            {
+              "text": "800 × 600",
+              "points": 0
+            },
+            {
+              "text": "1200 × 480",
+              "points": 0
+            },
+            {
+              "text": "1920 × 1080",
+              "points": 1
+            }
+          ],
+          "explanation": "Reduce 1920 and 1080 by the same factor and you get 16:9."
+        },
+        {
+          "id": "digital-common-sense-6",
+          "prompt": "What do you call a copy of important data made for recovery?",
+          "options": [
+            {
+              "text": "A backup",
+              "points": 1
+            },
+            {
+              "text": "Desktop wallpaper",
+              "points": 0
+            },
+            {
+              "text": "A search query",
+              "points": 0
+            },
+            {
+              "text": "A browser bookmark",
+              "points": 0
+            }
+          ],
+          "explanation": "A backup lets you recover lost data."
+        }
+      ]
+    },
+    {
+      "slug": "world-map-quick",
+      "title": "The World Map Without Hints",
+      "category": "Geography",
+      "type": "knowledge",
+      "description": "Six questions about geography. Earn one point for each correct answer.",
+      "questions": [
+        {
+          "id": "world-map-quick-1",
+          "prompt": "Which ocean lies between eastern Africa and western Australia?",
+          "options": [
+            {
+              "text": "Indian",
+              "points": 1
+            },
+            {
+              "text": "Pacific",
+              "points": 0
+            },
+            {
+              "text": "Atlantic",
+              "points": 0
+            },
+            {
+              "text": "Arctic",
+              "points": 0
+            }
+          ],
+          "explanation": "The Indian Ocean borders both continents."
+        },
+        {
+          "id": "world-map-quick-2",
+          "prompt": "Which strait separates Asia from North America?",
+          "options": [
+            {
+              "text": "Strait of Gibraltar",
+              "points": 0
+            },
+            {
+              "text": "Bering Strait",
+              "points": 1
+            },
+            {
+              "text": "Bosphorus",
+              "points": 0
+            },
+            {
+              "text": "English Channel",
+              "points": 0
+            }
+          ],
+          "explanation": "It lies between Chukotka and Alaska."
+        },
+        {
+          "id": "world-map-quick-3",
+          "prompt": "Which continent is crossed by both the equator and the prime meridian?",
+          "options": [
+            {
+              "text": "Australia",
+              "points": 0
+            },
+            {
+              "text": "North America",
+              "points": 0
+            },
+            {
+              "text": "Africa",
+              "points": 1
+            },
+            {
+              "text": "Antarctica",
+              "points": 0
+            }
+          ],
+          "explanation": "The equator crosses central Africa; the prime meridian crosses its western part."
+        },
+        {
+          "id": "world-map-quick-4",
+          "prompt": "Which river flows through Paris?",
+          "options": [
+            {
+              "text": "Thames",
+              "points": 0
+            },
+            {
+              "text": "Danube",
+              "points": 0
+            },
+            {
+              "text": "Tiber",
+              "points": 0
+            },
+            {
+              "text": "Seine",
+              "points": 1
+            }
+          ],
+          "explanation": "The Seine divides Paris into its Left Bank and Right Bank."
+        },
+        {
+          "id": "world-map-quick-5",
+          "prompt": "Which country is often compared to a boot on the map?",
+          "options": [
+            {
+              "text": "Italy",
+              "points": 1
+            },
+            {
+              "text": "Sweden",
+              "points": 0
+            },
+            {
+              "text": "Portugal",
+              "points": 0
+            },
+            {
+              "text": "Greece",
+              "points": 0
+            }
+          ],
+          "explanation": "The Italian Peninsula looks like a boot."
+        },
+        {
+          "id": "world-map-quick-6",
+          "prompt": "On which continent is the Atacama Desert?",
+          "options": [
+            {
+              "text": "Africa",
+              "points": 0
+            },
+            {
+              "text": "South America",
+              "points": 1
+            },
+            {
+              "text": "Australia",
+              "points": 0
+            },
+            {
+              "text": "North America",
+              "points": 0
+            }
+          ],
+          "explanation": "The Atacama runs along South America’s Pacific coast."
+        }
+      ]
+    },
+    {
+      "slug": "screen-sound",
+      "title": "Movies and Music: Behind the Scenes",
+      "category": "Culture",
+      "type": "knowledge",
+      "description": "Six questions about culture. Earn one point for each correct answer.",
+      "questions": [
+        {
+          "id": "screen-sound-1",
+          "prompt": "What does a storyboard usually show?",
+          "options": [
+            {
+              "text": "Only the final cast list",
+              "points": 0
+            },
+            {
+              "text": "A sequence of shots drawn as pictures",
+              "points": 1
+            },
+            {
+              "text": "Box office receipts",
+              "points": 0
+            },
+            {
+              "text": "The credits without any scenes",
+              "points": 0
+            }
+          ],
+          "explanation": "A storyboard plans how scenes will look, shot by shot."
+        },
+        {
+          "id": "screen-sound-2",
+          "prompt": "What is a film’s soundtrack?",
+          "options": [
+            {
+              "text": "Its overall color palette",
+              "points": 0
+            },
+            {
+              "text": "The characters’ costumes",
+              "points": 0
+            },
+            {
+              "text": "The audio that accompanies it, including music",
+              "points": 1
+            },
+            {
+              "text": "A diagram of camera positions",
+              "points": 0
+            }
+          ],
+          "explanation": "A soundtrack is about what you hear, not what you see."
+        },
+        {
+          "id": "screen-sound-3",
+          "prompt": "Which instrument usually has keys, strings, and hammers?",
+          "options": [
+            {
+              "text": "Trumpet",
+              "points": 0
+            },
+            {
+              "text": "Drum",
+              "points": 0
+            },
+            {
+              "text": "Clarinet",
+              "points": 0
+            },
+            {
+              "text": "Piano",
+              "points": 1
+            }
+          ],
+          "explanation": "The hammers strike the strings when you press the keys."
+        },
+        {
+          "id": "screen-sound-4",
+          "prompt": "What term describes the speed at which music is played?",
+          "options": [
+            {
+              "text": "Tempo",
+              "points": 1
+            },
+            {
+              "text": "Timbre",
+              "points": 0
+            },
+            {
+              "text": "Key",
+              "points": 0
+            },
+            {
+              "text": "Register",
+              "points": 0
+            }
+          ],
+          "explanation": "Tempo tells you how quickly the beats go by."
+        },
+        {
+          "id": "screen-sound-5",
+          "prompt": "What is stop-motion?",
+          "options": [
+            {
+              "text": "Playing a film backward",
+              "points": 0
+            },
+            {
+              "text": "Animation made by moving objects slightly between frames",
+              "points": 1
+            },
+            {
+              "text": "Replacing all audio with silence",
+              "points": 0
+            },
+            {
+              "text": "Filming without editing",
+              "points": 0
+            }
+          ],
+          "explanation": "Played in sequence, the frames create the illusion of movement."
+        },
+        {
+          "id": "screen-sound-6",
+          "prompt": "What changes when a film is dubbed into another language?",
+          "options": [
+            {
+              "text": "The order of the scenes must change",
+              "points": 0
+            },
+            {
+              "text": "The film’s genre",
+              "points": 0
+            },
+            {
+              "text": "The characters’ spoken audio tracks",
+              "points": 1
+            },
+            {
+              "text": "The frame rate",
+              "points": 0
+            }
+          ],
+          "explanation": "The characters’ voices are rerecorded in another language."
+        }
+      ]
+    },
+    {
+      "slug": "science-around",
+      "title": "Science All Around Us",
+      "category": "Science",
+      "type": "knowledge",
+      "description": "Six questions about science. Earn one point for each correct answer.",
+      "questions": [
+        {
+          "id": "science-around-1",
+          "prompt": "Why does a spoon in a glass of water look bent?",
+          "options": [
+            {
+              "text": "The spoon dissolves",
+              "points": 0
+            },
+            {
+              "text": "Water makes the spoon heavier",
+              "points": 0
+            },
+            {
+              "text": "Light refracts at the boundary between water and air",
+              "points": 1
+            },
+            {
+              "text": "Light stops moving",
+              "points": 0
+            }
+          ],
+          "explanation": "Light rays change direction when they pass from one medium into another."
+        },
+        {
+          "id": "science-around-2",
+          "prompt": "Where can ordinary sound not travel?",
+          "options": [
+            {
+              "text": "In water",
+              "points": 0
+            },
+            {
+              "text": "In air",
+              "points": 0
+            },
+            {
+              "text": "In steel",
+              "points": 0
+            },
+            {
+              "text": "In a perfect vacuum",
+              "points": 1
+            }
+          ],
+          "explanation": "Sound needs a medium to carry vibrations."
+        },
+        {
+          "id": "science-around-3",
+          "prompt": "Which part of white light usually bends the most in a standard glass prism?",
+          "options": [
+            {
+              "text": "Violet",
+              "points": 1
+            },
+            {
+              "text": "Red",
+              "points": 0
+            },
+            {
+              "text": "Orange",
+              "points": 0
+            },
+            {
+              "text": "Yellow",
+              "points": 0
+            }
+          ],
+          "explanation": "In ordinary dispersion, shorter wavelengths bend more."
+        },
+        {
+          "id": "science-around-4",
+          "prompt": "Why does an opaque object cast a shadow?",
+          "options": [
+            {
+              "text": "It gives off black light",
+              "points": 0
+            },
+            {
+              "text": "It blocks direct rays of light",
+              "points": 1
+            },
+            {
+              "text": "Light loses weight",
+              "points": 0
+            },
+            {
+              "text": "Air behind it gets colder",
+              "points": 0
+            }
+          ],
+          "explanation": "A shadow forms where direct light from the source can’t reach."
+        },
+        {
+          "id": "science-around-5",
+          "prompt": "How does evaporating sweat cool your skin?",
+          "options": [
+            {
+              "text": "Sweat freezes",
+              "points": 0
+            },
+            {
+              "text": "Skin makes cold from air",
+              "points": 0
+            },
+            {
+              "text": "Evaporation draws away heat",
+              "points": 1
+            },
+            {
+              "text": "Evaporation raises blood pressure",
+              "points": 0
+            }
+          ],
+          "explanation": "Turning liquid into vapor takes energy."
+        },
+        {
+          "id": "science-around-6",
+          "prompt": "Which of these is attracted most strongly to an ordinary magnet?",
+          "options": [
+            {
+              "text": "A wooden stick",
+              "points": 0
+            },
+            {
+              "text": "A plastic cap",
+              "points": 0
+            },
+            {
+              "text": "A sheet of paper",
+              "points": 0
+            },
+            {
+              "text": "An iron nail",
+              "points": 1
+            }
+          ],
+          "explanation": "Iron is ferromagnetic."
+        }
+      ]
+    },
+    {
+      "slug": "travel-basics",
+      "title": "Bags, Maps, and Time Zones",
+      "category": "Travel",
+      "type": "knowledge",
+      "description": "Six questions about travel. Earn one point for each correct answer.",
+      "questions": [
+        {
+          "id": "travel-basics-1",
+          "prompt": "What are three letters such as CXR on an airline ticket?",
+          "options": [
+            {
+              "text": "A seat number",
+              "points": 0
+            },
+            {
+              "text": "An exchange rate",
+              "points": 0
+            },
+            {
+              "text": "The size of your luggage",
+              "points": 0
+            },
+            {
+              "text": "An airport code",
+              "points": 1
+            }
+          ],
+          "explanation": "CXR is the three-letter code for Cam Ranh International Airport."
+        },
+        {
+          "id": "travel-basics-2",
+          "prompt": "North is at the top of a map. Which way does an arrow pointing right indicate?",
+          "options": [
+            {
+              "text": "East",
+              "points": 1
+            },
+            {
+              "text": "West",
+              "points": 0
+            },
+            {
+              "text": "South",
+              "points": 0
+            },
+            {
+              "text": "North",
+              "points": 0
+            }
+          ],
+          "explanation": "With north at the top, east is on the right."
+        },
+        {
+          "id": "travel-basics-3",
+          "prompt": "It’s 17:00 in UTC+7. Where is it 15:00?",
+          "options": [
+            {
+              "text": "In UTC+6",
+              "points": 0
+            },
+            {
+              "text": "In UTC+5",
+              "points": 1
+            },
+            {
+              "text": "In UTC+8",
+              "points": 0
+            },
+            {
+              "text": "In UTC+9",
+              "points": 0
+            }
+          ],
+          "explanation": "UTC+5 is two hours behind UTC+7."
+        },
+        {
+          "id": "travel-basics-4",
+          "prompt": "What does a scale of 1:10,000 mean on a paper map?",
+          "options": [
+            {
+              "text": "1 cm represents 10 m",
+              "points": 0
+            },
+            {
+              "text": "1 cm represents 10 km",
+              "points": 0
+            },
+            {
+              "text": "1 cm represents 100 m on the ground",
+              "points": 1
+            },
+            {
+              "text": "1 cm represents 1 km",
+              "points": 0
+            }
+          ],
+          "explanation": "10,000 cm on the ground is 100 m."
+        },
+        {
+          "id": "travel-basics-5",
+          "prompt": "What does a direct flight mean here?",
+          "options": [
+            {
+              "text": "It must be an international flight",
+              "points": 0
+            },
+            {
+              "text": "It allows only carry-on bags",
+              "points": 0
+            },
+            {
+              "text": "Your bags will be sent to your hotel",
+              "points": 0
+            },
+            {
+              "text": "You don’t need to change to another flight",
+              "points": 1
+            }
+          ],
+          "explanation": "Not having to change flights doesn’t necessarily mean there’s no intermediate stop."
+        },
+        {
+          "id": "travel-basics-6",
+          "prompt": "The route is 18 km long. You’ve covered two-thirds. How far is left?",
+          "options": [
+            {
+              "text": "6 km",
+              "points": 1
+            },
+            {
+              "text": "4 km",
+              "points": 0
+            },
+            {
+              "text": "9 km",
+              "points": 0
+            },
+            {
+              "text": "12 km",
+              "points": 0
+            }
+          ],
+          "explanation": "One-third remains: 18 ÷ 3."
+        }
+      ]
+    },
+    {
+      "slug": "colors-and-design",
+      "title": "Color, Shape, and Design",
+      "category": "Design",
+      "type": "knowledge",
+      "description": "Six questions about design. Earn one point for each correct answer.",
+      "questions": [
+        {
+          "id": "colors-and-design-1",
+          "prompt": "Which three screen colors do the letters RGB stand for?",
+          "options": [
+            {
+              "text": "Red, green, blue",
+              "points": 1
+            },
+            {
+              "text": "Red, yellow, blue",
+              "points": 0
+            },
+            {
+              "text": "Red, gray, white",
+              "points": 0
+            },
+            {
+              "text": "Pink, green, black",
+              "points": 0
+            }
+          ],
+          "explanation": "RGB is short for red, green, and blue."
+        },
+        {
+          "id": "colors-and-design-2",
+          "prompt": "What helps readers interpret a chart when its colors are hard to distinguish?",
+          "options": [
+            {
+              "text": "Just another similar color",
+              "points": 0
+            },
+            {
+              "text": "Distinct marker shapes and labels",
+              "points": 1
+            },
+            {
+              "text": "Smaller text",
+              "points": 0
+            },
+            {
+              "text": "Identical markers without labels",
+              "points": 0
+            }
+          ],
+          "explanation": "Shapes and text convey the same information as the colors."
+        },
+        {
+          "id": "colors-and-design-3",
+          "prompt": "Which of these formats is designed for scalable vector graphics?",
+          "options": [
+            {
+              "text": "JPEG",
+              "points": 0
+            },
+            {
+              "text": "WAV",
+              "points": 0
+            },
+            {
+              "text": "SVG",
+              "points": 1
+            },
+            {
+              "text": "TXT",
+              "points": 0
+            }
+          ],
+          "explanation": "SVG describes shapes as vectors, though it can also contain raster images."
+        },
+        {
+          "id": "colors-and-design-4",
+          "prompt": "What are the margins of a layout?",
+          "options": [
+            {
+              "text": "The spaces between letters",
+              "points": 0
+            },
+            {
+              "text": "The number of pages",
+              "points": 0
+            },
+            {
+              "text": "The list of colors used",
+              "points": 0
+            },
+            {
+              "text": "The blank space along its edges",
+              "points": 1
+            }
+          ],
+          "explanation": "Margins separate content from the edges."
+        },
+        {
+          "id": "colors-and-design-5",
+          "prompt": "How many lines of symmetry does a square have?",
+          "options": [
+            {
+              "text": "Four",
+              "points": 1
+            },
+            {
+              "text": "One",
+              "points": 0
+            },
+            {
+              "text": "Two",
+              "points": 0
+            },
+            {
+              "text": "Eight",
+              "points": 0
+            }
+          ],
+          "explanation": "Two are its diagonals, and two pass through the midpoints of opposite sides."
+        },
+        {
+          "id": "colors-and-design-6",
+          "prompt": "What is a monochromatic palette?",
+          "options": [
+            {
+              "text": "A palette of random colors",
+              "points": 0
+            },
+            {
+              "text": "A palette based on one hue",
+              "points": 1
+            },
+            {
+              "text": "A palette of warm colors only",
+              "points": 0
+            },
+            {
+              "text": "A palette with exactly three colors",
+              "points": 0
+            }
+          ],
+          "explanation": "A single hue can appear at different levels of lightness and saturation."
+        }
+      ]
+    },
+    {
+      "slug": "animal-surprises",
+      "title": "Surprising Animals",
+      "category": "Nature",
+      "type": "knowledge",
+      "description": "Six questions about nature. Earn one point for each correct answer.",
+      "questions": [
+        {
+          "id": "animal-surprises-1",
+          "prompt": "Which of these sea animals breathes with lungs?",
+          "options": [
+            {
+              "text": "Shark",
+              "points": 0
+            },
+            {
+              "text": "Dolphin",
+              "points": 1
+            },
+            {
+              "text": "Octopus",
+              "points": 0
+            },
+            {
+              "text": "Seahorse",
+              "points": 0
+            }
+          ],
+          "explanation": "Dolphins are mammals and come up for air."
+        },
+        {
+          "id": "animal-surprises-2",
+          "prompt": "How many legs does an adult spider have?",
+          "options": [
+            {
+              "text": "Six",
+              "points": 0
+            },
+            {
+              "text": "Ten",
+              "points": 0
+            },
+            {
+              "text": "Eight",
+              "points": 1
+            },
+            {
+              "text": "Twelve",
+              "points": 0
+            }
+          ],
+          "explanation": "Spiders have four pairs of walking legs."
+        },
+        {
+          "id": "animal-surprises-3",
+          "prompt": "Which of these animals carries its young in a pouch?",
+          "options": [
+            {
+              "text": "Beaver",
+              "points": 0
+            },
+            {
+              "text": "Seal",
+              "points": 0
+            },
+            {
+              "text": "Cheetah",
+              "points": 0
+            },
+            {
+              "text": "Kangaroo",
+              "points": 1
+            }
+          ],
+          "explanation": "Kangaroos are marsupials."
+        },
+        {
+          "id": "animal-surprises-4",
+          "prompt": "Which animal’s wings are covered in feathers?",
+          "options": [
+            {
+              "text": "Penguin",
+              "points": 1
+            },
+            {
+              "text": "Bat",
+              "points": 0
+            },
+            {
+              "text": "Dragonfly",
+              "points": 0
+            },
+            {
+              "text": "Butterfly",
+              "points": 0
+            }
+          ],
+          "explanation": "A penguin is a bird. Its wings are adapted into flippers and still have feathers."
+        },
+        {
+          "id": "animal-surprises-5",
+          "prompt": "Which class do frogs belong to?",
+          "options": [
+            {
+              "text": "Reptiles",
+              "points": 0
+            },
+            {
+              "text": "Amphibians",
+              "points": 1
+            },
+            {
+              "text": "Fish",
+              "points": 0
+            },
+            {
+              "text": "Birds",
+              "points": 0
+            }
+          ],
+          "explanation": "Frogs are amphibians."
+        },
+        {
+          "id": "animal-surprises-6",
+          "prompt": "Which animal’s incisors keep growing throughout its life?",
+          "options": [
+            {
+              "text": "Horse",
+              "points": 0
+            },
+            {
+              "text": "House cat",
+              "points": 0
+            },
+            {
+              "text": "Beaver",
+              "points": 1
+            },
+            {
+              "text": "Fox",
+              "points": 0
+            }
+          ],
+          "explanation": "Beavers and other rodents have continuously growing incisors."
+        }
+      ]
+    },
+    {
+      "slug": "numbers-in-life",
+      "title": "Numbers in Real Life",
+      "category": "Math",
+      "type": "knowledge",
+      "description": "Six questions about math. Earn one point for each correct answer.",
+      "questions": [
+        {
+          "id": "numbers-in-life-1",
+          "prompt": "The price is ₫400,000, with 15% off. What’s the final price?",
+          "options": [
+            {
+              "text": "₫360,000",
+              "points": 0
+            },
+            {
+              "text": "₫385,000",
+              "points": 0
+            },
+            {
+              "text": "₫340,000",
+              "points": 1
+            },
+            {
+              "text": "₫460,000",
+              "points": 0
+            }
+          ],
+          "explanation": "The discount is ₫60,000."
+        },
+        {
+          "id": "numbers-in-life-2",
+          "prompt": "How many minutes is two-thirds of an hour?",
+          "options": [
+            {
+              "text": "20",
+              "points": 0
+            },
+            {
+              "text": "30",
+              "points": 0
+            },
+            {
+              "text": "45",
+              "points": 0
+            },
+            {
+              "text": "40",
+              "points": 1
+            }
+          ],
+          "explanation": "60 × 2 ÷ 3 = 40 minutes."
+        },
+        {
+          "id": "numbers-in-life-3",
+          "prompt": "A price starts at 100, rises by 20%, and then falls by 20%. What’s the final price?",
+          "options": [
+            {
+              "text": "96",
+              "points": 1
+            },
+            {
+              "text": "100",
+              "points": 0
+            },
+            {
+              "text": "104",
+              "points": 0
+            },
+            {
+              "text": "80",
+              "points": 0
+            }
+          ],
+          "explanation": "120 × 0.8 = 96. The percentages apply to different starting amounts."
+        },
+        {
+          "id": "numbers-in-life-4",
+          "prompt": "Three bills are for 80, 100, and 120 thousand. What’s the average?",
+          "options": [
+            {
+              "text": "90 thousand",
+              "points": 0
+            },
+            {
+              "text": "100 thousand",
+              "points": 1
+            },
+            {
+              "text": "110 thousand",
+              "points": 0
+            },
+            {
+              "text": "120 thousand",
+              "points": 0
+            }
+          ],
+          "explanation": "(80 + 100 + 120) ÷ 3 = 100."
+        },
+        {
+          "id": "numbers-in-life-5",
+          "prompt": "Two identical tickets and a ₫20,000 fee cost ₫260,000 in total. What is one ticket without the fee?",
+          "options": [
+            {
+              "text": "₫110,000",
+              "points": 0
+            },
+            {
+              "text": "₫130,000",
+              "points": 0
+            },
+            {
+              "text": "₫120,000",
+              "points": 1
+            },
+            {
+              "text": "₫140,000",
+              "points": 0
+            }
+          ],
+          "explanation": "Subtract the fee, then divide what’s left by two."
+        },
+        {
+          "id": "numbers-in-life-6",
+          "prompt": "A rectangular room is 3 m by 4 m. What is its floor area?",
+          "options": [
+            {
+              "text": "7 m²",
+              "points": 0
+            },
+            {
+              "text": "14 m²",
+              "points": 0
+            },
+            {
+              "text": "24 m²",
+              "points": 0
+            },
+            {
+              "text": "12 m²",
+              "points": 1
+            }
+          ],
+          "explanation": "Multiply the length by the width to get the area."
+        }
+      ]
+    },
+    {
+      "slug": "words-and-stories",
+      "title": "Words and Stories",
+      "category": "Language",
+      "type": "knowledge",
+      "description": "Six questions about language. Earn one point for each correct answer.",
+      "questions": [
+        {
+          "id": "words-and-stories-1",
+          "prompt": "What do you call a phrase like “as quiet as a mouse”?",
+          "options": [
+            {
+              "text": "A question",
+              "points": 0
+            },
+            {
+              "text": "A list",
+              "points": 0
+            },
+            {
+              "text": "An epilogue",
+              "points": 0
+            },
+            {
+              "text": "A simile",
+              "points": 1
+            }
+          ],
+          "explanation": "The word “as” links being quiet to the image of a mouse."
+        },
+        {
+          "id": "words-and-stories-2",
+          "prompt": "What is an antonym of “win”?",
+          "options": [
+            {
+              "text": "Loss",
+              "points": 1
+            },
+            {
+              "text": "Victory",
+              "points": 0
+            },
+            {
+              "text": "Prize",
+              "points": 0
+            },
+            {
+              "text": "Reward",
+              "points": 0
+            }
+          ],
+          "explanation": "Antonyms have opposite meanings."
+        },
+        {
+          "id": "words-and-stories-3",
+          "prompt": "What is a palindrome?",
+          "options": [
+            {
+              "text": "Text that can never contain spaces",
+              "points": 0
+            },
+            {
+              "text": "Text that reads the same both ways under the usual rules",
+              "points": 1
+            },
+            {
+              "text": "A misspelled word",
+              "points": 0
+            },
+            {
+              "text": "A one-word sentence",
+              "points": 0
+            }
+          ],
+          "explanation": "For example, “level” reads the same forward and backward."
+        },
+        {
+          "id": "words-and-stories-4",
+          "prompt": "What is an epilogue?",
+          "options": [
+            {
+              "text": "A character list at the start",
+              "points": 0
+            },
+            {
+              "text": "The title of every chapter",
+              "points": 0
+            },
+            {
+              "text": "A closing section after the main action",
+              "points": 1
+            },
+            {
+              "text": "A short note signed by the author",
+              "points": 0
+            }
+          ],
+          "explanation": "An epilogue can tell us what happened to the characters after the ending."
+        },
+        {
+          "id": "words-and-stories-5",
+          "prompt": "In which pair is the second word formed with a diminutive suffix?",
+          "options": [
+            {
+              "text": "Book – letter",
+              "points": 0
+            },
+            {
+              "text": "House – street",
+              "points": 0
+            },
+            {
+              "text": "Water – river",
+              "points": 0
+            },
+            {
+              "text": "Duck – duckling",
+              "points": 1
+            }
+          ],
+          "explanation": "The suffix “-ling” in “duckling” refers to a young duck."
+        },
+        {
+          "id": "words-and-stories-6",
+          "prompt": "Which of these words is a verb?",
+          "options": [
+            {
+              "text": "Observe",
+              "points": 1
+            },
+            {
+              "text": "Inspection",
+              "points": 0
+            },
+            {
+              "text": "Attentive",
+              "points": 0
+            },
+            {
+              "text": "Quickly",
+              "points": 0
+            }
+          ],
+          "explanation": "“Observe” is the base form of a verb."
+        }
+      ]
+    },
+    {
+      "slug": "q-weekend-switch",
+      "title": "Q Quiz: What’s Your Weekend Mode?",
+      "category": "Weekends",
+      "type": "assessment",
+      "description": "These imaginary weekends reveal how much you favor familiar routines or spontaneous plans.",
+      "scoring": {
+        "min": 0,
+        "max": 12,
+        "bands": [
+          {
+            "min": 0,
+            "max": 4,
+            "title": "Sticking to Favorites",
+            "description": "You like starting with what you know and unwinding without surprises."
+          },
+          {
+            "min": 5,
+            "max": 8,
+            "title": "A Plan with an Escape Hatch",
+            "description": "You want a clear starting point, then you can see what you’re in the mood for."
+          },
+          {
+            "min": 9,
+            "max": 12,
+            "title": "Discovery Mode",
+            "description": "You like leaving room to stumble across something unexpected."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q-weekend-switch-1",
+          "prompt": "Saturday morning just opened up. How do you start?",
+          "options": [
+            {
+              "text": "Get my usual breakfast.",
+              "points": 0
+            },
+            {
+              "text": "Start with my usual breakfast and see what happens.",
+              "points": 1
+            },
+            {
+              "text": "Try somewhere I’ve never been.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-weekend-switch-2",
+          "prompt": "A friend suggests taking a walk without a destination. What do you say?",
+          "options": [
+            {
+              "text": "Let’s decide where we’re going first.",
+              "points": 0
+            },
+            {
+              "text": "Let’s pick the first stop and decide from there.",
+              "points": 1
+            },
+            {
+              "text": "Let’s go. We’ll find somewhere to end up.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-weekend-switch-3",
+          "prompt": "The café canceled your booking. What’s your backup?",
+          "options": [
+            {
+              "text": "My favorite spot nearby.",
+              "points": 0
+            },
+            {
+              "text": "A couple of places on my saved list.",
+              "points": 1
+            },
+            {
+              "text": "The first interesting place along the way.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-weekend-switch-4",
+          "prompt": "You have a spare hour in a new neighborhood. What do you do?",
+          "options": [
+            {
+              "text": "Sit somewhere calm where I know what to expect.",
+              "points": 0
+            },
+            {
+              "text": "Take a walk down one new street.",
+              "points": 1
+            },
+            {
+              "text": "Turn wherever looks interesting and see where it leads.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-weekend-switch-5",
+          "prompt": "What are you happiest about at the end of the day?",
+          "options": [
+            {
+              "text": "I got to relax exactly how I wanted.",
+              "points": 0
+            },
+            {
+              "text": "I got the important things done and found something new.",
+              "points": 1
+            },
+            {
+              "text": "Today felt nothing like yesterday.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-weekend-switch-6",
+          "prompt": "What photo captures your weekend best?",
+          "options": [
+            {
+              "text": "A favorite view I never get tired of.",
+              "points": 0
+            },
+            {
+              "text": "A favorite view with one unexpected detail.",
+              "points": 1
+            },
+            {
+              "text": "Somewhere I only discovered today.",
+              "points": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "q-photo-eye",
+      "title": "Q Quiz: What’s Your Photographer’s Eye?",
+      "category": "Creativity",
+      "type": "assessment",
+      "description": "See what catches your eye in these scenes: a single detail or the whole frame.",
+      "scoring": {
+        "min": 0,
+        "max": 12,
+        "bands": [
+          {
+            "min": 0,
+            "max": 4,
+            "title": "Detail Hunter",
+            "description": "In these scenes you tend to pick the one detail that tells the story."
+          },
+          {
+            "min": 5,
+            "max": 8,
+            "title": "Context Catcher",
+            "description": "You move between the detail and its surroundings when one helps explain the other."
+          },
+          {
+            "min": 9,
+            "max": 12,
+            "title": "Wide-Angle Eye",
+            "description": "In these scenes, scale and atmosphere tend to catch your eye."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q-photo-eye-1",
+          "prompt": "What do you photograph at a busy market?",
+          "options": [
+            {
+              "text": "The light reflecting off one piece of fruit.",
+              "points": 0
+            },
+            {
+              "text": "A vendor behind their stall.",
+              "points": 1
+            },
+            {
+              "text": "A row of stalls with shoppers streaming past.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-photo-eye-2",
+          "prompt": "There’s a storm at the beach. Which shot do you keep?",
+          "options": [
+            {
+              "text": "Foam on one rock.",
+              "points": 0
+            },
+            {
+              "text": "A wave breaking on a cluster of rocks.",
+              "points": 1
+            },
+            {
+              "text": "The horizon and the entire line of surf.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-photo-eye-3",
+          "prompt": "A building has an unusual façade. What do you focus on?",
+          "options": [
+            {
+              "text": "A single door handle.",
+              "points": 0
+            },
+            {
+              "text": "Part of the façade with the door and windows.",
+              "points": 1
+            },
+            {
+              "text": "The whole building, with the street in view.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-photo-eye-4",
+          "prompt": "Breakfast arrives. How do you photograph it?",
+          "options": [
+            {
+              "text": "A close-up of one detail on the plate.",
+              "points": 0
+            },
+            {
+              "text": "The plate and the cup beside it.",
+              "points": 1
+            },
+            {
+              "text": "The whole table and the café behind it.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-photo-eye-5",
+          "prompt": "You got a shot of the rain. How do you crop it?",
+          "options": [
+            {
+              "text": "Down to a few drops on the glass.",
+              "points": 0
+            },
+            {
+              "text": "Keep the window and a bit of the street.",
+              "points": 1
+            },
+            {
+              "text": "I don’t crop it. I want the whole street in view.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-photo-eye-6",
+          "prompt": "You’re at a concert. What photo best captures the evening?",
+          "options": [
+            {
+              "text": "The musician’s hands on their instrument.",
+              "points": 0
+            },
+            {
+              "text": "The musician and part of the stage.",
+              "points": 1
+            },
+            {
+              "text": "The stage, lights, and audience in one frame.",
+              "points": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "q-group-chat",
+      "title": "Q Quiz: Who Are You in the Group Chat?",
+      "category": "Communication",
+      "type": "assessment",
+      "description": "Six imaginary group-chat situations. There are no right answers.",
+      "scoring": {
+        "min": 0,
+        "max": 12,
+        "bands": [
+          {
+            "min": 0,
+            "max": 4,
+            "title": "Master of the Short Message",
+            "description": "You usually keep just enough in the chat to get everyone on the same page."
+          },
+          {
+            "min": 5,
+            "max": 8,
+            "title": "Reading the Room",
+            "description": "You adapt how much you say to the moment and the people."
+          },
+          {
+            "min": 9,
+            "max": 12,
+            "title": "Life of the Group Chat",
+            "description": "You enjoy keeping the conversation going even once the plan is settled."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q-group-chat-1",
+          "prompt": "Someone asks, “What time are we meeting?” What do you reply?",
+          "options": [
+            {
+              "text": "7:00 p.m.",
+              "points": 0
+            },
+            {
+              "text": "7:00 p.m., or we can meet a bit earlier if you like.",
+              "points": 1
+            },
+            {
+              "text": "7:00 p.m.! Who else is coming, and where are we going after?",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-group-chat-2",
+          "prompt": "A friend sends a funny photo. How do you respond?",
+          "options": [
+            {
+              "text": "React with an emoji.",
+              "points": 0
+            },
+            {
+              "text": "Write a quick reply.",
+              "points": 1
+            },
+            {
+              "text": "Send a story or a meme that fits.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-group-chat-3",
+          "prompt": "Someone went to the wrong address. What do you send?",
+          "options": [
+            {
+              "text": "The exact pin.",
+              "points": 0
+            },
+            {
+              "text": "The pin and a tip for finding the entrance.",
+              "points": 1
+            },
+            {
+              "text": "The pin and directions, then stay in the chat until they arrive.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-group-chat-4",
+          "prompt": "The chat goes quiet after the meetup. What do you do?",
+          "options": [
+            {
+              "text": "Nothing. See you next time.",
+              "points": 0
+            },
+            {
+              "text": "Share a photo if I got a good one.",
+              "points": 1
+            },
+            {
+              "text": "Say how it went and ask what everyone else remembers.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-group-chat-5",
+          "prompt": "You need to pick one evening out of three. How do you suggest doing it?",
+          "options": [
+            {
+              "text": "Run a poll with the three dates.",
+              "points": 0
+            },
+            {
+              "text": "Run a poll and mention when I’m not free.",
+              "points": 1
+            },
+            {
+              "text": "Talk first and figure out what everyone feels like doing.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-group-chat-6",
+          "prompt": "A friend writes a long message about a good day. How do you respond?",
+          "options": [
+            {
+              "text": "Send one warm line.",
+              "points": 0
+            },
+            {
+              "text": "Pick up on a couple of details.",
+              "points": 1
+            },
+            {
+              "text": "Keep the conversation going and ask questions.",
+              "points": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "q-workshop-approach",
+      "title": "Q Quiz: Plan It or Try It?",
+      "category": "Creativity",
+      "type": "assessment",
+      "description": "See how you approach a first draft: by planning ahead or trying it out.",
+      "scoring": {
+        "min": 0,
+        "max": 12,
+        "bands": [
+          {
+            "min": 0,
+            "max": 4,
+            "title": "Blueprint First",
+            "description": "In these situations, it usually helps you to see the structure before you start."
+          },
+          {
+            "min": 5,
+            "max": 8,
+            "title": "Blueprint and a Test Run",
+            "description": "You like setting the boundaries and testing the details on a small example."
+          },
+          {
+            "min": 9,
+            "max": 12,
+            "title": "Prototype First",
+            "description": "It’s easier for you to try a rough version first and figure out the plan from there."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q-workshop-approach-1",
+          "prompt": "You want to make a poster. Where do you start?",
+          "options": [
+            {
+              "text": "Sketch a layout grid and decide what text goes where.",
+              "points": 0
+            },
+            {
+              "text": "Outline the main sections and quickly test one.",
+              "points": 1
+            },
+            {
+              "text": "Make a rough poster and see what’s getting in the way.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-workshop-approach-2",
+          "prompt": "You have an idea for a new game. How do you test it?",
+          "options": [
+            {
+              "text": "Write the rules and account for edge cases.",
+              "points": 0
+            },
+            {
+              "text": "Set the basic rules and run one trial game.",
+              "points": 1
+            },
+            {
+              "text": "Play with friends using rough rules and note what to change.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-workshop-approach-3",
+          "prompt": "You’re cooking a dish you’ve never made. What’s your approach?",
+          "options": [
+            {
+              "text": "Read all the steps and measure everything out first.",
+              "points": 0
+            },
+            {
+              "text": "Read the recipe, then try a small batch.",
+              "points": 1
+            },
+            {
+              "text": "Make a test portion and adjust it to taste.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-workshop-approach-4",
+          "prompt": "Friends ask for help making a video. What’s your first draft?",
+          "options": [
+            {
+              "text": "A script and shot list.",
+              "points": 0
+            },
+            {
+              "text": "A rough script plus one recorded clip.",
+              "points": 1
+            },
+            {
+              "text": "One short clip; we’ll figure out the rest from there.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-workshop-approach-5",
+          "prompt": "You need to rearrange the furniture. How do you try it out?",
+          "options": [
+            {
+              "text": "Measure everything and draw a floor plan.",
+              "points": 0
+            },
+            {
+              "text": "Measure the main pieces and move one.",
+              "points": 1
+            },
+            {
+              "text": "Start with something light and see how the room feels.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-workshop-approach-6",
+          "prompt": "How does your ideal creative hour start?",
+          "options": [
+            {
+              "text": "With a quick outline of what I’m making and why.",
+              "points": 0
+            },
+            {
+              "text": "With two guideposts and one experiment.",
+              "points": 1
+            },
+            {
+              "text": "With any rough draft, as long as I can see it for real.",
+              "points": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "q-team-role",
+      "title": "Q Quiz: What’s Your Role on a Small Team?",
+      "category": "Teamwork",
+      "type": "assessment",
+      "description": "Two equally useful instincts: organizing the work or jumping in to do it.",
+      "scoring": {
+        "min": 0,
+        "max": 12,
+        "bands": [
+          {
+            "min": 0,
+            "max": 4,
+            "title": "Charting the Route",
+            "description": "In these scenes, you usually make the overall plan clearer."
+          },
+          {
+            "min": 5,
+            "max": 8,
+            "title": "Filling Gaps as They Come Up",
+            "description": "You’re comfortable switching between coordinating and doing your own piece of the work."
+          },
+          {
+            "min": 9,
+            "max": 12,
+            "title": "Hands-On",
+            "description": "In these scenes you usually take on one concrete piece and show what you made."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q-team-role-1",
+          "prompt": "The team needs to build a quest by Friday. What’s your first move?",
+          "options": [
+            {
+              "text": "List the tasks and assign them.",
+              "points": 0
+            },
+            {
+              "text": "Confirm the deadlines and take one task.",
+              "points": 1
+            },
+            {
+              "text": "Make a sample puzzle so there’s something to discuss.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-team-role-2",
+          "prompt": "Lots of ideas are flying around. How do you help?",
+          "options": [
+            {
+              "text": "Gather the ideas and mark where they connect.",
+              "points": 0
+            },
+            {
+              "text": "Make a shortlist and try out one idea.",
+              "points": 1
+            },
+            {
+              "text": "Make a quick example of the idea that grabs me.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-team-role-3",
+          "prompt": "Everyone is a little behind. What’s your move?",
+          "options": [
+            {
+              "text": "Reorder the tasks and cut anything unnecessary.",
+              "points": 0
+            },
+            {
+              "text": "Reorder the tasks and help with the bottleneck.",
+              "points": 1
+            },
+            {
+              "text": "Take on a piece I can finish today.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-team-role-4",
+          "prompt": "You’re about to cook together. What do you do?",
+          "options": [
+            {
+              "text": "Work out who’s cooking what and when.",
+              "points": 0
+            },
+            {
+              "text": "Set the order of steps and prep ingredients.",
+              "points": 1
+            },
+            {
+              "text": "Pick a dish and start cooking.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-team-role-5",
+          "prompt": "There’s one hour before the deadline. What’s missing?",
+          "options": [
+            {
+              "text": "A quick check of what’s already done.",
+              "points": 0
+            },
+            {
+              "text": "A check and help wherever it’s most urgent.",
+              "points": 1
+            },
+            {
+              "text": "An extra pair of hands on one unfinished piece.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-team-role-6",
+          "prompt": "What would you rather leave behind after the project ends?",
+          "options": [
+            {
+              "text": "A short plan someone can follow to repeat it.",
+              "points": 0
+            },
+            {
+              "text": "A plan and one example.",
+              "points": 1
+            },
+            {
+              "text": "A working sample someone can open right away.",
+              "points": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "q-new-place",
+      "title": "Q Quiz: How Do You Get to Know a New City?",
+      "category": "Travel",
+      "type": "assessment",
+      "description": "Where do you get your impressions: from watching or joining in?",
+      "scoring": {
+        "min": 0,
+        "max": 12,
+        "bands": [
+          {
+            "min": 0,
+            "max": 4,
+            "title": "Watch and Notice",
+            "description": "In these scenes you prefer to watch carefully and form an impression at your own pace."
+          },
+          {
+            "min": 5,
+            "max": 8,
+            "title": "Watch, Then Talk",
+            "description": "You like looking around first and joining in where you feel like it."
+          },
+          {
+            "min": 9,
+            "max": 12,
+            "title": "Join Local Life",
+            "description": "In these scenes, a new city comes to life through brief conversations and local activities."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q-new-place-1",
+          "prompt": "Where do you go during your first hour in a new city?",
+          "options": [
+            {
+              "text": "On a walk by myself.",
+              "points": 0
+            },
+            {
+              "text": "Walk and stop for a coffee.",
+              "points": 1
+            },
+            {
+              "text": "Somewhere busy where I can talk to people who live there.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-new-place-2",
+          "prompt": "You see a fruit you don’t recognize at the market. What do you do?",
+          "options": [
+            {
+              "text": "Take a good look and find out its name later.",
+              "points": 0
+            },
+            {
+              "text": "Ask what it’s called and browse the other fruit.",
+              "points": 1
+            },
+            {
+              "text": "Ask what it’s called, how it’s eaten, and try it if it works for me.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-new-place-3",
+          "prompt": "Musicians are playing in the square. What feels right?",
+          "options": [
+            {
+              "text": "Stand back and listen for a while.",
+              "points": 0
+            },
+            {
+              "text": "Go closer and say a few words afterward.",
+              "points": 1
+            },
+            {
+              "text": "Start a conversation if they’re free and up for it.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-new-place-4",
+          "prompt": "You have half a day free. What do you choose?",
+          "options": [
+            {
+              "text": "An unhurried walk through one neighborhood.",
+              "points": 0
+            },
+            {
+              "text": "A route with one stop to talk to people.",
+              "points": 1
+            },
+            {
+              "text": "A local guided walk or a group activity open to everyone.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-new-place-5",
+          "prompt": "What souvenir best describes how you travel?",
+          "options": [
+            {
+              "text": "A photo of a detail most people miss.",
+              "points": 0
+            },
+            {
+              "text": "A photo and a short story from someone who lives there.",
+              "points": 1
+            },
+            {
+              "text": "Something I made in a local class.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-new-place-6",
+          "prompt": "What do you want to write down when you get back?",
+          "options": [
+            {
+              "text": "What the city looked like and which details stayed with me.",
+              "points": 0
+            },
+            {
+              "text": "What I saw and one conversation I keep thinking about.",
+              "points": 1
+            },
+            {
+              "text": "Stories of the people I met and the things I joined in on.",
+              "points": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "q-day-reset",
+      "title": "Q Quiz: How Do You Switch Off After a Long Day?",
+      "category": "Everyday Life",
+      "type": "assessment",
+      "description": "Not a health test. Just a choice between quiet and activity on an imaginary evening.",
+      "scoring": {
+        "min": 0,
+        "max": 12,
+        "bands": [
+          {
+            "min": 0,
+            "max": 4,
+            "title": "A Quiet Reset",
+            "description": "In these scenes you tend to prefer calm activities without much extra noise."
+          },
+          {
+            "min": 5,
+            "max": 8,
+            "title": "Rest and Movement",
+            "description": "A short pause and a simple activity work well together for you."
+          },
+          {
+            "min": 9,
+            "max": 12,
+            "title": "Reset on the Move",
+            "description": "In these scenes, you switch off more easily when your body or attention is engaged in something concrete."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q-day-reset-1",
+          "prompt": "The day is over, and you have 30 minutes. What sounds right?",
+          "options": [
+            {
+              "text": "A warm shower and a quiet evening.",
+              "points": 0
+            },
+            {
+              "text": "A short walk, then a shower.",
+              "points": 1
+            },
+            {
+              "text": "Head out for a brisk walk.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-day-reset-2",
+          "prompt": "You have a free window between two errands. What do you do?",
+          "options": [
+            {
+              "text": "Sit for a while without my phone.",
+              "points": 0
+            },
+            {
+              "text": "Sit for five minutes and then take a short walk.",
+              "points": 1
+            },
+            {
+              "text": "Go straight outside to walk and look around.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-day-reset-3",
+          "prompt": "How would you spend a quiet rainy evening?",
+          "options": [
+            {
+              "text": "Read a few pages.",
+              "points": 0
+            },
+            {
+              "text": "Read and make something simple to eat.",
+              "points": 1
+            },
+            {
+              "text": "Cook something new with music on.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-day-reset-4",
+          "prompt": "After a long call, what helps you reset?",
+          "options": [
+            {
+              "text": "Some time in silence.",
+              "points": 0
+            },
+            {
+              "text": "Make tea and step outside for a bit.",
+              "points": 1
+            },
+            {
+              "text": "Take a walk along a different route.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-day-reset-5",
+          "prompt": "You’re bored at home. What would you do without much prep?",
+          "options": [
+            {
+              "text": "Go to another room and listen to music quietly.",
+              "points": 0
+            },
+            {
+              "text": "Head out for tea, then come back home.",
+              "points": 1
+            },
+            {
+              "text": "Tackle a little hands-on project.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-day-reset-6",
+          "prompt": "What kind of evening sounds nicest right now?",
+          "options": [
+            {
+              "text": "A chance to pause with nothing to decide.",
+              "points": 0
+            },
+            {
+              "text": "One small thing to do, then some quiet.",
+              "points": 1
+            },
+            {
+              "text": "A small task that feels satisfying to finish.",
+              "points": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "q-puzzle-style",
+      "title": "Q Quiz: How Do You Tackle a Puzzle?",
+      "category": "Games",
+      "type": "assessment",
+      "description": "Not a measure of intelligence. It’s about how you play: big picture first or details first.",
+      "scoring": {
+        "min": 0,
+        "max": 12,
+        "bands": [
+          {
+            "min": 0,
+            "max": 4,
+            "title": "Puzzle Cartographer",
+            "description": "You usually start by mapping the whole puzzle: what you know, what answer you need, and what connects the two."
+          },
+          {
+            "min": 5,
+            "max": 8,
+            "title": "Switching Scales",
+            "description": "You readily move from the big picture to examples and back."
+          },
+          {
+            "min": 9,
+            "max": 12,
+            "title": "Clue Tracker",
+            "description": "One clue often grabs you and gradually leads you to the rest of the solution."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q-puzzle-style-1",
+          "prompt": "In an escape room you see six objects. What do you look at first?",
+          "options": [
+            {
+              "text": "Scan the whole room and identify the main areas.",
+              "points": 0
+            },
+            {
+              "text": "Look around quickly and pick one area.",
+              "points": 1
+            },
+            {
+              "text": "Start with the first odd detail I notice.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-puzzle-style-2",
+          "prompt": "You start a new crossword. What do you do?",
+          "options": [
+            {
+              "text": "Scan the grid and note where the long answers cross.",
+              "points": 0
+            },
+            {
+              "text": "Glance at the grid and solve a couple of clues.",
+              "points": 1
+            },
+            {
+              "text": "Solve the first clue that catches my eye.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-puzzle-style-3",
+          "prompt": "A friend gives you a story puzzle. What do you focus on?",
+          "options": [
+            {
+              "text": "The structure of the story and the rules for the answer.",
+              "points": 0
+            },
+            {
+              "text": "The structure first, then one suspicious detail.",
+              "points": 1
+            },
+            {
+              "text": "A word or object that seems out of place.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-puzzle-style-4",
+          "prompt": "You’re doing a jigsaw puzzle. Where do you start?",
+          "options": [
+            {
+              "text": "Find the edge pieces and sort the colors.",
+              "points": 0
+            },
+            {
+              "text": "Put the corners together and look for a distinctive piece.",
+              "points": 1
+            },
+            {
+              "text": "Start with a bright detail in the picture.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-puzzle-style-5",
+          "prompt": "You’re stuck on a problem. What do you change?",
+          "options": [
+            {
+              "text": "Reread the whole thing in case I misunderstood the goal.",
+              "points": 0
+            },
+            {
+              "text": "Reread the goal and check one example.",
+              "points": 1
+            },
+            {
+              "text": "Take the smallest case and work through it.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-puzzle-style-6",
+          "prompt": "You found the answer. How do you explain it to a friend?",
+          "options": [
+            {
+              "text": "Show the whole plan and how the steps fit together.",
+              "points": 0
+            },
+            {
+              "text": "Summarize the plan and show the biggest clue.",
+              "points": 1
+            },
+            {
+              "text": "Tell them which detail led me to the rest.",
+              "points": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

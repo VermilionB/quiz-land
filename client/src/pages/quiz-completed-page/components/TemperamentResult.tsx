@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { RotateCcw, Share2 } from 'lucide-react';
 
 import { PageLayout } from '@/layouts/page-layout';
@@ -11,6 +12,7 @@ import { ResultExports } from './ResultExports';
 import styles from './TemperamentResult.module.css';
 
 export function TemperamentResult({ outcome, quizId, quizTitle }: { outcome: Outcome; quizId: string; quizTitle: string }) {
+  const { t } = useTranslation();
   const byCategory = new Map(outcome.counts.map(item => [item.id, item.title]));
   const evidence = (items: Outcome['evidence']) => (
     <ul className={styles.evidence}>
@@ -27,33 +29,33 @@ export function TemperamentResult({ outcome, quizId, quizTitle }: { outcome: Out
   return (
     <PageLayout>
       <article className={styles.root} data-testid='temperament-result'>
-        <p className={styles.kicker}>Результат Q-теста</p>
+        <p className={styles.kicker}>{t('quizUi.qResult')}</p>
         <h1>{outcome.title}</h1>
-        {!outcome.mixed && <p className={styles.dim}>Игровой образ: {outcome.leaders[0].classic} темперамент</p>}
+        {!outcome.mixed && <p className={styles.dim}>{t('quizUi.classic', { classic: outcome.leaders[0].classic })}</p>}
         <img className={styles.art} src={buildUrl(outcome.art)} alt='' decoding='async' />
-        <h2>Почему такой результат</h2>
+        <h2>{t('quizUi.temperWhy')}</h2>
         <p>{outcome.why}</p>
-        <p className={styles.dim}>Один выбранный ответ = один голос за режим. Выше не значит лучше.</p>
-        <dl className={styles.tally} aria-label='Голоса по четырём режимам'>
+        <p className={styles.dim}>{t('quizUi.temperVotes')}</p>
+        <dl className={styles.tally} aria-label={t('quizUi.temperTally')}>
           {outcome.counts.map(item => (
             <div key={item.id} className={styles.tallyItem} data-leading={outcome.leaders.some(it => it.id === item.id)}>
               <dt>{item.title}</dt>
-              <dd><strong>{item.votes}</strong> из {outcome.total}</dd>
+              <dd><strong>{t('quizUi.outOf', { count: item.votes, total: outcome.total })}</strong></dd>
             </div>
           ))}
         </dl>
-        {outcome.take && <p>{outcome.mixed ? outcome.take : `В этих ситуациях тебе помогает ${outcome.take}.`}</p>}
+        {outcome.take && <p>{outcome.mixed ? outcome.take : t('quizUi.temperStrength', { strength: outcome.take })}</p>}
         {outcome.hint && <p className={styles.dim}>{outcome.hint}</p>}
-        <h2>Какие ответы повлияли</h2>
+        <h2>{t('quizUi.temperAnswers')}</h2>
         {evidence(outcome.featured)}
         <details className={styles.details}>
-          <summary>Разобрать все восемь ответов</summary>
+          <summary>{t('quizUi.temperBreakdown')}</summary>
           {evidence(outcome.evidence)}
         </details>
         <p className={styles.disclaimer}>{outcome.disclaimer}</p>
         <details className={styles.details}>
-          <summary>Откуда четыре темперамента?</summary>
-          <p className={styles.dim}>Источники об исторической модели и её отличии от научной оценки. Вопросы теста авторские.</p>
+          <summary>{t('quizUi.temperSource')}</summary>
+          <p className={styles.dim}>{t('quizUi.temperSourceDesc')}</p>
           <ul>
             {outcome.sources.map(source => (
               <li key={source.url}><a href={source.url} target='_blank' rel='noreferrer'>{source.title}</a></li>
@@ -62,14 +64,14 @@ export function TemperamentResult({ outcome, quizId, quizTitle }: { outcome: Out
         </details>
         <ResultExports card={{
           quizTitle, resultTitle: outcome.title,
-          stat: outcome.leaders.map(leader => leader.title + ' · ' + leader.votes + ' из ' + outcome.total).join('  /  '),
-          summary: outcome.mixed ? 'Несколько режимов набрали поровну. Профиль зависит от ситуации.' : 'Этот игровой режим чаще встречался в выбранных ситуациях.',
-          note: 'Развлекательный Q-тест. Не психологическая диагностика.',
+          stat: outcome.leaders.map(leader => leader.title + ' · ' + t('quizUi.outOf', { count: leader.votes, total: outcome.total })).join('  /  '),
+          summary: outcome.mixed ? t('quizUi.temperMixed') : t('quizUi.temperSingle'),
+          note: t('quizUi.temperNotice'),
           accent: 'periwinkle',
         }} />
         <div className={styles.actions}>
-          <Button to={`/quiz/${quizId}`} after={<RotateCcw />}>Повторить</Button>
-          <Button after={<Share2 />} onClick={() => void shareDemo(outcome.share, quizId)}>Поделиться результатом</Button>
+          <Button to={`/quiz/${quizId}`} after={<RotateCcw />}>{t('quizUi.retry')}</Button>
+          <Button after={<Share2 />} onClick={() => void shareDemo(outcome.share, quizId)}>{t('quizUi.shareResult')}</Button>
         </div>
       </article>
     </PageLayout>
