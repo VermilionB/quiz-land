@@ -1,0 +1,385 @@
+{
+  "schemaVersion": 1,
+  "locale": "vi",
+  "slug": "q-four-modes",
+  "title": "Bốn chế độ: Bạn nhập cuộc thế nào?",
+  "subtitle": "Phà bị hủy, micro đang trống, hạn chót còn một tiếng. Bạn sẽ phản ứng thế nào trước?",
+  "category": "Trắc nghiệm Q",
+  "type": "personality",
+  "intro": "Hãy tưởng tượng tám tình huống và chọn cách bạn thấy hợp nhất. Không có đáp án đúng hay sai. Mỗi lựa chọn tính một phiếu cho một trong bốn chế độ.",
+  "disclaimer": "Đây là trò chơi lấy cảm hứng từ ý niệm lịch sử về bốn khí chất. Nó không đo tính cách, trí thông minh hay sức khỏe tinh thần, cũng không xác định «kiểu người thật sự» của bạn. Kết quả chỉ phản ánh các lựa chọn trong tám tình huống này.",
+  "share": {
+    "single": "Trong «Bốn chế độ», mình hay bật chế độ «{title}». Còn bạn?",
+    "mixed": "Trong «Bốn chế độ», mình có các chế độ đồng điểm: {titles}. Còn bạn?",
+    "privateByDefault": true,
+    "exclude": [
+      "selectedOptionIds",
+      "individualAnswers",
+      "counts"
+    ]
+  },
+  "scoring": {
+    "algorithm": "category_count",
+    "weightPerAnswer": 1,
+    "maxVotes": 8,
+    "minimumCompleted": 8,
+    "rule": "Hiển thị tất cả chế độ có số phiếu cao nhất. Khi đồng điểm, không xếp hạng theo thứ tự trả lời, vị trí lựa chọn hay tên. Hiện số phiếu của cả bốn chế độ, sau đó minh họa bằng tối đa hai tình huống nếu chỉ có một chế độ dẫn đầu, hoặc tối đa một tình huống cho mỗi chế độ đồng điểm.",
+    "singleWhy": "{title}: {votes}/8 phiếu. Trong những tình huống này, bạn thường {signal}.",
+    "tieWhy": "Mỗi chế độ được {votes}/8 phiếu: {titles}. Không có chế độ nào đứng đầu một mình.",
+    "threeWay": "Ba cách tiếp cận có cùng số phiếu. Bạn chọn những cách khác nhau tùy tình huống, không gói gọn trong một nhãn.",
+    "fourWay": "Mỗi chế độ được hai phiếu. Không có cách tiếp cận nào chiếm ưu thế trong những tình huống này.",
+    "pairResults": [
+      {
+        "categories": [
+          "spark",
+          "engine"
+        ],
+        "text": "Bạn vừa khuấy động không khí, vừa nhanh chóng biến ý tưởng thành việc làm. Có lúc bạn bắt chuyện trước, có lúc bạn chọn luôn bước tiếp theo."
+      },
+      {
+        "categories": [
+          "spark",
+          "anchor"
+        ],
+        "text": "Bạn có thể làm không khí vui lên mà không cần biến cả buổi thành một cuộc náo nhiệt. Có lúc trò chuyện quan trọng hơn, có lúc bạn thích nhịp chậm."
+      },
+      {
+        "categories": [
+          "spark",
+          "radar"
+        ],
+        "text": "Bạn nhận ra điều bất ngờ và dùng nó để mở đầu câu chuyện. Có câu bạn chọn ứng biến, có câu bạn chú ý chi tiết."
+      },
+      {
+        "categories": [
+          "engine",
+          "anchor"
+        ],
+        "text": "Bạn vừa biết khởi động, vừa biết duy trì tiến độ vừa phải. Có lúc bạn hành động nhanh, có lúc bạn chọn một kế hoạch chắc chắn."
+      },
+      {
+        "categories": [
+          "engine",
+          "radar"
+        ],
+        "text": "Bạn thích quyết nhanh sau khi kiểm tra đúng chỗ. Có lúc bạn làm ngay, có lúc bạn hỏi cho rõ chi tiết quan trọng."
+      },
+      {
+        "categories": [
+          "anchor",
+          "radar"
+        ],
+        "text": "Bạn giữ được nhịp chung và vẫn để ý phần dễ bị bỏ sót. Có lúc bạn chọn phương án ổn định, có lúc bạn muốn kiểm tra kỹ."
+      }
+    ]
+  },
+  "archetypes": [
+    {
+      "id": "spark",
+      "title": "Tia lửa",
+      "classic": "linh hoạt",
+      "signal": "biến một trục trặc thành dịp trò chuyện và ứng biến",
+      "strength": "mở đầu câu chuyện và tìm hướng khác khi kế hoạch đổ bể",
+      "hint": "Nếu ai cũng vui mà chưa thống nhất gì, hãy chốt ít nhất bước tiếp theo."
+    },
+    {
+      "id": "engine",
+      "title": "Động cơ",
+      "classic": "sôi nổi",
+      "signal": "chọn mục tiêu rõ ràng và nhanh chóng bắt tay làm",
+      "strength": "đẩy công việc tiến lên dù mọi người còn đang bàn phương án",
+      "hint": "Nếu nhóm có nhịp khác bạn, hãy nói trước định làm gì rồi mới bắt tay vào."
+    },
+    {
+      "id": "anchor",
+      "title": "Mỏ neo",
+      "classic": "điềm tĩnh",
+      "signal": "giữ nhịp thong thả và dựa vào những gì đang hiệu quả",
+      "strength": "giữ nhịp chung khi xung quanh quá nhiều xáo trộn",
+      "hint": "Nếu người khác tưởng bạn im lặng là đồng ý, hãy nói rõ điều gì hợp với mình."
+    },
+    {
+      "id": "radar",
+      "title": "Ra-đa",
+      "classic": "ưu tư",
+      "signal": "nhận ra chi tiết và đặt câu hỏi để hiểu rõ tình hình hơn",
+      "strength": "nhìn thấy chi tiết nhỏ có thể làm thay đổi cả kế hoạch",
+      "hint": "Nếu kiểm tra mãi chưa xong, hãy xác định trước thông tin nào đủ để đi tiếp."
+    }
+  ],
+  "questions": [
+    {
+      "id": "ferry",
+      "title": "Chuyến phà biến mất",
+      "prompt": "Chuyến phà vừa bị hủy. Hai tiếng nữa mới có chuyến tiếp theo, bạn và nhóm bạn đang ở bến. Bạn làm gì trước?",
+      "type": "SINGLE_CHOICE",
+      "options": [
+        {
+          "id": "ferry-spark",
+          "text": "Rủ cả nhóm biến thời gian chờ thành cuộc khám phá nhỏ: mỗi người tìm một thứ hay ho quanh đây.",
+          "category": "spark",
+          "reason": "Bạn chọn ứng biến cùng cả nhóm thay vì bám vào kế hoạch cũ."
+        },
+        {
+          "id": "ferry-engine",
+          "text": "Tìm tuyến khác rồi đề xuất một phương án có thể đi ngay.",
+          "category": "engine",
+          "reason": "Bạn chọn hành động cụ thể để khỏi mất thêm thời gian."
+        },
+        {
+          "id": "ferry-anchor",
+          "text": "Rủ mọi người ngồi gần bến, ăn nhẹ và thong thả chờ chuyến sau.",
+          "category": "anchor",
+          "reason": "Bạn giữ kế hoạch dễ đoán và cho mọi người nghỉ một chút."
+        },
+        {
+          "id": "ferry-radar",
+          "text": "Hỏi vé cũ xử lý thế nào và khi nào cần quay lại bến. Rồi mới tính đi đâu.",
+          "category": "radar",
+          "reason": "Bạn làm rõ chi tiết quan trọng trước."
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "title": "Vào bếp không có thực đơn",
+      "prompt": "Bốn người bạn nấu bữa tối bằng những gì còn trong tủ lạnh. Bạn muốn làm gì?",
+      "type": "SINGLE_CHOICE",
+      "options": [
+        {
+          "id": "kitchen-engine",
+          "text": "Chọn một món chắc chắn kịp làm rồi bắt đầu nấu.",
+          "category": "engine",
+          "reason": "Bạn đặt mục tiêu rõ và bắt tay làm ngay."
+        },
+        {
+          "id": "kitchen-anchor",
+          "text": "Làm món đơn giản, quen tay trong lúc mọi người thử món riêng.",
+          "category": "anchor",
+          "reason": "Bạn chuẩn bị một phương án chắc chắn mà không áp đặt lên ai."
+        },
+        {
+          "id": "kitchen-radar",
+          "text": "Bày nguyên liệu ra rồi hỏi ai kiêng hoặc không thích ăn gì trước khi chốt món.",
+          "category": "radar",
+          "reason": "Bạn để ý điều kiện và những người có thể dễ bị bỏ sót."
+        },
+        {
+          "id": "kitchen-spark",
+          "text": "Rủ mỗi người nêu một ý tưởng kỳ quặc rồi chọn ý làm cả nhóm bật cười.",
+          "category": "spark",
+          "reason": "Bạn khơi gợi ý tưởng bằng cách biến việc đó thành trò vui."
+        }
+      ]
+    },
+    {
+      "id": "roof",
+      "title": "Chìa khóa sân thượng",
+      "prompt": "Người quen cho cả nhóm dùng sân thượng ngoài trời trong một tiếng. Sắp hoàng hôn nhưng chưa có chương trình. Bạn sẽ làm gì?",
+      "type": "SINGLE_CHOICE",
+      "options": [
+        {
+          "id": "roof-anchor",
+          "text": "Pha trà, ngồi với bạn bè và để nguyên một tiếng không lịch trình.",
+          "category": "anchor",
+          "reason": "Bạn chọn thời gian yên ả bên nhau, không cần thêm việc."
+        },
+        {
+          "id": "roof-radar",
+          "text": "Xem chỗ nào có ánh sáng đẹp và ít gió để ai cũng ngồi thoải mái.",
+          "category": "radar",
+          "reason": "Bạn để ý những điều kiện ảnh hưởng đến trải nghiệm."
+        },
+        {
+          "id": "roof-spark",
+          "text": "Rủ mỗi người mở một bài nhạc rồi kể vì sao lại chọn bài đó.",
+          "category": "spark",
+          "reason": "Bạn biến địa điểm thành dịp để mỗi người kể một câu chuyện."
+        },
+        {
+          "id": "roof-engine",
+          "text": "Chọn kế hoạch chung, phân công ai mang gì rồi tập hợp mọi người đúng giờ.",
+          "category": "engine",
+          "reason": "Bạn cho cả nhóm một mục tiêu và nhịp chung."
+        }
+      ]
+    },
+    {
+      "id": "microphone",
+      "title": "Chiếc micro bất ngờ",
+      "prompt": "Trong một buổi gặp nhỏ, người dẫn chương trình bị ốm. Mọi người nhờ bạn mở màn. Bạn làm gì?",
+      "type": "SINGLE_CHOICE",
+      "options": [
+        {
+          "id": "microphone-radar",
+          "text": "Trước khi lên, hỏi lại tên từng người và cách giới thiệu tiết mục của họ.",
+          "category": "radar",
+          "reason": "Bạn kiểm tra trước chi tiết quan trọng với người biểu diễn."
+        },
+        {
+          "id": "microphone-spark",
+          "text": "Mở đầu bằng một câu hỏi ngắn để nghe khán giả trả lời ngay.",
+          "category": "spark",
+          "reason": "Bạn giảm căng thẳng bằng cách kết nối trực tiếp."
+        },
+        {
+          "id": "microphone-engine",
+          "text": "Thông báo thứ tự, mời tiết mục đầu tiên lên rồi giữ đúng giờ.",
+          "category": "engine",
+          "reason": "Bạn dựng khung rõ ràng và bắt đầu chương trình ngay."
+        },
+        {
+          "id": "microphone-anchor",
+          "text": "Mở màn theo kế hoạch có sẵn, giữ bình tĩnh và không làm người biểu diễn bất ngờ.",
+          "category": "anchor",
+          "reason": "Bạn giữ định dạng và nhịp chương trình đã thống nhất."
+        }
+      ]
+    },
+    {
+      "id": "night-photo",
+      "title": "Đi chụp ảnh đêm",
+      "prompt": "Bạn đang dạo phố thì tấm biển định chụp bỗng tắt. Bạn sẽ chụp gì thay thế?",
+      "type": "SINGLE_CHOICE",
+      "options": [
+        {
+          "id": "night-photo-spark",
+          "text": "Rủ cả nhóm nghĩ ra một khung hình hài hước với phần ánh sáng còn lại.",
+          "category": "spark",
+          "reason": "Bạn biến cảnh hụt thành dịp ứng biến cùng nhau."
+        },
+        {
+          "id": "night-photo-engine",
+          "text": "Chọn phông sáng gần nhất và hướng dẫn mọi người đứng để chụp nhanh.",
+          "category": "engine",
+          "reason": "Bạn nhanh chóng chọn khung mới và tập hợp cả nhóm."
+        },
+        {
+          "id": "night-photo-anchor",
+          "text": "Đi tiếp theo đường quen, thấy gì hay thì chụp.",
+          "category": "anchor",
+          "reason": "Bạn vẫn tận hưởng buổi đi dạo, không biến tấm biển thành vấn đề."
+        },
+        {
+          "id": "night-photo-radar",
+          "text": "Tìm xem màu tấm biển còn phản chiếu trên kính cửa hàng hay mặt đường không.",
+          "category": "radar",
+          "reason": "Bạn tìm chi tiết nhỏ mà người khác có thể bỏ qua."
+        }
+      ]
+    },
+    {
+      "id": "quest-clock",
+      "title": "Phòng giải đố sắp hết giờ",
+      "prompt": "Còn năm phút. Cả đội đang tranh luận về mã mở khóa. Bạn sẽ làm gì?",
+      "type": "SINGLE_CHOICE",
+      "options": [
+        {
+          "id": "quest-clock-engine",
+          "text": "Chọn phương án có lý nhất và đề nghị thử ngay.",
+          "category": "engine",
+          "reason": "Bạn dừng tranh luận để bắt đầu thử."
+        },
+        {
+          "id": "quest-clock-anchor",
+          "text": "Bình tĩnh đưa mọi người quay lại manh mối gần nhất mà ai cũng đồng ý.",
+          "category": "anchor",
+          "reason": "Bạn đưa ra một điểm tựa chắc chắn thay vì thêm một giả thuyết."
+        },
+        {
+          "id": "quest-clock-radar",
+          "text": "Đọc lại lời gợi ý: có khi thứ tự các chữ số vốn không thuộc mã.",
+          "category": "radar",
+          "reason": "Bạn kiểm tra một giả định có thể khiến cả nhóm lạc hướng."
+        },
+        {
+          "id": "quest-clock-spark",
+          "text": "Rủ mỗi người nêu một phương án, kể cả phương án ngớ ngẩn, biết đâu lại có manh mối.",
+          "category": "spark",
+          "reason": "Bạn mở rộng cách tìm lời giải bằng việc trao đổi ý tưởng."
+        }
+      ]
+    },
+    {
+      "id": "friend-left",
+      "title": "Bạn chuyển đi xa",
+      "prompt": "Một người bạn chuyển sang thành phố khác đã được một tuần. Bạn chủ động liên lạc thế nào?",
+      "type": "SINGLE_CHOICE",
+      "options": [
+        {
+          "id": "friend-left-anchor",
+          "text": "Hẹn gọi ngắn mỗi tuần nếu bạn ấy cũng thấy tiện.",
+          "category": "anchor",
+          "reason": "Bạn chọn một nhịp liên lạc đều đặn thay vì chỉ nhắn một lần."
+        },
+        {
+          "id": "friend-left-radar",
+          "text": "Nhớ lại bạn ấy lo điều gì trước khi chuyển rồi hỏi thẳng chuyện đó.",
+          "category": "radar",
+          "reason": "Bạn nhớ chi tiết quan trọng với bạn ấy thay vì hỏi «dạo này sao rồi?» chung chung."
+        },
+        {
+          "id": "friend-left-spark",
+          "text": "Gửi một tấm ảnh hài rồi rủ gọi nhanh, không cần hẹn trước.",
+          "category": "spark",
+          "reason": "Bạn nối lại liên lạc bằng sự nhẹ nhàng và ngẫu hứng."
+        },
+        {
+          "id": "friend-left-engine",
+          "text": "Đề xuất một ngày giờ cụ thể có đủ thời gian để trò chuyện.",
+          "category": "engine",
+          "reason": "Bạn biến ý định gặp thành hành động có thời gian rõ ràng."
+        }
+      ]
+    },
+    {
+      "id": "poster-hour",
+      "title": "Áp phích trong một tiếng",
+      "prompt": "Bạn bè nhờ bạn làm áp phích cho một buổi nhạc tại nhà. Bạn có đúng một tiếng. Bắt đầu từ đâu?",
+      "type": "SINGLE_CHOICE",
+      "options": [
+        {
+          "id": "poster-hour-radar",
+          "text": "Hỏi rõ ngày, lối vào và địa chỉ trước để áp phích không đẹp mà vô dụng.",
+          "category": "radar",
+          "reason": "Bạn kiểm tra chi tiết quyết định khách có tìm tới được không."
+        },
+        {
+          "id": "poster-hour-spark",
+          "text": "Phác vài phương án lạ mắt rồi hỏi nhanh cả nhóm mẫu nào thu hút hơn.",
+          "category": "spark",
+          "reason": "Bạn dựa vào phản ứng của mọi người để chọn ý tưởng."
+        },
+        {
+          "id": "poster-hour-engine",
+          "text": "Chọn một định dạng, làm bản đầu và gửi để mọi người xem nhanh.",
+          "category": "engine",
+          "reason": "Bạn thu hẹp lựa chọn để sớm có kết quả nhìn thấy được."
+        },
+        {
+          "id": "poster-hour-anchor",
+          "text": "Dùng mẫu quen, xếp chữ và chừa thời gian rà lại bình tĩnh.",
+          "category": "anchor",
+          "reason": "Bạn chọn cách đã thử qua và để dành thời gian cho chi tiết cuối."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "Thư viện Y khoa Quốc gia Hoa Kỳ: Galen, De temperamentis (ấn bản trưng bày năm 1545)",
+      "url": "https://www.nlm.nih.gov/exhibition/shakespeare-and-the-four-humors/digitalgallery-nojs-detail016.html",
+      "use": "Tên lịch sử của bốn khí chất. Các chế độ và câu hỏi trong trò chơi này không được kiểm định khoa học."
+    },
+    {
+      "title": "Thư viện Y khoa Quốc gia Hoa Kỳ: Shakespeare và bốn thể dịch",
+      "url": "https://www.nlm.nih.gov/exhibition/shakespeare/fourhumors.html",
+      "use": "Bối cảnh lịch sử: thuyết thể dịch đã lỗi thời."
+    },
+    {
+      "title": "Soto & John: Bộ câu hỏi Năm yếu tố lớn BFI-2",
+      "url": "https://www.colby.edu/wp-content/uploads/2013/08/Soto_John_2017.pdf",
+      "use": "Ví dụ về cách đo đặc điểm tính cách được kiểm tra bằng nghiên cứu thực nghiệm. Trò chơi này không dùng lại câu hỏi hay đáp án từ bộ đó."
+    }
+  ]
+}

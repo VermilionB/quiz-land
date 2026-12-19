@@ -1,9 +1,13 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { QuizCard } from '@/features/quiz/components/QuizCard';
 import { QuizCardAuthor } from '@/features/quiz/components/QuizCard/quiz-card-author';
 import { QuizList } from '@/features/quiz/components/QuizList';
 import { PageLayout } from '@/layouts/page-layout';
+import { Button } from '@/shared/components/Button';
+import { IS_DEMO } from '@/shared/constants';
+import { activeQuizFilters, EMPTY_QUIZ_FILTERS, type QuizFilters } from '@/shared/types/quiz-filter';
 import { TabBar } from '@/shared/components/TabBar';
 import { useAppStore } from '@/shared/stores/appStore';
 import { buildUrl } from '@/shared/utils/buildUrl';
@@ -21,6 +25,7 @@ const tabOptions = [
 
 export default function QuizzesPage() {
   const { t } = useTranslation();
+  const [filters, setFilters] = useState<QuizFilters>(EMPTY_QUIZ_FILTERS);
   const quizActiveTab = useAppStore((store) => store.quizActiveTab);
   const setQuizActiveTab = useAppStore((store) => store.setQuizActiveTab);
 
@@ -28,7 +33,7 @@ export default function QuizzesPage() {
     <PageLayout>
       <QuizzesPageHeader
         title={t('quizzes_page.title')}
-        actions={<QuizzesPageFilter />}
+        actions={<QuizzesPageFilter type={quizActiveTab} active={filters} onApply={setFilters} />}
       />
       <div className={styles.container}>
         <div className={styles.tabBar}>
@@ -39,8 +44,11 @@ export default function QuizzesPage() {
           />
         </div>
         <QuizList
-          listKey={quizActiveTab}
-          params={{ type: quizActiveTab }}
+          listKey={IS_DEMO ? JSON.stringify([quizActiveTab, filters]) : quizActiveTab}
+          params={{ type: quizActiveTab, ...(IS_DEMO ? { filters } : {}) }}
+          emptyAction={IS_DEMO && activeQuizFilters(filters) > 0 ? (
+            <Button size='sm' style='white' onClick={() => setFilters(EMPTY_QUIZ_FILTERS)}>{t('filter.demo.resetAll')}</Button>
+          ) : undefined}
           renderItem={({ data }) => (
             <QuizCard
               key={data.id}

@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const html=fs.readFileSync(new URL('../../docs/index.html',import.meta.url),'utf8');
+const shim=html.match(/<script>\s*(\/\* Quizland demo direct-link bridge\.[\s\S]+?)<\/script>/)?.[1];
+assert.ok(shim,'missing Telegram native launch bridge');
+const root='https://horbach-dev.github.io/quiz-land/';
+const x='ql_demo_quiz_logic-sprint';
+const f='#tgWebAppData='+encodeURIComponent('signature=mock&start_param='+x)+'&tgWebAppPlatform=ios&tgWebAppVersion=9.0';
+const dest=(href)=>{
+  let target;
+  vm.runInNewContext(shim,{ URL, URLSearchParams, window:{location:{href,replace:x=>{target=x;}}}});
+  return target;
+};
+assert.equal(dest(root), undefined);
+assert.equal(dest(root+'?tgWebAppStartParam=legacy'), undefined);
+assert.equal(dest(root+'#/quiz/old'), undefined);
+assert.equal(dest(root+'?tgWebAppStartParam='+x+'#/quiz/old'), undefined);
+assert.equal(dest(root+'?tgWebAppStartParam=ql_demo_quiz_a%2Fb'), undefined);
+assert.equal(dest(root+'?tgWebAppStartParam=ql_demo_quiz_'+('a'.repeat(72))), undefined);
+assert.equal(dest(root+'demo/?tgWebAppStartParam='+x), undefined);
+assert.equal(dest(root+'?tgWebAppStartParam=ql_demo_catalog&unused=123'), root+'demo/?tgWebAppStartParam=ql_demo_catalog');
+assert.equal(dest(root+'?tgWebAppStartParam='+x+'&include=none'+f), root+'demo/?tgWebAppStartParam='+x+f);
+assert.equal(dest(root+f), root+'demo/?tgWebAppStartParam='+x+f);
+const conflictingLegacy='#tgWebAppData='+encodeURIComponent('signature=mock&start_param=legacy');
+assert.equal(dest(root+'?tgWebAppStartParam='+x+conflictingLegacy), undefined);
+console.log('11 legacy launch bridge cases pass.');

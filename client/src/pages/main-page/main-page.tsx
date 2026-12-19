@@ -6,25 +6,29 @@ import { UserWelcome } from '@/features/user';
 import { PageLayout } from '@/layouts/page-layout';
 import { Button } from '@/shared/components/Button';
 import { SectionHeader } from '@/shared/components/SectionHeader';
+import { IS_DEMO, shareDemo } from '@/shared/demo-share';
 import { APP_URL } from '@/shared/constants';
 
 import styles from './main-page.module.css';
 import { QuizSection } from './ui/QuizSection';
 
-const text = `Приложение для прохождения и создания тестов!`;
-
 export default function MainPage() {
   const { t } = useTranslation();
 
   const handleShare = () => {
+    const text = t('quizUi.shareApp');
+    if (IS_DEMO) { void shareDemo(text); return; }
     shareURL(APP_URL, text);
   };
 
   return (
     <PageLayout back={false}>
-      <div className={styles.container}>
+      <div className={IS_DEMO ? `${styles.container} ${styles.demo}` : styles.container}>
+        {IS_DEMO && (
+          <p className={styles.demoStatus} title={t('quizUi.demoHint')}>{t('quizUi.demoBadge')}</p>
+        )}
         <div className={styles.userData}>
-          <UserWelcome />
+          <UserWelcome compact={IS_DEMO} />
         </div>
         <div className={styles.actions}>
           <Button

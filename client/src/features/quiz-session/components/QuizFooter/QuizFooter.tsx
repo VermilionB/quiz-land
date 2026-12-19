@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ChevronsLeft, ChevronsRight } from 'lucide-react';
 import { createPortal } from 'react-dom';
 
@@ -15,6 +16,7 @@ interface IProps {
 }
 
 export const QuizFooter = ({ prevDisabled, isNext, onPrevClick, onNextClick }: IProps) => {
+  const { t } = useTranslation();
   return createPortal(
     <div className={styles.container}>
       <div className={styles.content}>
@@ -23,14 +25,14 @@ export const QuizFooter = ({ prevDisabled, isNext, onPrevClick, onNextClick }: I
           disabled={prevDisabled}
           before={<ChevronsLeft />}
         >
-          {'Назад'}
+          {t('quizUi.previous')}
         </Button>
         {isNext && (
           <Button
             onClick={onNextClick}
             after={<ChevronsRight />}
           >
-            {'Далее'}
+            {t('quizUi.next')}
           </Button>
         )}
       </div>

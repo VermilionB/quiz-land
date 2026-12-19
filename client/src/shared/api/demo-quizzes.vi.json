@@ -1,0 +1,2898 @@
+{
+  "schemaVersion": 1,
+  "locale": "vi",
+  "quizzes": [
+    {
+      "slug": "logic-sprint",
+      "title": "Logic không cần máy tính",
+      "category": "Logic",
+      "type": "knowledge",
+      "description": "Sáu câu hỏi về logic. Mỗi đáp án đúng được một điểm.",
+      "questions": [
+        {
+          "id": "logic-sprint-1",
+          "prompt": "Điền số tiếp theo: 2, 6, 12, 20, 30, …",
+          "options": [
+            {
+              "text": "42",
+              "points": 1
+            },
+            {
+              "text": "36",
+              "points": 0
+            },
+            {
+              "text": "40",
+              "points": 0
+            },
+            {
+              "text": "44",
+              "points": 0
+            }
+          ],
+          "explanation": "Mỗi bước cộng thêm 2 so với bước trước. Bước tiếp theo là +12."
+        },
+        {
+          "id": "logic-sprint-2",
+          "prompt": "An đến trước Bình, Bình đến trước Vân. Ai đến cuối cùng?",
+          "options": [
+            {
+              "text": "An",
+              "points": 0
+            },
+            {
+              "text": "Vân",
+              "points": 1
+            },
+            {
+              "text": "Bình",
+              "points": 0
+            },
+            {
+              "text": "Không xác định được",
+              "points": 0
+            }
+          ],
+          "explanation": "Thứ tự là An → Bình → Vân."
+        },
+        {
+          "id": "logic-sprint-3",
+          "prompt": "Trong bóng tối có tất xanh và tất trắng. Cần lấy ít nhất bao nhiêu chiếc để chắc chắn có hai chiếc cùng màu?",
+          "options": [
+            {
+              "text": "2",
+              "points": 0
+            },
+            {
+              "text": "4",
+              "points": 0
+            },
+            {
+              "text": "3",
+              "points": 1
+            },
+            {
+              "text": "5",
+              "points": 0
+            }
+          ],
+          "explanation": "Chiếc thứ ba bắt buộc trùng màu với ít nhất một trong hai chiếc đầu."
+        },
+        {
+          "id": "logic-sprint-4",
+          "prompt": "Nếu hôm qua là Chủ nhật thì ngày kia là thứ mấy?",
+          "options": [
+            {
+              "text": "Thứ Ba",
+              "points": 0
+            },
+            {
+              "text": "Thứ Năm",
+              "points": 0
+            },
+            {
+              "text": "Thứ Sáu",
+              "points": 0
+            },
+            {
+              "text": "Thứ Tư",
+              "points": 1
+            }
+          ],
+          "explanation": "Hôm nay là thứ Hai. Hai ngày sau là thứ Tư."
+        },
+        {
+          "id": "logic-sprint-5",
+          "prompt": "Ba hộp nặng bằng nhau, tổng cộng 12 kg. Hai hộp nặng bao nhiêu?",
+          "options": [
+            {
+              "text": "8 kg",
+              "points": 1
+            },
+            {
+              "text": "4 kg",
+              "points": 0
+            },
+            {
+              "text": "6 kg",
+              "points": 0
+            },
+            {
+              "text": "9 kg",
+              "points": 0
+            }
+          ],
+          "explanation": "Mỗi hộp nặng 12 ÷ 3 = 4 kg."
+        },
+        {
+          "id": "logic-sprint-6",
+          "prompt": "Bốn người bắt tay nhau. Mỗi cặp bắt tay đúng một lần. Tổng cộng có bao nhiêu cái bắt tay?",
+          "options": [
+            {
+              "text": "4",
+              "points": 0
+            },
+            {
+              "text": "6",
+              "points": 1
+            },
+            {
+              "text": "8",
+              "points": 0
+            },
+            {
+              "text": "12",
+              "points": 0
+            }
+          ],
+          "explanation": "Mỗi người bắt tay ba người, nhưng 4 × 3 đếm mỗi cặp hai lần."
+        }
+      ]
+    },
+    {
+      "slug": "vietnam-first-steps",
+      "title": "Việt Nam qua sáu câu hỏi",
+      "category": "Việt Nam",
+      "type": "knowledge",
+      "description": "Sáu câu hỏi về việt nam. Mỗi đáp án đúng được một điểm.",
+      "questions": [
+        {
+          "id": "vietnam-first-steps-1",
+          "prompt": "Thủ đô của Việt Nam là thành phố nào?",
+          "options": [
+            {
+              "text": "Thành phố Hồ Chí Minh",
+              "points": 0
+            },
+            {
+              "text": "Hà Nội",
+              "points": 1
+            },
+            {
+              "text": "Đà Nẵng",
+              "points": 0
+            },
+            {
+              "text": "Huế",
+              "points": 0
+            }
+          ],
+          "explanation": "Thủ đô Hà Nội nằm ở miền Bắc."
+        },
+        {
+          "id": "vietnam-first-steps-2",
+          "prompt": "Đơn vị tiền tệ của Việt Nam là gì?",
+          "options": [
+            {
+              "text": "Baht",
+              "points": 0
+            },
+            {
+              "text": "Kip",
+              "points": 0
+            },
+            {
+              "text": "Đồng",
+              "points": 1
+            },
+            {
+              "text": "Riel",
+              "points": 0
+            }
+          ],
+          "explanation": "Mã tiền tệ quốc tế của đồng Việt Nam là VND."
+        },
+        {
+          "id": "vietnam-first-steps-3",
+          "prompt": "Tết Nguyên đán là dịp gì?",
+          "options": [
+            {
+              "text": "Ngày kết thúc mùa mưa",
+              "points": 0
+            },
+            {
+              "text": "Tên một loại mũ truyền thống",
+              "points": 0
+            },
+            {
+              "text": "Lễ hội đèn lồng của một thành phố",
+              "points": 0
+            },
+            {
+              "text": "Dịp đón năm mới theo âm lịch",
+              "points": 1
+            }
+          ],
+          "explanation": "Tết Nguyên đán là dịp đón năm mới theo âm lịch ở Việt Nam."
+        },
+        {
+          "id": "vietnam-first-steps-4",
+          "prompt": "Thành phố nào sau đây nằm ở Việt Nam?",
+          "options": [
+            {
+              "text": "Hội An",
+              "points": 1
+            },
+            {
+              "text": "Luang Prabang",
+              "points": 0
+            },
+            {
+              "text": "Siem Reap",
+              "points": 0
+            },
+            {
+              "text": "Penang",
+              "points": 0
+            }
+          ],
+          "explanation": "Hội An nằm ở miền Trung Việt Nam."
+        },
+        {
+          "id": "vietnam-first-steps-5",
+          "prompt": "Khi nào nên nói «cảm ơn»?",
+          "options": [
+            {
+              "text": "Khi chào buổi sáng",
+              "points": 0
+            },
+            {
+              "text": "Khi muốn bày tỏ lòng biết ơn",
+              "points": 1
+            },
+            {
+              "text": "Khi nói lời tạm biệt",
+              "points": 0
+            },
+            {
+              "text": "Khi hỏi giá",
+              "points": 0
+            }
+          ],
+          "explanation": "«Cảm ơn» là lời bày tỏ sự biết ơn."
+        },
+        {
+          "id": "vietnam-first-steps-6",
+          "prompt": "Gọi cà phê sữa đá, bạn sẽ nhận được gì?",
+          "options": [
+            {
+              "text": "Trà đá với chanh",
+              "points": 0
+            },
+            {
+              "text": "Cà phê đen nóng",
+              "points": 0
+            },
+            {
+              "text": "Cà phê pha sữa đặc với đá",
+              "points": 1
+            },
+            {
+              "text": "Nước dừa",
+              "points": 0
+            }
+          ],
+          "explanation": "Cà phê sữa đá thường pha với sữa đặc có đường và đá."
+        }
+      ]
+    },
+    {
+      "slug": "kitchen-science",
+      "title": "Trong bếp có gì hay?",
+      "category": "Ẩm thực",
+      "type": "knowledge",
+      "description": "Sáu câu hỏi về ẩm thực. Mỗi đáp án đúng được một điểm.",
+      "questions": [
+        {
+          "id": "kitchen-science-1",
+          "prompt": "Khi men hoạt động, khí nào tạo bọt trong bột nhào?",
+          "options": [
+            {
+              "text": "Oxy",
+              "points": 0
+            },
+            {
+              "text": "Nitơ",
+              "points": 0
+            },
+            {
+              "text": "Cacbon đioxit",
+              "points": 1
+            },
+            {
+              "text": "Heli",
+              "points": 0
+            }
+          ],
+          "explanation": "Khi lên men, nấm men thải CO₂."
+        },
+        {
+          "id": "kitchen-science-2",
+          "prompt": "Thành phần nào giúp dầu và nước không tách lớp trong xốt mayonnaise?",
+          "options": [
+            {
+              "text": "Chỉ muối",
+              "points": 0
+            },
+            {
+              "text": "Đá lạnh",
+              "points": 0
+            },
+            {
+              "text": "Nhiệt độ cao",
+              "points": 0
+            },
+            {
+              "text": "Chất ổn định nhũ tương trong lòng đỏ trứng",
+              "points": 1
+            }
+          ],
+          "explanation": "Lecithin trong lòng đỏ giúp giữ nhũ tương ổn định."
+        },
+        {
+          "id": "kitchen-science-3",
+          "prompt": "Vì sao nước muối đóng băng ở nhiệt độ thấp hơn nước ngọt?",
+          "options": [
+            {
+              "text": "Muối hòa tan làm hạ nhiệt độ đóng băng",
+              "points": 1
+            },
+            {
+              "text": "Muối làm nước nóng hơn",
+              "points": 0
+            },
+            {
+              "text": "Muối biến nước thành dầu",
+              "points": 0
+            },
+            {
+              "text": "Muối hút hết oxy",
+              "points": 0
+            }
+          ],
+          "explanation": "Chất tan có thể hạ nhiệt độ đóng băng của chất lỏng."
+        },
+        {
+          "id": "kitchen-science-4",
+          "prompt": "Vì sao phần thịt táo tươi nâu đi khi tiếp xúc với không khí?",
+          "options": [
+            {
+              "text": "Đường đóng băng",
+              "points": 0
+            },
+            {
+              "text": "Quá trình oxy hóa do enzyme",
+              "points": 1
+            },
+            {
+              "text": "Toàn bộ vitamin bay hơi",
+              "points": 0
+            },
+            {
+              "text": "Muối kết tinh",
+              "points": 0
+            }
+          ],
+          "explanation": "Khi táo bị cắt, enzyme trong thịt táo tiếp xúc với oxy."
+        },
+        {
+          "id": "kitchen-science-5",
+          "prompt": "Vật nào thường nổi trong nước ngọt ở nhiệt độ phòng?",
+          "options": [
+            {
+              "text": "Thìa thép",
+              "points": 0
+            },
+            {
+              "text": "Mảnh thủy tinh",
+              "points": 0
+            },
+            {
+              "text": "Viên nước đá",
+              "points": 1
+            },
+            {
+              "text": "Hòn đá nhẵn",
+              "points": 0
+            }
+          ],
+          "explanation": "Nước đá có khối lượng riêng thấp hơn nước lỏng."
+        },
+        {
+          "id": "kitchen-science-6",
+          "prompt": "Thực phẩm nào thường được làm bằng cách lên men sữa?",
+          "options": [
+            {
+              "text": "Dầu ô liu",
+              "points": 0
+            },
+            {
+              "text": "Mayonnaise",
+              "points": 0
+            },
+            {
+              "text": "Cà chua cô đặc",
+              "points": 0
+            },
+            {
+              "text": "Sữa chua",
+              "points": 1
+            }
+          ],
+          "explanation": "Vi khuẩn lactic tham gia quá trình lên men sữa chua."
+        }
+      ]
+    },
+    {
+      "slug": "digital-common-sense",
+      "title": "Kiến thức số thiết thực",
+      "category": "Công nghệ",
+      "type": "knowledge",
+      "description": "Sáu câu hỏi về công nghệ. Mỗi đáp án đúng được một điểm.",
+      "questions": [
+        {
+          "id": "digital-common-sense-1",
+          "prompt": "Trình quản lý mật khẩu dùng để làm gì?",
+          "options": [
+            {
+              "text": "Tăng tốc Internet",
+              "points": 0
+            },
+            {
+              "text": "Tiết kiệm pin",
+              "points": 0
+            },
+            {
+              "text": "Tắt quảng cáo trong video",
+              "points": 0
+            },
+            {
+              "text": "Lưu và tạo các mật khẩu khác nhau",
+              "points": 1
+            }
+          ],
+          "explanation": "Dùng mật khẩu riêng cho từng tài khoản giúp giảm thiệt hại nếu một mật khẩu bị lộ."
+        },
+        {
+          "id": "digital-common-sense-2",
+          "prompt": "Cách nào thật sự thêm một yếu tố xác thực khi đăng nhập bằng mật khẩu?",
+          "options": [
+            {
+              "text": "Xác nhận bằng khóa bảo mật",
+              "points": 1
+            },
+            {
+              "text": "Nhập lại cùng một mật khẩu",
+              "points": 0
+            },
+            {
+              "text": "Chọn tên tài khoản dài",
+              "points": 0
+            },
+            {
+              "text": "Dùng hai mật khẩu giống nhau",
+              "points": 0
+            }
+          ],
+          "explanation": "Khóa bảo mật là một yếu tố riêng: thứ bạn sở hữu."
+        },
+        {
+          "id": "digital-common-sense-3",
+          "prompt": "Định dạng nào nén ảnh raster mà không làm mất dữ liệu?",
+          "options": [
+            {
+              "text": "JPEG thông thường",
+              "points": 0
+            },
+            {
+              "text": "PNG",
+              "points": 1
+            },
+            {
+              "text": "MP3",
+              "points": 0
+            },
+            {
+              "text": "TXT",
+              "points": 0
+            }
+          ],
+          "explanation": "PNG nén ảnh mà không làm mất các điểm ảnh gốc."
+        },
+        {
+          "id": "digital-common-sense-4",
+          "prompt": "Nhận được đường dẫn đáng ngờ tự xưng là từ ngân hàng, bạn nên làm gì?",
+          "options": [
+            {
+              "text": "Bấm vào và thử đăng nhập",
+              "points": 0
+            },
+            {
+              "text": "Trả lời bằng thông tin cá nhân",
+              "points": 0
+            },
+            {
+              "text": "Tự mở ứng dụng chính thức của ngân hàng",
+              "points": 1
+            },
+            {
+              "text": "Gửi đường dẫn cho bạn bè đăng nhập thử",
+              "points": 0
+            }
+          ],
+          "explanation": "Tự mở ứng dụng giúp bạn không phải tin vào đường dẫn trong tin nhắn."
+        },
+        {
+          "id": "digital-common-sense-5",
+          "prompt": "Kích thước ảnh nào có tỷ lệ 16:9?",
+          "options": [
+            {
+              "text": "1080 × 1080",
+              "points": 0
+            },
+            {
+              "text": "800 × 600",
+              "points": 0
+            },
+            {
+              "text": "1200 × 480",
+              "points": 0
+            },
+            {
+              "text": "1920 × 1080",
+              "points": 1
+            }
+          ],
+          "explanation": "Rút gọn hai số được tỷ lệ 16:9."
+        },
+        {
+          "id": "digital-common-sense-6",
+          "prompt": "Bản sao dữ liệu quan trọng dùng để khôi phục khi có sự cố gọi là gì?",
+          "options": [
+            {
+              "text": "Bản sao lưu",
+              "points": 1
+            },
+            {
+              "text": "Hình nền máy tính",
+              "points": 0
+            },
+            {
+              "text": "Truy vấn tìm kiếm",
+              "points": 0
+            },
+            {
+              "text": "Dấu trang trình duyệt",
+              "points": 0
+            }
+          ],
+          "explanation": "Bản sao lưu giúp khôi phục dữ liệu đã mất."
+        }
+      ]
+    },
+    {
+      "slug": "world-map-quick",
+      "title": "Bản đồ thế giới không gợi ý",
+      "category": "Địa lý",
+      "type": "knowledge",
+      "description": "Sáu câu hỏi về địa lý. Mỗi đáp án đúng được một điểm.",
+      "questions": [
+        {
+          "id": "world-map-quick-1",
+          "prompt": "Đại dương nào nằm giữa bờ đông châu Phi và bờ tây Australia?",
+          "options": [
+            {
+              "text": "Ấn Độ Dương",
+              "points": 1
+            },
+            {
+              "text": "Thái Bình Dương",
+              "points": 0
+            },
+            {
+              "text": "Đại Tây Dương",
+              "points": 0
+            },
+            {
+              "text": "Bắc Băng Dương",
+              "points": 0
+            }
+          ],
+          "explanation": "Ấn Độ Dương tiếp giáp bờ biển của cả hai lục địa."
+        },
+        {
+          "id": "world-map-quick-2",
+          "prompt": "Eo biển nào phân cách châu Á và Bắc Mỹ?",
+          "options": [
+            {
+              "text": "Gibraltar",
+              "points": 0
+            },
+            {
+              "text": "Bering",
+              "points": 1
+            },
+            {
+              "text": "Bosporus",
+              "points": 0
+            },
+            {
+              "text": "Eo biển Manche",
+              "points": 0
+            }
+          ],
+          "explanation": "Eo biển Bering nằm giữa Chukotka và Alaska."
+        },
+        {
+          "id": "world-map-quick-3",
+          "prompt": "Cả đường xích đạo và kinh tuyến gốc đều đi qua châu lục nào?",
+          "options": [
+            {
+              "text": "Châu Đại Dương",
+              "points": 0
+            },
+            {
+              "text": "Bắc Mỹ",
+              "points": 0
+            },
+            {
+              "text": "Châu Phi",
+              "points": 1
+            },
+            {
+              "text": "Châu Nam Cực",
+              "points": 0
+            }
+          ],
+          "explanation": "Xích đạo đi qua phần giữa, còn kinh tuyến gốc đi qua phía tây châu Phi."
+        },
+        {
+          "id": "world-map-quick-4",
+          "prompt": "Con sông nào chảy qua Paris?",
+          "options": [
+            {
+              "text": "Thames",
+              "points": 0
+            },
+            {
+              "text": "Danube",
+              "points": 0
+            },
+            {
+              "text": "Tiber",
+              "points": 0
+            },
+            {
+              "text": "Seine",
+              "points": 1
+            }
+          ],
+          "explanation": "Sông Seine chia Paris thành bờ trái và bờ phải."
+        },
+        {
+          "id": "world-map-quick-5",
+          "prompt": "Trên bản đồ, nước nào thường được ví với chiếc ủng?",
+          "options": [
+            {
+              "text": "Ý",
+              "points": 1
+            },
+            {
+              "text": "Thụy Điển",
+              "points": 0
+            },
+            {
+              "text": "Bồ Đào Nha",
+              "points": 0
+            },
+            {
+              "text": "Hy Lạp",
+              "points": 0
+            }
+          ],
+          "explanation": "Bán đảo Ý có đường nét giống một chiếc ủng."
+        },
+        {
+          "id": "world-map-quick-6",
+          "prompt": "Sa mạc Atacama nằm ở châu lục nào?",
+          "options": [
+            {
+              "text": "Châu Phi",
+              "points": 0
+            },
+            {
+              "text": "Nam Mỹ",
+              "points": 1
+            },
+            {
+              "text": "Châu Đại Dương",
+              "points": 0
+            },
+            {
+              "text": "Bắc Mỹ",
+              "points": 0
+            }
+          ],
+          "explanation": "Atacama nằm dọc bờ Thái Bình Dương của Nam Mỹ."
+        }
+      ]
+    },
+    {
+      "slug": "screen-sound",
+      "title": "Hậu trường phim và nhạc",
+      "category": "Văn hóa",
+      "type": "knowledge",
+      "description": "Sáu câu hỏi về văn hóa. Mỗi đáp án đúng được một điểm.",
+      "questions": [
+        {
+          "id": "screen-sound-1",
+          "prompt": "Bảng phân cảnh thường thể hiện điều gì?",
+          "options": [
+            {
+              "text": "Chỉ danh sách diễn viên cuối cùng",
+              "points": 0
+            },
+            {
+              "text": "Trình tự các khung hình bằng hình vẽ",
+              "points": 1
+            },
+            {
+              "text": "Doanh thu phòng vé",
+              "points": 0
+            },
+            {
+              "text": "Phần chữ cuối phim, không có cảnh quay",
+              "points": 0
+            }
+          ],
+          "explanation": "Bảng phân cảnh giúp hình dung từng khung hình trước khi quay."
+        },
+        {
+          "id": "screen-sound-2",
+          "prompt": "Soundtrack của một bộ phim là gì?",
+          "options": [
+            {
+              "text": "Bảng màu chung",
+              "points": 0
+            },
+            {
+              "text": "Trang phục nhân vật",
+              "points": 0
+            },
+            {
+              "text": "Phần âm thanh, bao gồm âm nhạc",
+              "points": 1
+            },
+            {
+              "text": "Sơ đồ bố trí máy quay",
+              "points": 0
+            }
+          ],
+          "explanation": "Soundtrack thuộc phần âm thanh, không phải hình ảnh."
+        },
+        {
+          "id": "screen-sound-3",
+          "prompt": "Nhạc cụ nào thường có phím, dây và búa gõ?",
+          "options": [
+            {
+              "text": "Kèn trumpet",
+              "points": 0
+            },
+            {
+              "text": "Trống",
+              "points": 0
+            },
+            {
+              "text": "Kèn clarinet",
+              "points": 0
+            },
+            {
+              "text": "Đàn piano",
+              "points": 1
+            }
+          ],
+          "explanation": "Khi bấm phím, búa gõ vào dây."
+        },
+        {
+          "id": "screen-sound-4",
+          "prompt": "Thuật ngữ nào chỉ tốc độ chơi nhạc?",
+          "options": [
+            {
+              "text": "Tempo, hay tốc độ nhịp",
+              "points": 1
+            },
+            {
+              "text": "Âm sắc",
+              "points": 0
+            },
+            {
+              "text": "Giọng điệu",
+              "points": 0
+            },
+            {
+              "text": "Âm vực",
+              "points": 0
+            }
+          ],
+          "explanation": "Tempo cho biết các phách diễn ra nhanh hay chậm."
+        },
+        {
+          "id": "screen-sound-5",
+          "prompt": "Stop-motion là gì?",
+          "options": [
+            {
+              "text": "Chiếu phim ngược",
+              "points": 0
+            },
+            {
+              "text": "Tạo hoạt hình bằng cách dịch vật thể từng chút giữa các ảnh chụp",
+              "points": 1
+            },
+            {
+              "text": "Thay mọi âm thanh bằng im lặng",
+              "points": 0
+            },
+            {
+              "text": "Quay phim mà không dựng",
+              "points": 0
+            }
+          ],
+          "explanation": "Khi chiếu nối tiếp, các ảnh tạo cảm giác vật thể đang chuyển động."
+        },
+        {
+          "id": "screen-sound-6",
+          "prompt": "Điều gì thay đổi khi lồng tiếng phim sang ngôn ngữ khác?",
+          "options": [
+            {
+              "text": "Thứ tự cảnh nhất định thay đổi",
+              "points": 0
+            },
+            {
+              "text": "Thể loại phim",
+              "points": 0
+            },
+            {
+              "text": "Lời thoại của nhân vật",
+              "points": 1
+            },
+            {
+              "text": "Tốc độ khung hình",
+              "points": 0
+            }
+          ],
+          "explanation": "Giọng nhân vật được thu lại bằng ngôn ngữ khác."
+        }
+      ]
+    },
+    {
+      "slug": "science-around",
+      "title": "Khoa học quanh ta",
+      "category": "Khoa học",
+      "type": "knowledge",
+      "description": "Sáu câu hỏi về khoa học. Mỗi đáp án đúng được một điểm.",
+      "questions": [
+        {
+          "id": "science-around-1",
+          "prompt": "Vì sao chiếc thìa trong ly nước trông như bị gãy?",
+          "options": [
+            {
+              "text": "Chiếc thìa tan ra",
+              "points": 0
+            },
+            {
+              "text": "Nước làm thìa nặng hơn",
+              "points": 0
+            },
+            {
+              "text": "Ánh sáng bị khúc xạ ở ranh giới giữa nước và không khí",
+              "points": 1
+            },
+            {
+              "text": "Ánh sáng ngừng chuyển động",
+              "points": 0
+            }
+          ],
+          "explanation": "Tia sáng đổi hướng khi đi từ môi trường này sang môi trường khác."
+        },
+        {
+          "id": "science-around-2",
+          "prompt": "Âm thanh không truyền được ở đâu?",
+          "options": [
+            {
+              "text": "Trong nước",
+              "points": 0
+            },
+            {
+              "text": "Trong không khí",
+              "points": 0
+            },
+            {
+              "text": "Trong thép",
+              "points": 0
+            },
+            {
+              "text": "Trong chân không lý tưởng",
+              "points": 1
+            }
+          ],
+          "explanation": "Âm thanh cần một môi trường để truyền dao động."
+        },
+        {
+          "id": "science-around-3",
+          "prompt": "Khi đi qua lăng kính thủy tinh thông thường, màu nào của ánh sáng trắng bị lệch nhiều nhất?",
+          "options": [
+            {
+              "text": "Tím",
+              "points": 1
+            },
+            {
+              "text": "Đỏ",
+              "points": 0
+            },
+            {
+              "text": "Cam",
+              "points": 0
+            },
+            {
+              "text": "Vàng",
+              "points": 0
+            }
+          ],
+          "explanation": "Trong điều kiện tán sắc thông thường, ánh sáng có bước sóng ngắn bị lệch nhiều hơn."
+        },
+        {
+          "id": "science-around-4",
+          "prompt": "Vì sao vật không trong suốt tạo bóng?",
+          "options": [
+            {
+              "text": "Vật phát ra ánh sáng đen",
+              "points": 0
+            },
+            {
+              "text": "Vật chặn đường các tia sáng",
+              "points": 1
+            },
+            {
+              "text": "Ánh sáng mất trọng lượng",
+              "points": 0
+            },
+            {
+              "text": "Không khí phía sau vật lạnh đi",
+              "points": 0
+            }
+          ],
+          "explanation": "Bóng xuất hiện ở nơi các tia sáng trực tiếp không chiếu tới."
+        },
+        {
+          "id": "science-around-5",
+          "prompt": "Vì sao mồ hôi bay hơi làm da mát đi?",
+          "options": [
+            {
+              "text": "Mồ hôi đóng băng",
+              "points": 0
+            },
+            {
+              "text": "Da tự tạo hơi lạnh",
+              "points": 0
+            },
+            {
+              "text": "Quá trình bay hơi hấp thụ nhiệt",
+              "points": 1
+            },
+            {
+              "text": "Sự bay hơi làm tăng huyết áp",
+              "points": 0
+            }
+          ],
+          "explanation": "Chất lỏng cần năng lượng để chuyển thành hơi."
+        },
+        {
+          "id": "science-around-6",
+          "prompt": "Vật nào bị nam châm thường hút rõ nhất?",
+          "options": [
+            {
+              "text": "Que gỗ",
+              "points": 0
+            },
+            {
+              "text": "Nắp nhựa",
+              "points": 0
+            },
+            {
+              "text": "Tờ giấy",
+              "points": 0
+            },
+            {
+              "text": "Đinh sắt",
+              "points": 1
+            }
+          ],
+          "explanation": "Sắt là vật liệu sắt từ nên bị nam châm hút mạnh."
+        }
+      ]
+    },
+    {
+      "slug": "travel-basics",
+      "title": "Hành lý, bản đồ và giờ giấc",
+      "category": "Du lịch",
+      "type": "knowledge",
+      "description": "Sáu câu hỏi về du lịch. Mỗi đáp án đúng được một điểm.",
+      "questions": [
+        {
+          "id": "travel-basics-1",
+          "prompt": "Ba chữ cái như CXR trên vé máy bay là gì?",
+          "options": [
+            {
+              "text": "Số ghế",
+              "points": 0
+            },
+            {
+              "text": "Tỷ giá",
+              "points": 0
+            },
+            {
+              "text": "Kích thước hành lý",
+              "points": 0
+            },
+            {
+              "text": "Mã sân bay",
+              "points": 1
+            }
+          ],
+          "explanation": "CXR là mã ba chữ cái của sân bay Cam Ranh."
+        },
+        {
+          "id": "travel-basics-2",
+          "prompt": "Nếu hướng bắc ở phía trên bản đồ, mũi tên chỉ sang phải hướng về đâu?",
+          "options": [
+            {
+              "text": "Hướng đông",
+              "points": 1
+            },
+            {
+              "text": "Hướng tây",
+              "points": 0
+            },
+            {
+              "text": "Hướng nam",
+              "points": 0
+            },
+            {
+              "text": "Hướng bắc",
+              "points": 0
+            }
+          ],
+          "explanation": "Khi phía bắc ở trên, phía đông nằm bên phải."
+        },
+        {
+          "id": "travel-basics-3",
+          "prompt": "Nơi nào đang là 15:00 khi nơi ở múi UTC+7 là 17:00?",
+          "options": [
+            {
+              "text": "UTC+6",
+              "points": 0
+            },
+            {
+              "text": "UTC+5",
+              "points": 1
+            },
+            {
+              "text": "UTC+8",
+              "points": 0
+            },
+            {
+              "text": "UTC+9",
+              "points": 0
+            }
+          ],
+          "explanation": "Múi UTC+5 chậm hơn UTC+7 hai giờ."
+        },
+        {
+          "id": "travel-basics-4",
+          "prompt": "Tỷ lệ 1:10 000 trên bản đồ giấy nghĩa là gì?",
+          "options": [
+            {
+              "text": "1 cm ứng với 10 m",
+              "points": 0
+            },
+            {
+              "text": "1 cm ứng với 10 km",
+              "points": 0
+            },
+            {
+              "text": "1 cm trên bản đồ ứng với 100 m ngoài thực tế",
+              "points": 1
+            },
+            {
+              "text": "1 cm ứng với 1 km",
+              "points": 0
+            }
+          ],
+          "explanation": "10 000 cm bằng 100 m."
+        },
+        {
+          "id": "travel-basics-5",
+          "prompt": "Chuyến bay không cần nối chuyến có nghĩa là gì?",
+          "options": [
+            {
+              "text": "Nhất định là chuyến quốc tế",
+              "points": 0
+            },
+            {
+              "text": "Chỉ được mang hành lý xách tay",
+              "points": 0
+            },
+            {
+              "text": "Hành lý được đưa thẳng đến khách sạn",
+              "points": 0
+            },
+            {
+              "text": "Hành khách không cần đổi sang chuyến bay khác",
+              "points": 1
+            }
+          ],
+          "explanation": "Không cần nối chuyến vẫn có thể có điểm dừng giữa đường."
+        },
+        {
+          "id": "travel-basics-6",
+          "prompt": "Tuyến đường dài 18 km, đã đi được 2/3. Còn bao xa?",
+          "options": [
+            {
+              "text": "6 km",
+              "points": 1
+            },
+            {
+              "text": "4 km",
+              "points": 0
+            },
+            {
+              "text": "9 km",
+              "points": 0
+            },
+            {
+              "text": "12 km",
+              "points": 0
+            }
+          ],
+          "explanation": "Còn một phần ba: 18 ÷ 3 = 6 km."
+        }
+      ]
+    },
+    {
+      "slug": "colors-and-design",
+      "title": "Màu sắc, hình khối và thiết kế",
+      "category": "Thiết kế",
+      "type": "knowledge",
+      "description": "Sáu câu hỏi về thiết kế. Mỗi đáp án đúng được một điểm.",
+      "questions": [
+        {
+          "id": "colors-and-design-1",
+          "prompt": "RGB trên màn hình là ba màu nào?",
+          "options": [
+            {
+              "text": "Đỏ, lục, lam",
+              "points": 1
+            },
+            {
+              "text": "Đỏ, vàng, lam",
+              "points": 0
+            },
+            {
+              "text": "Đỏ, xám, trắng",
+              "points": 0
+            },
+            {
+              "text": "Hồng, lục, đen",
+              "points": 0
+            }
+          ],
+          "explanation": "RGB là viết tắt của Red, Green, Blue."
+        },
+        {
+          "id": "colors-and-design-2",
+          "prompt": "Nếu các màu trên biểu đồ khó phân biệt, nên bổ sung gì?",
+          "options": [
+            {
+              "text": "Chỉ thêm một màu gần giống",
+              "points": 0
+            },
+            {
+              "text": "Hình dạng ký hiệu và nhãn chữ",
+              "points": 1
+            },
+            {
+              "text": "Giảm cỡ chữ",
+              "points": 0
+            },
+            {
+              "text": "Ký hiệu giống nhau, không có nhãn",
+              "points": 0
+            }
+          ],
+          "explanation": "Hình dạng và chữ giúp phân biệt ngay cả khi không nhìn rõ màu."
+        },
+        {
+          "id": "colors-and-design-3",
+          "prompt": "Định dạng nào dành cho đồ họa vector có thể phóng to?",
+          "options": [
+            {
+              "text": "JPEG",
+              "points": 0
+            },
+            {
+              "text": "WAV",
+              "points": 0
+            },
+            {
+              "text": "SVG",
+              "points": 1
+            },
+            {
+              "text": "TXT",
+              "points": 0
+            }
+          ],
+          "explanation": "SVG mô tả hình bằng vector và cũng có thể nhúng ảnh raster."
+        },
+        {
+          "id": "colors-and-design-4",
+          "prompt": "Lề trong một bố cục là gì?",
+          "options": [
+            {
+              "text": "Khoảng cách giữa các chữ cái",
+              "points": 0
+            },
+            {
+              "text": "Số trang",
+              "points": 0
+            },
+            {
+              "text": "Danh sách màu sử dụng",
+              "points": 0
+            },
+            {
+              "text": "Khoảng trống từ nội dung tới mép",
+              "points": 1
+            }
+          ],
+          "explanation": "Lề giữ cho nội dung không chạm mép."
+        },
+        {
+          "id": "colors-and-design-5",
+          "prompt": "Hình vuông có mấy trục đối xứng?",
+          "options": [
+            {
+              "text": "Bốn",
+              "points": 1
+            },
+            {
+              "text": "Một",
+              "points": 0
+            },
+            {
+              "text": "Hai",
+              "points": 0
+            },
+            {
+              "text": "Tám",
+              "points": 0
+            }
+          ],
+          "explanation": "Hai đường chéo và hai đường đi qua trung điểm các cạnh đối diện."
+        },
+        {
+          "id": "colors-and-design-6",
+          "prompt": "Bảng màu đơn sắc là gì?",
+          "options": [
+            {
+              "text": "Bảng màu ngẫu nhiên",
+              "points": 0
+            },
+            {
+              "text": "Bảng màu dựa trên một tông màu",
+              "points": 1
+            },
+            {
+              "text": "Bảng màu chỉ dùng màu nóng",
+              "points": 0
+            },
+            {
+              "text": "Bảng màu đúng ba màu",
+              "points": 0
+            }
+          ],
+          "explanation": "Cùng một tông có thể có nhiều độ sáng và độ bão hòa."
+        }
+      ]
+    },
+    {
+      "slug": "animal-surprises",
+      "title": "Những điều bất ngờ về động vật",
+      "category": "Thiên nhiên",
+      "type": "knowledge",
+      "description": "Sáu câu hỏi về thiên nhiên. Mỗi đáp án đúng được một điểm.",
+      "questions": [
+        {
+          "id": "animal-surprises-1",
+          "prompt": "Động vật biển nào dưới đây thở bằng phổi?",
+          "options": [
+            {
+              "text": "Cá mập",
+              "points": 0
+            },
+            {
+              "text": "Cá heo",
+              "points": 1
+            },
+            {
+              "text": "Bạch tuộc",
+              "points": 0
+            },
+            {
+              "text": "Cá ngựa",
+              "points": 0
+            }
+          ],
+          "explanation": "Cá heo là động vật có vú và phải ngoi lên mặt nước để thở."
+        },
+        {
+          "id": "animal-surprises-2",
+          "prompt": "Nhện trưởng thành có mấy chân?",
+          "options": [
+            {
+              "text": "Sáu",
+              "points": 0
+            },
+            {
+              "text": "Mười",
+              "points": 0
+            },
+            {
+              "text": "Tám",
+              "points": 1
+            },
+            {
+              "text": "Mười hai",
+              "points": 0
+            }
+          ],
+          "explanation": "Nhện có bốn cặp chân đi."
+        },
+        {
+          "id": "animal-surprises-3",
+          "prompt": "Con vật nào có túi để nuôi con non?",
+          "options": [
+            {
+              "text": "Hải ly",
+              "points": 0
+            },
+            {
+              "text": "Hải cẩu",
+              "points": 0
+            },
+            {
+              "text": "Báo săn",
+              "points": 0
+            },
+            {
+              "text": "Kangaroo",
+              "points": 1
+            }
+          ],
+          "explanation": "Kangaroo là động vật có vú thuộc nhóm thú có túi."
+        },
+        {
+          "id": "animal-surprises-4",
+          "prompt": "Cánh của con vật nào phủ lông vũ?",
+          "options": [
+            {
+              "text": "Chim cánh cụt",
+              "points": 1
+            },
+            {
+              "text": "Dơi",
+              "points": 0
+            },
+            {
+              "text": "Chuồn chuồn",
+              "points": 0
+            },
+            {
+              "text": "Bướm",
+              "points": 0
+            }
+          ],
+          "explanation": "Chim cánh cụt là chim. Cánh của nó đã biến đổi thành vây bơi và vẫn phủ lông vũ."
+        },
+        {
+          "id": "animal-surprises-5",
+          "prompt": "Ếch thuộc lớp động vật nào?",
+          "options": [
+            {
+              "text": "Bò sát",
+              "points": 0
+            },
+            {
+              "text": "Lưỡng cư",
+              "points": 1
+            },
+            {
+              "text": "Cá",
+              "points": 0
+            },
+            {
+              "text": "Chim",
+              "points": 0
+            }
+          ],
+          "explanation": "Ếch là động vật lưỡng cư."
+        },
+        {
+          "id": "animal-surprises-6",
+          "prompt": "Loài nào có răng cửa mọc suốt đời?",
+          "options": [
+            {
+              "text": "Ngựa",
+              "points": 0
+            },
+            {
+              "text": "Mèo nhà",
+              "points": 0
+            },
+            {
+              "text": "Hải ly",
+              "points": 1
+            },
+            {
+              "text": "Cáo",
+              "points": 0
+            }
+          ],
+          "explanation": "Răng cửa của hải ly và các loài gặm nhấm khác mọc liên tục."
+        }
+      ]
+    },
+    {
+      "slug": "numbers-in-life",
+      "title": "Những con số đời thường",
+      "category": "Toán học",
+      "type": "knowledge",
+      "description": "Sáu câu hỏi về toán học. Mỗi đáp án đúng được một điểm.",
+      "questions": [
+        {
+          "id": "numbers-in-life-1",
+          "prompt": "Giá niêm yết 400.000 ₫, giảm 15%. Giá sau giảm là bao nhiêu?",
+          "options": [
+            {
+              "text": "360.000 ₫",
+              "points": 0
+            },
+            {
+              "text": "385.000 ₫",
+              "points": 0
+            },
+            {
+              "text": "340.000 ₫",
+              "points": 1
+            },
+            {
+              "text": "460.000 ₫",
+              "points": 0
+            }
+          ],
+          "explanation": "Tiền giảm là 60.000 ₫."
+        },
+        {
+          "id": "numbers-in-life-2",
+          "prompt": "Hai phần ba giờ bằng mấy phút?",
+          "options": [
+            {
+              "text": "20",
+              "points": 0
+            },
+            {
+              "text": "30",
+              "points": 0
+            },
+            {
+              "text": "45",
+              "points": 0
+            },
+            {
+              "text": "40",
+              "points": 1
+            }
+          ],
+          "explanation": "60 × 2 ÷ 3 = 40 phút."
+        },
+        {
+          "id": "numbers-in-life-3",
+          "prompt": "Một món giá 100 tăng 20%, sau đó giá mới giảm 20%. Giá cuối là bao nhiêu?",
+          "options": [
+            {
+              "text": "96",
+              "points": 1
+            },
+            {
+              "text": "100",
+              "points": 0
+            },
+            {
+              "text": "104",
+              "points": 0
+            },
+            {
+              "text": "80",
+              "points": 0
+            }
+          ],
+          "explanation": "120 × 0,8 = 96. Hai tỷ lệ phần trăm tính trên hai mức giá khác nhau."
+        },
+        {
+          "id": "numbers-in-life-4",
+          "prompt": "Ba hóa đơn lần lượt là 80, 100 và 120 nghìn. Trung bình là bao nhiêu?",
+          "options": [
+            {
+              "text": "90 nghìn",
+              "points": 0
+            },
+            {
+              "text": "100 nghìn",
+              "points": 1
+            },
+            {
+              "text": "110 nghìn",
+              "points": 0
+            },
+            {
+              "text": "120 nghìn",
+              "points": 0
+            }
+          ],
+          "explanation": "(80 + 100 + 120) ÷ 3 = 100."
+        },
+        {
+          "id": "numbers-in-life-5",
+          "prompt": "Hai vé cùng giá và một khoản phí 20.000 ₫ có tổng giá 260.000 ₫. Mỗi vé chưa tính phí giá bao nhiêu?",
+          "options": [
+            {
+              "text": "110.000 ₫",
+              "points": 0
+            },
+            {
+              "text": "130.000 ₫",
+              "points": 0
+            },
+            {
+              "text": "120.000 ₫",
+              "points": 1
+            },
+            {
+              "text": "140.000 ₫",
+              "points": 0
+            }
+          ],
+          "explanation": "Trừ phí rồi chia đôi số còn lại."
+        },
+        {
+          "id": "numbers-in-life-6",
+          "prompt": "Phòng hình chữ nhật rộng 3 m, dài 4 m. Diện tích sàn là bao nhiêu?",
+          "options": [
+            {
+              "text": "7 m²",
+              "points": 0
+            },
+            {
+              "text": "14 m²",
+              "points": 0
+            },
+            {
+              "text": "24 m²",
+              "points": 0
+            },
+            {
+              "text": "12 m²",
+              "points": 1
+            }
+          ],
+          "explanation": "Diện tích hình chữ nhật bằng chiều dài nhân chiều rộng."
+        }
+      ]
+    },
+    {
+      "slug": "words-and-stories",
+      "title": "Từ ngữ và chuyện kể",
+      "category": "Ngôn ngữ",
+      "type": "knowledge",
+      "description": "Sáu câu hỏi về ngôn ngữ. Mỗi đáp án đúng được một điểm.",
+      "questions": [
+        {
+          "id": "words-and-stories-1",
+          "prompt": "Câu «im lặng như cá dưới nước» dùng biện pháp gì?",
+          "options": [
+            {
+              "text": "Câu hỏi",
+              "points": 0
+            },
+            {
+              "text": "Liệt kê",
+              "points": 0
+            },
+            {
+              "text": "Lời kết",
+              "points": 0
+            },
+            {
+              "text": "So sánh",
+              "points": 1
+            }
+          ],
+          "explanation": "Từ «như» gắn sự im lặng với hình ảnh con cá."
+        },
+        {
+          "id": "words-and-stories-2",
+          "prompt": "Từ nào trái nghĩa với «thắng cuộc»?",
+          "options": [
+            {
+              "text": "Thua cuộc",
+              "points": 1
+            },
+            {
+              "text": "Chiến thắng",
+              "points": 0
+            },
+            {
+              "text": "Giải thưởng",
+              "points": 0
+            },
+            {
+              "text": "Phần thưởng",
+              "points": 0
+            }
+          ],
+          "explanation": "Từ trái nghĩa chỉ các ý đối lập nhau."
+        },
+        {
+          "id": "words-and-stories-3",
+          "prompt": "Palindrome là gì?",
+          "options": [
+            {
+              "text": "Văn bản bắt buộc không có dấu cách",
+              "points": 0
+            },
+            {
+              "text": "Chuỗi đọc xuôi và đọc ngược giống nhau theo quy ước",
+              "points": 1
+            },
+            {
+              "text": "Từ viết sai chính tả",
+              "points": 0
+            },
+            {
+              "text": "Câu chỉ có một từ",
+              "points": 0
+            }
+          ],
+          "explanation": "Ví dụ, chuỗi «radar» đọc xuôi và đọc ngược như nhau."
+        },
+        {
+          "id": "words-and-stories-4",
+          "prompt": "Phần kết truyện (epilogue) thường là gì?",
+          "options": [
+            {
+              "text": "Danh sách nhân vật ở đầu truyện",
+              "points": 0
+            },
+            {
+              "text": "Tên của từng chương",
+              "points": 0
+            },
+            {
+              "text": "Phần sau khi diễn biến chính kết thúc",
+              "points": 1
+            },
+            {
+              "text": "Chữ ký ngắn của tác giả",
+              "points": 0
+            }
+          ],
+          "explanation": "Phần kết có thể kể điều xảy ra với các nhân vật sau đoạn cao trào."
+        },
+        {
+          "id": "words-and-stories-5",
+          "prompt": "Trong tiếng Nga, «-ik» có thể thêm vào sau một từ để chỉ vật nhỏ. Cặp nào cho thấy cách này?",
+          "options": [
+            {
+              "text": "kniga (sách) → pisʹmo (thư)",
+              "points": 0
+            },
+            {
+              "text": "dom (nhà) → ulitsa (phố)",
+              "points": 0
+            },
+            {
+              "text": "voda (nước) → rechka (sông nhỏ)",
+              "points": 0
+            },
+            {
+              "text": "dom (nhà) → domik (ngôi nhà nhỏ)",
+              "points": 1
+            }
+          ],
+          "explanation": "Domik được tạo từ dom bằng cách thêm hậu tố -ik."
+        },
+        {
+          "id": "words-and-stories-6",
+          "prompt": "Từ nào dưới đây là động từ?",
+          "options": [
+            {
+              "text": "Quan sát",
+              "points": 1
+            },
+            {
+              "text": "Sự kiểm tra",
+              "points": 0
+            },
+            {
+              "text": "Chăm chú",
+              "points": 0
+            },
+            {
+              "text": "Rất nhanh",
+              "points": 0
+            }
+          ],
+          "explanation": "«Quan sát» chỉ một hành động."
+        }
+      ]
+    },
+    {
+      "slug": "q-weekend-switch",
+      "title": "Cuối tuần của bạn theo chế độ nào?",
+      "category": "Cuối tuần",
+      "type": "assessment",
+      "description": "Trong một cuối tuần tưởng tượng, bạn thích lịch quen thuộc hay một chút ngẫu hứng?",
+      "scoring": {
+        "min": 0,
+        "max": 12,
+        "bands": [
+          {
+            "min": 0,
+            "max": 4,
+            "title": "Đúng gu quen thuộc",
+            "description": "Bạn thích bắt đầu bằng điều quen và nghỉ ngơi mà không cần bất ngờ."
+          },
+          {
+            "min": 5,
+            "max": 8,
+            "title": "Có kế hoạch, có đường rẽ",
+            "description": "Bạn thích một điểm bắt đầu rõ ràng rồi tùy hứng quyết định tiếp."
+          },
+          {
+            "min": 9,
+            "max": 12,
+            "title": "Bật chế độ khám phá",
+            "description": "Bạn muốn chừa chỗ cho những phát hiện không ngờ tới."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q-weekend-switch-1",
+          "prompt": "Sáng thứ Bảy bỗng rảnh. Bạn bắt đầu thế nào?",
+          "options": [
+            {
+              "text": "Đi ăn sáng ở chỗ quen.",
+              "points": 0
+            },
+            {
+              "text": "Ăn sáng ở chỗ quen trước, rồi tính tiếp.",
+              "points": 1
+            },
+            {
+              "text": "Chọn một nơi mình chưa đến bao giờ.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-weekend-switch-2",
+          "prompt": "Bạn rủ đi dạo không định điểm cuối. Bạn nói gì?",
+          "options": [
+            {
+              "text": "Chọn nơi đến trước đi.",
+              "points": 0
+            },
+            {
+              "text": "Chọn điểm dừng đầu tiên, rồi tính tiếp.",
+              "points": 1
+            },
+            {
+              "text": "Đi thôi, tới đâu hay tới đó.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-weekend-switch-3",
+          "prompt": "Quán hủy chỗ đã đặt. Phương án dự phòng của bạn?",
+          "options": [
+            {
+              "text": "Quán yêu thích gần đây.",
+              "points": 0
+            },
+            {
+              "text": "Chọn trong vài quán đã lưu.",
+              "points": 1
+            },
+            {
+              "text": "Ghé nơi đầu tiên trông thú vị trên đường.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-weekend-switch-4",
+          "prompt": "Dư một tiếng ở khu mới. Bạn chọn gì?",
+          "options": [
+            {
+              "text": "Ngồi ở một chỗ yên tĩnh, dễ chịu.",
+              "points": 0
+            },
+            {
+              "text": "Đi dọc một con đường mới.",
+              "points": 1
+            },
+            {
+              "text": "Rẽ vào chỗ trông hay và xem mình đi tới đâu.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-weekend-switch-5",
+          "prompt": "Cuối ngày, điều gì làm bạn vui nhất?",
+          "options": [
+            {
+              "text": "Được nghỉ ngơi đúng như mình muốn.",
+              "points": 0
+            },
+            {
+              "text": "Xong việc cần làm mà còn phát hiện điều mới.",
+              "points": 1
+            },
+            {
+              "text": "Hôm nay khác hẳn hôm qua.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-weekend-switch-6",
+          "prompt": "Bạn chọn ảnh nào để kể về cuối tuần?",
+          "options": [
+            {
+              "text": "Một góc quen mà ngắm mãi không chán.",
+              "points": 0
+            },
+            {
+              "text": "Góc quen đó nhưng có một chi tiết bất ngờ.",
+              "points": 1
+            },
+            {
+              "text": "Một nơi hôm nay mới biết.",
+              "points": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "q-photo-eye",
+      "title": "Bạn có con mắt nhiếp ảnh kiểu nào?",
+      "category": "Sáng tạo",
+      "type": "assessment",
+      "description": "Trong những cảnh này, bạn bị cuốn hút bởi chi tiết riêng lẻ hay toàn cảnh?",
+      "scoring": {
+        "min": 0,
+        "max": 12,
+        "bands": [
+          {
+            "min": 0,
+            "max": 4,
+            "title": "Thợ săn chi tiết",
+            "description": "Bạn thường chọn đúng chi tiết làm nên câu chuyện của bức ảnh."
+          },
+          {
+            "min": 5,
+            "max": 8,
+            "title": "Người bắt trọn bối cảnh",
+            "description": "Bạn xen kẽ chi tiết và bối cảnh khi hai phần giúp giải thích cho nhau."
+          },
+          {
+            "min": 9,
+            "max": 12,
+            "title": "Mắt nhìn toàn cảnh",
+            "description": "Bạn thường chú ý tới quy mô và bầu không khí của cả cảnh."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q-photo-eye-1",
+          "prompt": "Ở khu chợ ồn ào, bạn chụp gì?",
+          "options": [
+            {
+              "text": "Ánh sáng phản chiếu trên một quả.",
+              "points": 0
+            },
+            {
+              "text": "Người bán đứng sau quầy.",
+              "points": 1
+            },
+            {
+              "text": "Cả dãy quầy và dòng người mua.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-photo-eye-2",
+          "prompt": "Ngoài biển có sóng lớn. Bạn giữ tấm nào?",
+          "options": [
+            {
+              "text": "Bọt sóng trên một hòn đá.",
+              "points": 0
+            },
+            {
+              "text": "Một con sóng vỡ bên cụm đá.",
+              "points": 1
+            },
+            {
+              "text": "Đường chân trời và cả dải sóng.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-photo-eye-3",
+          "prompt": "Mặt tiền tòa nhà khá lạ. Bạn lấy nét vào đâu?",
+          "options": [
+            {
+              "text": "Một tay nắm cửa.",
+              "points": 0
+            },
+            {
+              "text": "Một phần mặt tiền có cửa ra vào và cửa sổ.",
+              "points": 1
+            },
+            {
+              "text": "Cả tòa nhà lẫn con đường.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-photo-eye-4",
+          "prompt": "Bữa sáng vừa được dọn lên. Bạn chụp thế nào?",
+          "options": [
+            {
+              "text": "Chụp cận một phần của món ăn.",
+              "points": 0
+            },
+            {
+              "text": "Chụp đĩa và chiếc cốc bên cạnh.",
+              "points": 1
+            },
+            {
+              "text": "Chụp cả bàn và không gian quán.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-photo-eye-5",
+          "prompt": "Bạn chụp được một tấm trời mưa. Cắt ảnh sao?",
+          "options": [
+            {
+              "text": "Chỉ giữ vài giọt nước trên kính.",
+              "points": 0
+            },
+            {
+              "text": "Giữ cửa sổ và một góc phố.",
+              "points": 1
+            },
+            {
+              "text": "Không cắt, để thấy cả con phố.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-photo-eye-6",
+          "prompt": "Bức nào gợi nhớ buổi hòa nhạc rõ nhất?",
+          "options": [
+            {
+              "text": "Đôi tay nhạc công trên nhạc cụ.",
+              "points": 0
+            },
+            {
+              "text": "Cả nhạc công và một phần sân khấu.",
+              "points": 1
+            },
+            {
+              "text": "Sân khấu, ánh đèn và khán giả cùng trong một khung.",
+              "points": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "q-group-chat",
+      "title": "Bạn là ai trong nhóm chat?",
+      "category": "Giao tiếp",
+      "type": "assessment",
+      "description": "Sáu tình huống trong nhóm chat tưởng tượng. Không có đáp án đúng hay sai.",
+      "scoring": {
+        "min": 0,
+        "max": 12,
+        "bands": [
+          {
+            "min": 0,
+            "max": 4,
+            "title": "Cao thủ nhắn gọn",
+            "description": "Bạn thường chỉ giữ những gì cần để thống nhất với nhau."
+          },
+          {
+            "min": 5,
+            "max": 8,
+            "title": "Trò chuyện tùy tình huống",
+            "description": "Bạn điều chỉnh cách trò chuyện theo thời điểm và người đối diện."
+          },
+          {
+            "min": 9,
+            "max": 12,
+            "title": "Linh hồn nhóm chat",
+            "description": "Bạn thích giữ nhịp trò chuyện cả khi kế hoạch đã rõ."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q-group-chat-1",
+          "prompt": "Có người hỏi «Mấy giờ gặp?». Bạn trả lời gì?",
+          "options": [
+            {
+              "text": "19:00.",
+              "points": 0
+            },
+            {
+              "text": "19:00, nếu muốn thì mình gặp sớm hơn một chút.",
+              "points": 1
+            },
+            {
+              "text": "19:00 nhé! Còn ai đi? Xong mình đi đâu nữa?",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-group-chat-2",
+          "prompt": "Bạn gửi ảnh hài vào nhóm. Bạn phản ứng thế nào?",
+          "options": [
+            {
+              "text": "Thả cảm xúc.",
+              "points": 0
+            },
+            {
+              "text": "Nhắn một câu ngắn.",
+              "points": 1
+            },
+            {
+              "text": "Đáp lại bằng một câu chuyện hoặc meme hợp chủ đề.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-group-chat-3",
+          "prompt": "Một người đi nhầm địa chỉ. Bạn gửi gì?",
+          "options": [
+            {
+              "text": "Vị trí chính xác.",
+              "points": 0
+            },
+            {
+              "text": "Vị trí và hướng dẫn tìm lối vào.",
+              "points": 1
+            },
+            {
+              "text": "Gửi vị trí, hướng dẫn rồi nhắn tới khi bạn ấy đến.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-group-chat-4",
+          "prompt": "Nhóm chat im ắng sau buổi gặp. Bạn làm gì?",
+          "options": [
+            {
+              "text": "Không làm gì, hẹn lần sau.",
+              "points": 0
+            },
+            {
+              "text": "Có ảnh đẹp thì gửi.",
+              "points": 1
+            },
+            {
+              "text": "Kể lại buổi gặp và hỏi mọi người nhớ nhất điều gì.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-group-chat-5",
+          "prompt": "Cần chọn một trong ba buổi tối. Bạn đề xuất sao?",
+          "options": [
+            {
+              "text": "Tạo bình chọn ba ngày.",
+              "points": 0
+            },
+            {
+              "text": "Tạo bình chọn và nói sơ về lịch của mình.",
+              "points": 1
+            },
+            {
+              "text": "Trò chuyện trước để biết mọi người muốn gì.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-group-chat-6",
+          "prompt": "Bạn gửi tin nhắn dài kể về một ngày vui. Bạn đáp sao?",
+          "options": [
+            {
+              "text": "Đáp một câu ngắn nhưng chân thành.",
+              "points": 0
+            },
+            {
+              "text": "Nhắc lại vài chi tiết thú vị.",
+              "points": 1
+            },
+            {
+              "text": "Bắt chuyện tiếp và hỏi thêm.",
+              "points": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "q-workshop-approach",
+      "title": "Bản phác hay làm thử ngay?",
+      "category": "Sáng tạo",
+      "type": "assessment",
+      "description": "Bạn chọn vạch sẵn hướng đi hay thử ngay khi làm phiên bản đầu tiên?",
+      "scoring": {
+        "min": 0,
+        "max": 12,
+        "bands": [
+          {
+            "min": 0,
+            "max": 4,
+            "title": "Vẽ sơ đồ trước",
+            "description": "Ở những việc này, hình dung được cấu trúc trước thường giúp ích cho bạn."
+          },
+          {
+            "min": 5,
+            "max": 8,
+            "title": "Có sơ đồ, có bản thử",
+            "description": "Bạn thích đặt ra khung chung rồi thử chi tiết trên một ví dụ nhỏ."
+          },
+          {
+            "min": 9,
+            "max": 12,
+            "title": "Ưu tiên mẫu thử",
+            "description": "Ở những việc này, bạn dễ bắt đầu bằng một bản thử rồi mới xác định cần kế hoạch nào."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q-workshop-approach-1",
+          "prompt": "Bạn muốn làm một tấm áp phích. Bắt đầu từ đâu?",
+          "options": [
+            {
+              "text": "Phác bố cục và thứ tự nội dung.",
+              "points": 0
+            },
+            {
+              "text": "Vạch các khối chính rồi thử nhanh một khối.",
+              "points": 1
+            },
+            {
+              "text": "Làm một bản nháp rồi xem chỗ nào chưa ổn.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-workshop-approach-2",
+          "prompt": "Có ý tưởng trò chơi mới. Bạn thử thế nào?",
+          "options": [
+            {
+              "text": "Viết luật và những trường hợp đặc biệt.",
+              "points": 0
+            },
+            {
+              "text": "Chốt luật chính rồi chơi thử một ván.",
+              "points": 1
+            },
+            {
+              "text": "Chơi với bạn bè theo luật nháp và ghi lại chỗ cần đổi.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-workshop-approach-3",
+          "prompt": "Phải nấu món lạ. Bạn làm thế nào?",
+          "options": [
+            {
+              "text": "Đọc hết các bước và đong sẵn nguyên liệu.",
+              "points": 0
+            },
+            {
+              "text": "Đọc công thức rồi thử nấu một phần nhỏ.",
+              "points": 1
+            },
+            {
+              "text": "Nấu thử một phần rồi nêm lại theo khẩu vị.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-workshop-approach-4",
+          "prompt": "Bạn bè nhờ giúp làm video. Phiên bản đầu sẽ là gì?",
+          "options": [
+            {
+              "text": "Kịch bản và danh sách cảnh cần quay.",
+              "points": 0
+            },
+            {
+              "text": "Kịch bản nháp kèm một đoạn quay thử.",
+              "points": 1
+            },
+            {
+              "text": "Quay một đoạn nhỏ trước, rồi dựa vào đó tính phần còn lại.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-workshop-approach-5",
+          "prompt": "Cần sắp xếp lại đồ trong phòng. Bạn thử ra sao?",
+          "options": [
+            {
+              "text": "Đo đạc rồi vẽ sơ đồ.",
+              "points": 0
+            },
+            {
+              "text": "Đo những món chính và thử chuyển một món.",
+              "points": 1
+            },
+            {
+              "text": "Chuyển món nhẹ trước để xem không gian đổi thế nào.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-workshop-approach-6",
+          "prompt": "Bạn bắt đầu một giờ sáng tạo lý tưởng thế nào?",
+          "options": [
+            {
+              "text": "Vạch nhanh mình làm gì và vì sao.",
+              "points": 0
+            },
+            {
+              "text": "Đặt hai mốc rồi thử một phương án.",
+              "points": 1
+            },
+            {
+              "text": "Làm bất cứ bản nháp nào để có cái nhìn tận mắt.",
+              "points": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "q-team-role",
+      "title": "Bạn giữ vai trò gì trong nhóm nhỏ?",
+      "category": "Làm việc nhóm",
+      "type": "assessment",
+      "description": "Hai thói quen đều hữu ích: sắp xếp công việc chung và bắt tay làm một phần cụ thể.",
+      "scoring": {
+        "min": 0,
+        "max": 12,
+        "bands": [
+          {
+            "min": 0,
+            "max": 4,
+            "title": "Người vạch đường",
+            "description": "Trong những tình huống này, bạn thường làm cho kế hoạch chung rõ hơn."
+          },
+          {
+            "min": 5,
+            "max": 8,
+            "title": "Linh hoạt nhập cuộc",
+            "description": "Bạn dễ chuyển giữa điều phối và làm phần việc của mình."
+          },
+          {
+            "min": 9,
+            "max": 12,
+            "title": "Người trực tiếp làm",
+            "description": "Trong những tình huống này, bạn hay chọn một phần cụ thể và làm ra kết quả."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q-team-role-1",
+          "prompt": "Cả nhóm phải làm một trò giải đố trước thứ Sáu. Bạn làm gì trước?",
+          "options": [
+            {
+              "text": "Lập danh sách việc và phân công.",
+              "points": 0
+            },
+            {
+              "text": "Hỏi rõ hạn rồi nhận một việc.",
+              "points": 1
+            },
+            {
+              "text": "Làm một câu đố thử để cả nhóm có cái bàn.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-team-role-2",
+          "prompt": "Lúc bắt đầu có rất nhiều ý tưởng. Bạn giúp thế nào?",
+          "options": [
+            {
+              "text": "Gom ý tưởng và đánh dấu những ý liên quan.",
+              "points": 0
+            },
+            {
+              "text": "Tóm tắt danh sách rồi thử một ý.",
+              "points": 1
+            },
+            {
+              "text": "Làm nhanh một ví dụ cho ý mình thấy hay.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-team-role-3",
+          "prompt": "Mọi người hơi chậm tiến độ. Bạn làm gì?",
+          "options": [
+            {
+              "text": "Xếp lại thứ tự việc và bỏ phần thừa.",
+              "points": 0
+            },
+            {
+              "text": "Xếp lại thứ tự rồi giúp xử lý chỗ đang vướng.",
+              "points": 1
+            },
+            {
+              "text": "Nhận một phần có thể làm xong hôm nay.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-team-role-4",
+          "prompt": "Cả nhóm bắt đầu nấu ăn. Bạn chọn gì?",
+          "options": [
+            {
+              "text": "Hỏi rõ ai nấu món nào, lúc nào.",
+              "points": 0
+            },
+            {
+              "text": "Chốt trình tự rồi sơ chế nguyên liệu.",
+              "points": 1
+            },
+            {
+              "text": "Nhận một món và bắt đầu nấu.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-team-role-5",
+          "prompt": "Còn một tiếng tới hạn. Theo bạn cần gì?",
+          "options": [
+            {
+              "text": "Rà thật nhanh những gì đã xong.",
+              "points": 0
+            },
+            {
+              "text": "Vừa rà vừa giúp chỗ nào đang gấp.",
+              "points": 1
+            },
+            {
+              "text": "Người làm ngay phần đang dang dở.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-team-role-6",
+          "prompt": "Xong dự án, bạn muốn để lại thứ gì?",
+          "options": [
+            {
+              "text": "Một kế hoạch ngắn để làm lại khi cần.",
+              "points": 0
+            },
+            {
+              "text": "Kế hoạch và một mẫu.",
+              "points": 1
+            },
+            {
+              "text": "Một mẫu hoạt động được, có thể mở ngay.",
+              "points": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "q-new-place",
+      "title": "Bạn khám phá thành phố mới thế nào?",
+      "category": "Du lịch",
+      "type": "assessment",
+      "description": "Bạn thường nhớ về thành phố mới nhờ quan sát hay hòa vào nhịp sống ở đó?",
+      "scoring": {
+        "min": 0,
+        "max": 12,
+        "bands": [
+          {
+            "min": 0,
+            "max": 4,
+            "title": "Đi thong thả và quan sát",
+            "description": "Trong những cảnh này, bạn thích quan sát kỹ và tự cảm nhận theo nhịp của mình."
+          },
+          {
+            "min": 5,
+            "max": 8,
+            "title": "Vừa ngắm vừa trò chuyện",
+            "description": "Bạn thích nhìn quanh trước rồi mới tham gia vào những gì thấy hứng thú."
+          },
+          {
+            "min": 9,
+            "max": 12,
+            "title": "Hòa vào nhịp sống địa phương",
+            "description": "Thành phố mở ra với bạn qua những cuộc gặp ngắn và hoạt động tại chỗ."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q-new-place-1",
+          "prompt": "Giờ đầu ở thành phố mới, bạn đi đâu?",
+          "options": [
+            {
+              "text": "Đi dạo mà không hẹn ai.",
+              "points": 0
+            },
+            {
+              "text": "Đi dạo rồi ghé uống cà phê.",
+              "points": 1
+            },
+            {
+              "text": "Tới chỗ đông người để trò chuyện với dân địa phương.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-new-place-2",
+          "prompt": "Thấy một loại quả lạ ở chợ. Bạn làm gì?",
+          "options": [
+            {
+              "text": "Ngắm kỹ rồi về tìm tên.",
+              "points": 0
+            },
+            {
+              "text": "Hỏi tên rồi xem những loại quả khác.",
+              "points": 1
+            },
+            {
+              "text": "Hỏi tên, cách ăn và thử nếu hợp với mình.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-new-place-3",
+          "prompt": "Có nhạc công biểu diễn ở quảng trường. Bạn thích làm gì?",
+          "options": [
+            {
+              "text": "Đứng xa một chút và nghe.",
+              "points": 0
+            },
+            {
+              "text": "Đến gần hơn rồi nói vài lời sau khi họ chơi xong.",
+              "points": 1
+            },
+            {
+              "text": "Bắt chuyện nếu họ rảnh và sẵn lòng.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-new-place-4",
+          "prompt": "Bạn có nửa ngày. Chọn trải nghiệm nào?",
+          "options": [
+            {
+              "text": "Thong thả đi quanh một khu.",
+              "points": 0
+            },
+            {
+              "text": "Đi dạo và dừng lại một lần để trò chuyện.",
+              "points": 1
+            },
+            {
+              "text": "Đi theo hướng dẫn viên địa phương hoặc tham gia một hoạt động nhóm mở.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-new-place-5",
+          "prompt": "Kỷ vật nào giống cách bạn đi du lịch nhất?",
+          "options": [
+            {
+              "text": "Ảnh một chi tiết ít ai để ý.",
+              "points": 0
+            },
+            {
+              "text": "Tấm ảnh và một chuyện ngắn do người địa phương kể.",
+              "points": 1
+            },
+            {
+              "text": "Món đồ tự làm trong một hoạt động ở đó.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-new-place-6",
+          "prompt": "Khi về, bạn muốn ghi lại gì?",
+          "options": [
+            {
+              "text": "Thành phố trông ra sao và những chi tiết mình nhớ.",
+              "points": 0
+            },
+            {
+              "text": "Những gì đã thấy và một cuộc trò chuyện còn đọng lại.",
+              "points": 1
+            },
+            {
+              "text": "Chuyện về những người đã gặp và những việc đã tham gia.",
+              "points": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "q-day-reset",
+      "title": "Bạn thư giãn sau một ngày dài thế nào?",
+      "category": "Đời thường",
+      "type": "assessment",
+      "description": "Đây không phải bài đánh giá sức khỏe. Chỉ là lựa chọn giữa yên tĩnh và vận động trong một buổi tối tưởng tượng.",
+      "scoring": {
+        "min": 0,
+        "max": 12,
+        "bands": [
+          {
+            "min": 0,
+            "max": 4,
+            "title": "Đổi nhịp trong yên tĩnh",
+            "description": "Bạn thường chọn những việc nhẹ nhàng, ít thêm tiếng ồn."
+          },
+          {
+            "min": 5,
+            "max": 8,
+            "title": "Xen kẽ nghỉ ngơi và vận động",
+            "description": "Bạn hợp với một quãng nghỉ ngắn kết hợp một việc đơn giản."
+          },
+          {
+            "min": 9,
+            "max": 12,
+            "title": "Vận động để đổi nhịp",
+            "description": "Bạn dễ đổi không khí khi cơ thể hoặc đầu óc có một việc cụ thể để làm."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q-day-reset-1",
+          "prompt": "Hết ngày, bạn có 30 phút rảnh. Bạn chọn gì?",
+          "options": [
+            {
+              "text": "Tắm nước ấm rồi nghỉ yên tĩnh.",
+              "points": 0
+            },
+            {
+              "text": "Đi dạo ngắn rồi tắm.",
+              "points": 1
+            },
+            {
+              "text": "Ra ngoài đi bộ nhanh.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-day-reset-2",
+          "prompt": "Có một khoảng trống giữa hai việc. Bạn sẽ làm gì?",
+          "options": [
+            {
+              "text": "Ngồi nghỉ không cầm điện thoại.",
+              "points": 0
+            },
+            {
+              "text": "Ngồi năm phút rồi đi lại một chút.",
+              "points": 1
+            },
+            {
+              "text": "Ra ngoài đi dạo và ngắm xung quanh ngay.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-day-reset-3",
+          "prompt": "Một tối mưa yên ả, bạn muốn làm gì?",
+          "options": [
+            {
+              "text": "Đọc vài trang sách.",
+              "points": 0
+            },
+            {
+              "text": "Đọc sách và nấu một món đơn giản.",
+              "points": 1
+            },
+            {
+              "text": "Mở nhạc và thử nấu một món mới.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-day-reset-4",
+          "prompt": "Sau một cuộc gọi dài, bạn đổi không khí thế nào?",
+          "options": [
+            {
+              "text": "Ở yên một lúc cho tĩnh.",
+              "points": 0
+            },
+            {
+              "text": "Pha trà và ra ngoài hít thở một chút.",
+              "points": 1
+            },
+            {
+              "text": "Đi dạo theo một tuyến khác.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-day-reset-5",
+          "prompt": "Ở nhà thấy chán. Bạn chọn việc gì không cần chuẩn bị lâu?",
+          "options": [
+            {
+              "text": "Sang phòng khác và nghe nhạc nhẹ.",
+              "points": 0
+            },
+            {
+              "text": "Ra ngoài mua trà rồi về.",
+              "points": 1
+            },
+            {
+              "text": "Bắt tay làm một món đồ nhỏ.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-day-reset-6",
+          "prompt": "Bạn muốn kết thúc hôm nay thế nào?",
+          "options": [
+            {
+              "text": "Có lúc nghỉ ngơi, không phải quyết gì.",
+              "points": 0
+            },
+            {
+              "text": "Xong một việc ngắn rồi được yên tĩnh.",
+              "points": 1
+            },
+            {
+              "text": "Có một việc nhỏ mà làm tới nơi tới chốn sẽ thấy vui.",
+              "points": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "q-puzzle-style",
+      "title": "Bạn giải đố theo kiểu nào?",
+      "category": "Trò chơi",
+      "type": "assessment",
+      "description": "Đây là bài về cách chơi, không phải trí thông minh: nhìn toàn cảnh trước hay bắt đầu từ một chi tiết?",
+      "scoring": {
+        "min": 0,
+        "max": 12,
+        "bands": [
+          {
+            "min": 0,
+            "max": 4,
+            "title": "Người vẽ bản đồ câu đố",
+            "description": "Bạn hay nhìn cả đề trước: đã biết gì, cần tìm gì và các phần nối với nhau thế nào."
+          },
+          {
+            "min": 5,
+            "max": 8,
+            "title": "Đổi góc nhìn linh hoạt",
+            "description": "Bạn dễ chuyển từ cái nhìn tổng thể xuống ví dụ cụ thể, rồi quay lại."
+          },
+          {
+            "min": 9,
+            "max": 12,
+            "title": "Người lần theo manh mối",
+            "description": "Bạn hay chú ý tới một dấu vết rồi dần ghép nó thành lời giải."
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "q-puzzle-style-1",
+          "prompt": "Trong phòng thoát hiểm có sáu đồ vật. Bạn nhìn đâu trước?",
+          "options": [
+            {
+              "text": "Nhìn cả phòng và chia thành các khu.",
+              "points": 0
+            },
+            {
+              "text": "Đảo mắt qua phòng rồi chọn một khu.",
+              "points": 1
+            },
+            {
+              "text": "Xem kỹ chi tiết lạ đầu tiên.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-puzzle-style-2",
+          "prompt": "Vừa mở ô chữ mới. Bạn bắt đầu sao?",
+          "options": [
+            {
+              "text": "Xem cả lưới và đánh dấu những cụm giao nhau dài.",
+              "points": 0
+            },
+            {
+              "text": "Nhìn nhanh lưới rồi giải vài gợi ý.",
+              "points": 1
+            },
+            {
+              "text": "Giải gợi ý đầu tiên thấy hay.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-puzzle-style-3",
+          "prompt": "Bạn bè đố một câu chuyện logic. Bạn chú ý đến đâu?",
+          "options": [
+            {
+              "text": "Cấu trúc câu chuyện và điều kiện để trả lời.",
+              "points": 0
+            },
+            {
+              "text": "Cấu trúc trước rồi tới một chỗ đáng ngờ.",
+              "points": 1
+            },
+            {
+              "text": "Một từ hay đồ vật có vẻ không nên xuất hiện.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-puzzle-style-4",
+          "prompt": "Khi ghép tranh, bạn làm theo thứ tự nào?",
+          "options": [
+            {
+              "text": "Tìm mảnh viền rồi phân nhóm màu.",
+              "points": 0
+            },
+            {
+              "text": "Ghép các góc rồi tìm mảnh dễ nhận.",
+              "points": 1
+            },
+            {
+              "text": "Bắt đầu từ một chi tiết nổi bật.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-puzzle-style-5",
+          "prompt": "Bạn bí một bài đố. Sẽ đổi cách ra sao?",
+          "options": [
+            {
+              "text": "Đọc lại cả đề, có thể mình hiểu sai mục tiêu.",
+              "points": 0
+            },
+            {
+              "text": "Đọc lại yêu cầu và kiểm tra một ví dụ.",
+              "points": 1
+            },
+            {
+              "text": "Lấy trường hợp nhỏ nhất ra phân tích.",
+              "points": 2
+            }
+          ]
+        },
+        {
+          "id": "q-puzzle-style-6",
+          "prompt": "Đã tìm ra lời giải. Bạn giải thích với bạn mình thế nào?",
+          "options": [
+            {
+              "text": "Trình bày cả sơ đồ và cách các bước nối nhau.",
+              "points": 0
+            },
+            {
+              "text": "Tóm tắt sơ đồ rồi chỉ manh mối chính.",
+              "points": 1
+            },
+            {
+              "text": "Kể chi tiết nào đã dẫn mình tới những phần còn lại.",
+              "points": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

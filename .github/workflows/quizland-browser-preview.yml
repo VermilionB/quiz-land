@@ -1,0 +1,272 @@
+name: Quizland browser preview build
+
+on:
+  push:
+    branches: [quizland-browser-demo]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/quizland-browser-demo'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - name: Build frontend preview only
+        env:
+          VITE_QUIZLAND_DEMO: '1'
+        run: |
+          npx vite build --base /quiz-land/demo/ --outDir ../docs/demo --emptyOutDir
+          test -s ../docs/demo/index.html
+          test -s ../docs/demo/locales/ru.json
+          if grep -R -q -- 'tapir-excited-cleanly.ngrok-free.app' ../docs/demo; then
+            echo 'Old API origin must not be bundled in the demo' >&2
+            exit 1
+          fi
+      - name: Test standalone flow with API/network blocked
+        shell: bash
+        run: |
+          npm install --no-save --package-lock=false playwright@1.57.0
+          npx playwright install --with-deps chromium
+          mkdir -p "${RUNNER_TEMP}/quizland-preview/quiz-land"
+          cp -a ../docs/demo "${RUNNER_TEMP}/quizland-preview/quiz-land/"
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory "${RUNNER_TEMP}/quizland-preview" >/tmp/quizland-preview.log 2>&1 &
+          trap 'kill "$!" 2>/dev/null || true' EXIT
+          for i in {1..15}; do
+            curl -fsS http://127.0.0.1:4173/quiz-land/demo/ >/dev/null && break
+            sleep 1
+          done
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import { readFileSync } from 'node:fs';
+          const { quizzes } = JSON.parse(readFileSync('src/shared/api/demo-quizzes.json', 'utf8'));
+          const sample = quizzes.find(q => q.slug === 'logic-sprint');
+          if (!sample || quizzes.length < 20) throw new Error('Missing sample quiz');
+          const origin = 'http://127.0.0.1:4173';
+          const url = origin + '/quiz-land/demo/';
+          const browser = await chromium.launch();
+          try {
+            const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+            const network = [];
+            const faults = [];
+            page.on('pageerror', error => faults.push(error.message));
+            page.on('request', req => {
+              const p = new URL(req.url());
+              if (/^https?:/.test(p.protocol) && (p.origin !== origin || /\/api(?:\/|$)/.test(p.pathname))) {
+                network.push(p.origin + p.pathname);
+              }
+            });
+            await page.route('**/*', route => {
+              const p = new URL(route.request().url());
+              return p.origin === origin && !/\/api(?:\/|$)/.test(p.pathname) ? route.continue() : route.abort();
+            });
+            await page.goto(url);
+            const badge = page.getByText('Демо · без сервера', { exact: true });
+          await badge.waitFor().catch(async error => {
+            console.error('Browser startup diagnostics', await page.locator('body').innerText(), faults, network);
+            throw error;
+          });
+          const rect = await badge.boundingBox();
+          if (!rect || rect.height > 24 || rect.width > 200) throw new Error('Demo badge is too large');
+          if (new Set(quizzes.map(q => q.slug)).size !== 20) throw new Error('Expected 20 distinct demo quizzes');
+          for (const quiz of quizzes) {
+            const cover = await page.request.get(url + 'demo-covers/' + quiz.slug + '.webp');
+            const bytes = await cover.body();
+            if (!cover.ok() || bytes.subarray(0, 4).toString() !== 'RIFF' || bytes.subarray(8, 12).toString() !== 'WEBP') {
+              throw new Error('Missing WebP cover for ' + quiz.slug);
+            }
+          }
+          await page.screenshot({ path: process.env.RUNNER_TEMP + '/quizland-demo-mobile.png' });
+            await page.goto(url + '#/quiz/' + sample.slug);
+            await page.getByText(sample.title, { exact: true }).first().waitFor();
+            const introCover = page.locator('img[src$="/' + sample.slug + '.webp"]').first();
+          await introCover.waitFor();
+          await introCover.evaluate(img => img.decode());
+          await page.getByRole('button', { name: 'Начать', exact: true }).click();
+            for (const question of sample.questions) {
+              await page.getByText(question.prompt, { exact: true }).waitFor();
+              await page.getByText(question.options.find(o => o.points === 1).text, { exact: true }).click();
+            }
+            await page.waitForURL(/#\/completed\//);
+            await page.getByText('Результат', { exact: true }).waitFor();
+            await page.getByRole('button', { name: 'Поделиться результатом' }).waitFor();
+            if (network.length) throw new Error('Unexpected network requests: ' + network.join(', '));
+            if (faults.length) throw new Error('Browser errors: ' + faults.join(', '));
+            console.log('Quizland browser-only preview verified: startup, quiz and result.');
+
+            // Simulate Telegram's transport and asynchronous acknowledgments, not a real device.
+            const theme = { bg_color: '#27243b', text_color: '#ffffff' };
+            const insets = { top: 18, bottom: 12, left: 0, right: 0 };
+            for (const test of [
+              { platform: 'ios', version: '9.0', ack: true, full: true, haptic: true },
+              { platform: 'android', version: '9.0', ack: false, full: true, haptic: true },
+              { platform: 'android', version: '6.0', ack: false, full: false, haptic: false },
+            ]) {
+              const native = await browser.newPage({ viewport: { width: 390, height: 844 } });
+              await native.route('**/*', route => {
+                const p = new URL(route.request().url());
+                if (p.origin !== origin || /\/api(?:\/|$)/.test(p.pathname)) {
+                  network.push(p.origin + p.pathname);
+                  return route.abort();
+                }
+                return route.continue();
+              });
+              native.on('pageerror', error => faults.push(error.message));
+              await native.addInitScript(({ test, theme, insets }) => {
+                window.__nativeEvents = [];
+                window.TelegramWebviewProxy = {
+                  postEvent(name, raw) {
+                    let data;
+                    try { data = JSON.parse(raw); } catch {}
+                    window.__nativeEvents.push({ name, data });
+                    const deliver = (event, content) => setTimeout(() => {
+                      const receive = window.Telegram?.WebView?.receiveEvent;
+                      if (receive) receive(event, content);
+                      else window.dispatchEvent(new MessageEvent('message', {
+                        source: window.parent, data: JSON.stringify({ eventType: event, eventData: content }),
+                      }));
+                    }, 20);
+                    if (name === 'web_app_request_theme') deliver('theme_changed', { theme_params: theme });
+                    if (name === 'web_app_request_viewport') deliver('viewport_changed', {
+                      height: 680, width: 390, is_expanded: false, is_state_stable: true,
+                    });
+                    if (name === 'web_app_request_safe_area') deliver('safe_area_changed', insets);
+                    if (name === 'web_app_request_content_safe_area') deliver('content_safe_area_changed', {
+                      top: 25, bottom: 0, left: 0, right: 0,
+                    });
+                    if (name === 'web_app_request_fullscreen') {
+                      if (test.ack) deliver('fullscreen_changed', { is_fullscreen: true });
+                      else deliver('fullscreen_failed', { error: 'UNSUPPORTED' });
+                    }
+                  },
+                };
+              }, { test, theme, insets });
+              const initData = new URLSearchParams([
+                ['user', JSON.stringify({ id: 2147483000, first_name: 'Bridge Test' })],
+                ['auth_date', String(Math.floor(Date.now() / 1000))],
+                ['hash', '0000000000000000000000000000000000000000000000000000000000000000'],
+              ['signature', 'CI_ONLY_SYNTHETIC_SIGNATURE'],
+              ]);
+              const launch = new URLSearchParams([
+                ['tgWebAppPlatform', test.platform],
+                ['tgWebAppVersion', test.version],
+                ['tgWebAppThemeParams', JSON.stringify(theme)],
+                ['tgWebAppData', initData.toString()],
+              ]);
+              await native.goto(url + '#' + launch);
+              await native.getByText('Демо · без сервера', { exact: true }).waitFor({ timeout: 10000 }).catch(async error => {
+              console.error('Native startup diagnostics', test, await native.locator('body').innerText(), await native.evaluate(() => window.__nativeEvents), faults);
+              throw error;
+            });
+              await native.waitForFunction(() => window.__nativeEvents.some(e => e.name === 'web_app_ready'));
+              const supportsSwipeGuard = test.version === '9.0';
+              const atReady = await native.evaluate(() => window.__nativeEvents);
+              const readyIndex = atReady.findIndex(e => e.name === 'web_app_ready');
+              const initialSwipe = atReady.slice(0, readyIndex).findLast(e => e.name === 'web_app_setup_swipe_behavior');
+              if (supportsSwipeGuard ? initialSwipe?.data?.allow_vertical_swipe !== false : Boolean(initialSwipe)) {
+                throw new Error('Unexpected Telegram swipe setup before ready on ' + test.platform + ' ' + test.version);
+              }
+              if (supportsSwipeGuard) {
+                await native.evaluate(() => window.scrollTo(0, 250));
+                await native.waitForFunction(() => window.scrollY > 50);
+                await native.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+                await native.waitForFunction(() => window.__nativeEvents.findLast(e => e.name === 'web_app_setup_swipe_behavior')?.data?.allow_vertical_swipe === true);
+                await native.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+                await native.waitForFunction(() => window.__nativeEvents.findLast(e => e.name === 'web_app_setup_swipe_behavior')?.data?.allow_vertical_swipe === false);
+              }
+              if (test.full) {
+                await native.waitForFunction(() => window.__nativeEvents.some(e => e.name === 'web_app_request_fullscreen'));
+              }
+              if (!test.ack) {
+                await native.waitForFunction(() => window.__nativeEvents.some(e => e.name === 'web_app_expand'));
+              }
+              await native.goto(url + '#/quiz/' + sample.slug);
+              await native.getByRole('button', { name: 'Начать', exact: true }).click();
+              const first = sample.questions[0].options.find(o => o.points === 1).text;
+              await native.getByRole('button', { name: first, exact: true }).click();
+              await native.getByText(sample.questions[1].prompt, { exact: true }).waitFor();
+              const events = await native.evaluate(() => window.__nativeEvents);
+              const swipeEvents = events.filter(e => e.name === 'web_app_setup_swipe_behavior');
+              if (!supportsSwipeGuard && swipeEvents.length) throw new Error('Old Telegram client got unsupported swipe events');
+              const haptics = events.filter(e => e.name === 'web_app_trigger_haptic_feedback');
+              if (test.haptic ? haptics.length < 2 || haptics.some(e => e.data?.type !== 'impact' || e.data?.impact_style !== 'light') : haptics.length) {
+                throw new Error('Wrong haptics on ' + test.platform + ' ' + test.version + ': ' + JSON.stringify(events));
+              }
+              if (test.full !== events.some(e => e.name === 'web_app_request_fullscreen') ||
+                  test.ack === events.some(e => e.name === 'web_app_expand')) {
+                throw new Error('Wrong fullscreen on ' + test.platform + ' ' + test.version + ': ' + JSON.stringify(events));
+              }
+              if (test.platform === 'ios') {
+                const signed = new URLSearchParams(initData);
+                signed.set('start_param', 'ql_demo_quiz_q-joke-iq');
+                const freshLaunch = new URLSearchParams(launch);
+                freshLaunch.set('tgWebAppData', signed.toString());
+                // Init data overrides a competing public query value.
+                await native.goto(url + '?tgWebAppStartParam=ql_demo_quiz_logic-sprint#' + freshLaunch);
+                await native.waitForURL(/#\/quiz\/q-joke-iq$/);
+                await native.getByRole('button', { name: 'Начать', exact: true }).waitFor();
+                await native.waitForFunction(() => window.__nativeEvents.some(e => e.name === 'web_app_ready'));
+
+                freshLaunch.set('tgWebAppData', initData.toString());
+                freshLaunch.set('tgWebAppStartParam', 'ql_demo_quiz_no-such-quiz');
+                await native.goto(url + '?case=unknown#' + freshLaunch);
+                await native.waitForURL(/#\/quizzes$/);
+
+                freshLaunch.set('tgWebAppStartParam', 'ql_demo_quiz_q-four-modes');
+                await native.goto(url + '?case=published#' + freshLaunch);
+                await native.waitForURL(/#\/quiz\/q-four-modes$/);
+                await native.getByRole('button', { name: 'Начать', exact: true }).waitFor();
+              }
+              console.log('Native bridge case passed:', test.platform, test.version);
+              await native.close();
+            }
+            await page.goto(url + '?tgWebAppStartParam=ql_demo_quiz_q-joke-iq#/' + 'quiz/' + sample.slug);
+            await page.getByText(sample.title, { exact: true }).first().waitFor();
+            if (!page.url().endsWith('#/quiz/' + sample.slug)) throw new Error('Explicit Pages link was overridden');
+            await page.goto(url + '?tgWebAppStartParam=ql_demo_quiz_q-joke-iq');
+            await page.waitForURL(/#\/quiz\/q-joke-iq$/);
+            await page.getByRole('button', { name: 'Начать', exact: true }).waitFor();
+            if (await page.evaluate(() => document.fullscreenElement !== null)) throw new Error('Browser demo must not enter fullscreen');
+            if (network.length || faults.length) throw new Error('Bridge test made external/API requests or threw: ' + [...network, ...faults]);
+            console.log('Verified simulated Telegram iOS and Android bridge: ready, fullscreen + fallback, haptics and serverless demo.');
+          } finally {
+            await browser.close();
+          }
+          JS
+          node --test scripts/quizland-temperament-model.test.mjs
+          node scripts/quizland-temperament-smoke.mjs
+          node --test scripts/quizland-joke-iq-model.test.mjs
+          node scripts/quizland-joke-iq-smoke.mjs
+          node scripts/quizland-filter-smoke.mjs
+          command -v pdftoppm >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y poppler-utils)
+          node scripts/quizland-export-smoke.mjs
+          node --test scripts/quizland-links.test.mjs
+          node --test scripts/quizland-localization.test.mjs
+          node scripts/quizland-localization-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quizland-demo-mobile-screenshot
+          path: |
+            ${{ runner.temp }}/quizland-demo-mobile.png
+            ${{ runner.temp }}/quizland-demo-filters.png
+            ${{ runner.temp }}/quizland-result-card.png
+            ${{ runner.temp }}/quizland-result-card.pdf
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quizland-pages-dist
+          path: docs/demo/
+          if-no-files-found: error
+          retention-days: 7

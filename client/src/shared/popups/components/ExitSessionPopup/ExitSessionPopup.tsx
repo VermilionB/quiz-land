@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button } from '@/shared/components/Button';
 
 import styles from './ExitSessionPopup.module.css';
@@ -8,11 +9,12 @@ interface IProps {
 }
 
 export const ExitSessionPopup = ({ close, onConfirm }: IProps) => {
+  const { t } = useTranslation();
   return (
     <div className={styles.popup}>
-      <p>Вы действительно хотите прервать прогресс?</p>
+      <p>{t('quizUi.exitConfirm')}</p>
       <Button onClick={close}>
-        Продолжить
+        {t('quizUi.continue')}
       </Button>
       <Button
         style='white'
@@ -22,7 +24,7 @@ export const ExitSessionPopup = ({ close, onConfirm }: IProps) => {
           onConfirm();
         }}
       >
-        Завершить
+        {t('quizUi.exit')}
       </Button>
     </div>
   );

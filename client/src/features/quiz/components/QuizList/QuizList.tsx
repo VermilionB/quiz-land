@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Masonry } from 'masonic';
 import { type ReactNode, useCallback, useMemo } from 'react';
 
@@ -6,16 +7,19 @@ import { useQuizListQuery } from '@/features/quiz/services/useQuizListQuery.ts';
 import { IntersectingWrapper } from '@/shared/components/IntersectingWrapper';
 import { Loader } from '@/shared/components/Loader';
 import type { TQuiz, TQuizListType } from '@/shared/types/quiz';
+import type { QuizFilters } from '@/shared/types/quiz-filter';
 
 import styles from './QuizList.module.css';
 
 interface IProps {
   listKey: string;
-  params?: { type: TQuizListType };
+  params?: { type: TQuizListType; filters?: QuizFilters };
+  emptyAction?: ReactNode;
   renderItem: (value: { data: TQuiz; index: number }) => ReactNode;
 }
 
-export const QuizList = ({ listKey, params = { type: 'public' }, renderItem }: IProps) => {
+export const QuizList = ({ listKey, params = { type: 'public' }, renderItem, emptyAction }: IProps) => {
+  const { t, i18n } = useTranslation();
   const { isLoading, data, isFetchingNextPage, fetchNextPage, hasNextPage } =
     useQuizListQuery(params);
 
@@ -35,7 +39,7 @@ export const QuizList = ({ listKey, params = { type: 'public' }, renderItem }: I
     <div className={styles.list}>
       {!!flatData?.length && (
         <Masonry
-          key={`${listKey}-${flatData.length}`}
+          key={`${listKey}-${flatData.length}-${i18n.resolvedLanguage}`}
           items={flatData}
           columnGutter={16}
           columnWidth={120}
@@ -72,7 +76,8 @@ export const QuizList = ({ listKey, params = { type: 'public' }, renderItem }: I
       {isShowEmpty && (
         <div className={styles.empty}>
           <div className={styles.emptyImage} />
-          <p className={styles.emptyTitle}>Ничего не найдено</p>
+          <p className={styles.emptyTitle}>{t('quizUi.noResults')}</p>
+          {emptyAction}
         </div>
       )}
     </div>

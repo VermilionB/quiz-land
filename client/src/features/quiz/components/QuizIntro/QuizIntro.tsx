@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { shareURL } from '@tma.js/sdk-react';
 import { Play, RotateCcw, Share } from 'lucide-react';
 import { useState } from 'react';
@@ -6,14 +7,19 @@ import { Button } from '@/shared/components/Button';
 import { Description } from '@/shared/components/Description';
 import { LazyImage } from '@/shared/components/LazyImage';
 import { APP_URL } from '@/shared/constants';
+import { IS_DEMO, shareDemo } from '@/shared/demo-share';
 import type { TQuiz } from '@/shared/types/quiz';
 import { buildUrl } from '@/shared/utils/buildUrl';
 
 import styles from './QuizIntro.module.css';
 import { QuizIntroSkeleton } from './QuizIntroSkeleton';
 
-const handleShare = (id: string, quizTitle: string) => {
-  shareURL(`${APP_URL}?startapp=${id}splitstart`, `Пройди тест: ${quizTitle}`);
+const handleShare = (id: string, caption: string) => {
+  if (IS_DEMO) {
+    void shareDemo(caption, id);
+    return;
+  }
+  shareURL(`${APP_URL}?startapp=${id}splitstart`, caption);
 };
 
 interface IProps {
@@ -23,6 +29,7 @@ interface IProps {
 }
 
 export const QuizIntro = ({ quizData, onStartSession, isLoading }: IProps) => {
+  const { t } = useTranslation();
   const [isLoadingRestart, setIsLoadingRestart] = useState(false);
   const poster = quizData?.poster ? buildUrl(quizData.poster) : undefined;
 
@@ -49,7 +56,7 @@ export const QuizIntro = ({ quizData, onStartSession, isLoading }: IProps) => {
               onClick={() => handleStart(false)}
               after={<Play />}
             >
-              Продолжить
+              {t('quizUi.continue')}
             </Button>
           )}
 
@@ -61,7 +68,7 @@ export const QuizIntro = ({ quizData, onStartSession, isLoading }: IProps) => {
                 onClick={() => handleStart(true)}
                 after={<RotateCcw />}
               >
-                Начать заново
+                {t('quizUi.restart')}
               </Button>
             ) : (
               <Button
@@ -70,16 +77,16 @@ export const QuizIntro = ({ quizData, onStartSession, isLoading }: IProps) => {
                 onClick={() => handleStart(false)}
                 after={<Play />}
               >
-                Начать
+                {t('quizUi.start')}
               </Button>
             )}
 
             <Button
               disabled={isLoading}
-              onClick={() => handleShare(quizData?.id, quizData?.title)}
+              onClick={() => handleShare(quizData.id, t('quizUi.shareQuiz', { title: quizData.title }))}
               after={<Share />}
             >
-              Поделиться
+              {t('quizUi.share')}
             </Button>
           </div>
 

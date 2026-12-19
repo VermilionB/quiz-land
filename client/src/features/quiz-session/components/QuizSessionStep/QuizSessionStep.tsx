@@ -4,6 +4,7 @@ import { memo } from 'react';
 import { LazyImage } from '@/shared/components/LazyImage';
 import { Options } from '@/shared/components/Options';
 import { WheelPicker } from '@/shared/components/WheelPicker';
+import { IS_DEMO } from '@/shared/constants';
 import type { TQuizQuestion } from '@/shared/types/quiz';
 import { buildUrl } from '@/shared/utils/buildUrl';
 
@@ -19,6 +20,7 @@ interface IProps {
 
 export const QuizSessionStep = memo(
   ({ isTransition, isLoading, question, value, setValue }: IProps) => {
+    const isIllustratedDemo = IS_DEMO && ['q-four-modes', 'q-joke-iq'].includes(question.quizId);
     const options = question.options.map((i) => ({
       image: i.image ? buildUrl(i.image) : null,
       label: i.text,
@@ -33,14 +35,16 @@ export const QuizSessionStep = memo(
           isLoading && styles.disabled,
         )}
       >
-        {question.image && (
+        {question.image && (isIllustratedDemo ? (
+          <img className={styles.sceneArt} src={buildUrl(question.image)} alt='' decoding='async' />
+        ) : (
           <LazyImage
             key={question.id}
             fit='content'
             image={buildUrl(question.image)}
             title={question.text}
           />
-        )}
+        ))}
 
         <p className={styles.title}>{question.text}</p>
 

@@ -24,3 +24,14 @@
 .disabled {
   pointer-events: none;
 }
+
+.sceneArt {
+  display: block;
+  width: 100%;
+  max-height: min(24vh, 15rem);
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: .8rem;
+  margin-bottom: .9rem;
+  background: #2b263d;
+}

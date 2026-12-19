@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 
@@ -10,6 +11,7 @@ import { usePopupStore } from '@/shared/stores/popupStore';
 type TScreen = 'intro' | 'session';
 
 export const useQuizPage = () => {
+  const { t } = useTranslation();
   const [screen, setScreen] = useState<TScreen>('intro');
   const [isLoadingAssets, setIsLoadingAssets] = useState<boolean>(false);
   const [isTransition, setIsTransition] = useState<boolean>(false);
@@ -49,11 +51,11 @@ export const useQuizPage = () => {
   useEffect(() => {
     if (error) {
       openPopup('quizError', {
-        text: 'Похоже такого теста не существует :(',
+        text: t('quizUi.notFound'),
         overlayClose: false,
       });
     }
-  }, [error, openPopup]);
+  }, [error, openPopup, t]);
 
   useEffect(() => {
     if (screen === 'session') {

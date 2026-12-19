@@ -1,4 +1,11 @@
 {
+  "resultExport": {
+    "title": "Result card",
+    "caption": "No name or answers, just a demo avatar.",
+    "png": "PNG image",
+    "pdf": "Save as PDF",
+    "failed": "Couldn't create the file. Try again."
+  },
   "common": {
     "create": "Create quiz",
     "share": "Share app",
@@ -11,10 +18,10 @@
   },
   "welcome": {
     "hello": "Hello",
-    "description": "It`s time create or complete quiz!",
+    "description": "Take a quiz or make one of your own!",
     "completed": "Completed",
     "created": "Created",
-    "to_profile": "Go profile"
+    "to_profile": "View profile"
   },
   "main_page": {
     "popular": "Popular quizzes",
@@ -26,10 +33,39 @@
     "tab": {
       "public": "Public",
       "my": "My quizzes",
-      "shared": "Shared"
+      "shared": "Shared",
+      "progress": "In progress"
     }
   },
   "filter": {
+    "close": "Close",
+    "drawerLabel": "Dialog",
+    "demo": {
+      "title": "Filters",
+      "reset": "Reset",
+      "resetAll": "Reset filters",
+      "show": "Show quizzes",
+      "counting": "Counting quizzes…",
+      "topicsLabel": "Topics",
+      "topicsHint": "Choose one or more",
+      "formatLabel": "Format",
+      "topics": {
+        "people": "Psychology & people",
+        "emotions": "Emotions & habits",
+        "geography": "Geography & travel",
+        "learning": "Science & learning",
+        "logic": "Logic & numbers",
+        "culture": "Culture & creativity"
+      },
+      "formats": {
+        "all": "All",
+        "profile": "Profile tests",
+        "trivia": "Trivia",
+        "scale": "Scored Q-tests"
+      },
+      "match_one": "{{count}} quiz found",
+      "match_other": "{{count}} quizzes found"
+    },
     "title": "Search for quizzes",
     "clear": "clear",
     "search": "Search"
@@ -65,15 +101,46 @@
       "modal_title": "Answers for #{{value}}",
       "add_variant": "Add variant",
       "apply_options": "Apply answers",
-      "right": "Correct answer"
+      "right": "Correct answer",
+      "add": "Add answer",
+      "type_description": "Choose text or images for the answers. Each question supports only one answer format."
     },
-    "check_fields": "Check fields for errors"
+    "check_fields": "Check fields for errors",
+    "time_limit": {
+      "title": "Time limit",
+      "description": "Set how many minutes someone has to finish this quiz.",
+      "toggle_label": "Enable time limit",
+      "input_label": "Minutes",
+      "choice_label": "Let players choose",
+      "choice_description": "Players can choose whether to take the quiz with a time limit."
+    },
+    "result_feedbacks": {
+      "title": "Result explanations",
+      "description": {
+        "strict": "Show different feedback depending on the number of correct answers.",
+        "weighted": "Show different feedback depending on the total score.",
+        "personality": "Show different feedback for different answer profiles."
+      },
+      "notice_label": "Note (optional)",
+      "notice_placeholder": "Enter a note…",
+      "add": "Add result",
+      "result_title": "Result #{{value}}",
+      "label_from": "From",
+      "label_to": "To",
+      "field_title": "Result text",
+      "field_placeholder": "Enter the result…",
+      "result_description": {
+        "strict": "Set the range of correct answers this explanation applies to, such as 3 to 5.",
+        "weighted": "Set the score range this explanation applies to, such as 10 to 20.",
+        "personality": "Name this result and specify when it should be shown."
+      }
+    }
   },
   "validation": {
     "required": "Required field",
     "min_length": "Minimum length: {{value}} characters",
     "max_length": "Maximum length: {{value}} characters",
-    "length_limit": "Character limit exceeded by {{value}} pcs.",
+    "length_limit": "Over the character limit by {{value}}",
     "questions": {
       "required": "Cannot create tests without questions",
       "min_length": "Minimum number of questions: {{value}}"
@@ -81,6 +148,10 @@
     "options": {
       "required": "Cannot create questions without answers",
       "min_length": "Minimum number of answers: {{value}}"
+    },
+    "time_limit": "Maximum duration: 7 hours",
+    "result_feedbacks": {
+      "from_greater_than_to": "“From” cannot exceed “To”."
     }
   },
   "shared": {
@@ -93,5 +164,89 @@
       "format": "Only the following files are allowed: PNG, JPEG",
       "load": "Upload error, please try again later"
     }
+  },
+  "language": {
+    "label": "App language",
+    "failed": "Couldn't switch languages."
+  },
+  "quizUi": {
+    "shareApp": "Take and create quizzes in Quizland!",
+    "demoBadge": "Demo · serverless",
+    "demoHint": "Demo data. Results are only kept in this tab.",
+    "guest": "Guest",
+    "continue": "Continue",
+    "restart": "Start over",
+    "start": "Start",
+    "share": "Share",
+    "shareQuiz": "Try this quiz: {{title}}",
+    "noResults": "No quizzes found",
+    "result": "Result",
+    "triviaResult": "Trivia result",
+    "qResult": "Q-test result",
+    "testResult": "Quiz result",
+    "pointsOf": "{{score}} out of {{total}} points",
+    "triviaSummary": "Quiz complete. Compare your result with friends!",
+    "qSummary": "This playful score reflects your answers in this quiz.",
+    "demoResult": "Result from the Quizland demo.",
+    "retry": "Play again",
+    "shareResult": "Share result",
+    "takeQuiz": "Take quiz",
+    "resultCaption": "My result in “{{title}}”: {{score}} out of {{total}}",
+    "copied": "Link copied",
+    "copyLink": "Copy the link",
+    "previous": "Back",
+    "next": "Next",
+    "exit": "Exit",
+    "exitConfirm": "Do you want to leave this quiz?",
+    "catalog": "Back to quizzes",
+    "notFound": "This quiz doesn't seem to exist.",
+    "hours": "h",
+    "minutes": "min",
+    "seconds": "s",
+    "myResult": "MY RESULT",
+    "cardGuest": "Quizland guest",
+    "cardAvatar": "Demo avatar",
+    "cardFooter": "QUIZLAND  /  DEMO",
+    "notMedical": "For fun only, not a medical assessment.",
+    "playPoints": "{{points}} game points",
+    "absurdScore": "Absurdity Meter: {{points}} game points",
+    "scoreWhy": "How you earned your points",
+    "iqFormula": "Correct answers: {{correct}} out of {{total}}. 60 starting points + {{correct}} × 15 = {{points}}.",
+    "iqBreakdown": "Review all eight puzzles",
+    "yourAnswer": "Your answer: {{answer}}",
+    "correctAnswer": "Correct answer: {{answer}}",
+    "correctOf": "Correct answers: {{correct}} out of {{total}}.",
+    "iqNotice": "A joke quiz. It doesn't measure IQ.",
+    "iqShare": "I scored {{points}} game points in “{{quiz}}”: “{{title}}”. It's a joke quiz, not IQ. Want to try?",
+    "mixedResult": "Mixed result",
+    "classic": "Playful profile: {{classic}} temperament",
+    "temperWhy": "Why you got this result",
+    "temperVotes": "Each answer gives one vote to a mode. More votes doesn't mean better.",
+    "temperTally": "Votes across the four modes",
+    "outOf": "{{count}} out of {{total}}",
+    "temperStrength": "In these situations, you can draw on {{strength}}.",
+    "temperAnswers": "Which answers shaped your result",
+    "temperBreakdown": "Review all eight answers",
+    "temperSource": "Where do the four temperaments come from?",
+    "temperSourceDesc": "These sources explain the historical model and how it differs from scientific assessment. The quiz questions are original.",
+    "temperMixed": "Several modes tied. Your profile depends on the situation.",
+    "temperSingle": "This mode showed up most often in your answers.",
+    "temperNotice": "A Q-test for fun, not a psychological assessment.",
+    "profileCompleted": "Completed",
+    "profileProgress": "In progress",
+    "profileMy": "My quizzes",
+    "profileTitle": "Your quizzes",
+    "createNew": "Create new",
+    "demoNotFound": "Quiz not found in the demo",
+    "demoSessionMissing": "Demo results are only available in this tab",
+    "demoOwnEdit": "You can only edit your own demo quizzes",
+    "demoOwnDelete": "You can only delete your own demo quizzes",
+    "demoUntitled": "My quiz",
+    "demoNoQuestion": "No active question",
+    "demoOneOption": "Choose exactly one answer per question.",
+    "demoInactive": "This quiz session is no longer active.",
+    "demoNotCompleted": "The quiz isn't finished yet",
+    "demoNoFile": "No file selected",
+    "demoUnavailable": "This feature isn't available in the browser demo"
   }
 }

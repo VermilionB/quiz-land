@@ -1,22 +1,8 @@
-import { swipeBehavior, useLaunchParams, viewport } from '@tma.js/sdk-react';
-import { useLayoutEffect } from 'react';
+import { useLaunchParams } from '@tma.js/sdk-react';
 
-const platforms = ['ios', 'android'];
+const platforms = ['ios', 'android', 'android_x'];
 
 export function useViewportSettings() {
   const { tgWebAppPlatform } = useLaunchParams();
-  const isMobile = platforms.includes(tgWebAppPlatform);
-
-  useLayoutEffect(() => {
-    if (swipeBehavior?.isSupported()) {
-      swipeBehavior?.mount();
-      swipeBehavior?.disableVertical();
-    }
-
-    if (isMobile && viewport.requestFullscreen?.isAvailable()) {
-      viewport.requestFullscreen();
-    }
-  }, [isMobile]);
-
-  return { isMobile };
+  return { isMobile: platforms.includes(tgWebAppPlatform) };
 }

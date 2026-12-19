@@ -1,0 +1,385 @@
+{
+  "schemaVersion": 1,
+  "locale": "en",
+  "slug": "q-four-modes",
+  "title": "Four Modes: How Do You Jump In?",
+  "subtitle": "The ferry’s canceled, the mic is free, and there’s an hour until the deadline. What’s your first move?",
+  "category": "Q Quizzes",
+  "type": "personality",
+  "intro": "Picture eight scenes and pick the first move that feels most like you. There are no right answers. In each scene your answer gives one vote to one of four game modes.",
+  "disclaimer": "This game is inspired by the historical idea of four temperaments. It doesn’t measure personality, intelligence, or mental health, and it can’t tell you your “real type.” It describes what you chose in these eight scenes.",
+  "share": {
+    "single": "In Four Modes, I reached for “{title}” most often. What about you?",
+    "mixed": "In Four Modes, I had a tie: {titles}. What about you?",
+    "privateByDefault": true,
+    "exclude": [
+      "selectedOptionIds",
+      "individualAnswers",
+      "counts"
+    ]
+  },
+  "scoring": {
+    "algorithm": "category_count",
+    "weightPerAnswer": 1,
+    "maxVotes": 8,
+    "minimumCompleted": 8,
+    "rule": "Show every category tied for the most votes. Don’t break ties using the first answer, option order, or name. Show the tally for all modes and then up to two chosen scenes for a sole leader, or one per tied mode.",
+    "singleWhy": "{title}: {votes} out of 8. In these scenes, you often {signal}.",
+    "tieWhy": "{votes} out of 8 each: {titles}. There’s no single leader.",
+    "threeWay": "Three approaches received the same number of votes. Different situations called for different strategies: your answers don’t fit a single label.",
+    "fourWay": "Each mode got two votes. No one approach stood out across these scenarios.",
+    "pairResults": [
+      {
+        "categories": [
+          "spark",
+          "engine"
+        ],
+        "text": "You energize people and get ideas moving. In some scenes, your first instinct was to connect with people; in others it was to make a decision and take the next step."
+      },
+      {
+        "categories": [
+          "spark",
+          "anchor"
+        ],
+        "text": "You can liven up a moment without having to hype up the whole evening. Some scenes called for conversation; others called for an easy pace."
+      },
+      {
+        "categories": [
+          "spark",
+          "radar"
+        ],
+        "text": "You spot unexpected details and turn them into conversation starters. Some of your answers leaned toward improvising; others leaned toward looking closely."
+      },
+      {
+        "categories": [
+          "engine",
+          "anchor"
+        ],
+        "text": "You can get things started and see them through at a steady pace. In some scenes you moved quickly; in others you chose a clear, dependable plan."
+      },
+      {
+        "categories": [
+          "engine",
+          "radar"
+        ],
+        "text": "You’re drawn to quick decisions backed by a close check. In some scenes you acted right away; in others you clarified the key detail first."
+      },
+      {
+        "categories": [
+          "anchor",
+          "radar"
+        ],
+        "text": "You find a steady pace and notice what doesn’t fit the plan. In some scenes you leaned on what was reliable; in others you stopped to clarify."
+      }
+    ]
+  },
+  "archetypes": [
+    {
+      "id": "spark",
+      "title": "Spark",
+      "classic": "sanguine",
+      "signal": "turn a snag into a chance to connect and improvise",
+      "strength": "get conversation flowing and find another way forward when the plan falls apart",
+      "hint": "If everyone’s having fun but nothing is decided, agree on at least one next step."
+    },
+    {
+      "id": "engine",
+      "title": "Engine",
+      "classic": "choleric",
+      "signal": "pick a concrete goal and turn talk into action",
+      "strength": "get things moving while everyone else is still weighing options",
+      "hint": "If the group is moving at a different pace, explain your move before you act."
+    },
+    {
+      "id": "anchor",
+      "title": "Anchor",
+      "classic": "phlegmatic",
+      "signal": "favor a calm pace and lean on what already works",
+      "strength": "keep everyone moving steadily when things get hectic",
+      "hint": "If people take your silence for agreement, say what works for you and what doesn’t."
+    },
+    {
+      "id": "radar",
+      "title": "Radar",
+      "classic": "melancholic",
+      "signal": "notice small details and ask what will make the situation clearer",
+      "strength": "spot the little thing that could change the whole plan",
+      "hint": "If checking is taking too long, decide how much information you actually need for the next step."
+    }
+  ],
+  "questions": [
+    {
+      "id": "ferry",
+      "title": "The Ferry That Never Came",
+      "prompt": "The ferry’s been canceled. The next one is in two hours, and you and your friends are standing at the dock. What do you do first?",
+      "type": "SINGLE_CHOICE",
+      "options": [
+        {
+          "id": "ferry-spark",
+          "text": "I’d turn the wait into a mini adventure: ask everyone to find something fun nearby.",
+          "category": "spark",
+          "reason": "You improvise together instead of trying to stick to the old plan."
+        },
+        {
+          "id": "ferry-engine",
+          "text": "I’d check a different route and pick one we can take right now.",
+          "category": "engine",
+          "reason": "You choose a concrete action so you don’t lose time."
+        },
+        {
+          "id": "ferry-anchor",
+          "text": "I’d find a spot nearby to sit, grab a bite, and wait for the next ferry.",
+          "category": "anchor",
+          "reason": "You keep things predictable and give everyone a breather."
+        },
+        {
+          "id": "ferry-radar",
+          "text": "I’d check what happens to our tickets and when we need to be back. Then we can choose what to do.",
+          "category": "radar",
+          "reason": "You clear up an important uncertainty first."
+        }
+      ]
+    },
+    {
+      "id": "kitchen",
+      "title": "No-List Kitchen",
+      "prompt": "Four friends are making dinner with whatever’s left in the fridge. What do you want to do?",
+      "type": "SINGLE_CHOICE",
+      "options": [
+        {
+          "id": "kitchen-engine",
+          "text": "Pick one dish we can definitely finish and start cooking.",
+          "category": "engine",
+          "reason": "You set a clear goal and get started straight away."
+        },
+        {
+          "id": "kitchen-anchor",
+          "text": "Make a simple, familiar dish while the others experiment.",
+          "category": "anchor",
+          "reason": "You provide something dependable without imposing it on anyone."
+        },
+        {
+          "id": "kitchen-radar",
+          "text": "Lay out the ingredients and check what everybody can or wants to eat before picking a menu.",
+          "category": "radar",
+          "reason": "You consider people and constraints that might easily be overlooked."
+        },
+        {
+          "id": "kitchen-spark",
+          "text": "Ask everyone for one weird idea and go with whichever makes us laugh.",
+          "category": "spark",
+          "reason": "You turn coming up with ideas into a group game."
+        }
+      ]
+    },
+    {
+      "id": "roof",
+      "title": "The Rooftop Key",
+      "prompt": "A host you know offers you and your friends an hour on their outdoor terrace. There’s a sunset but no plan. How do you spend the hour?",
+      "type": "SINGLE_CHOICE",
+      "options": [
+        {
+          "id": "roof-anchor",
+          "text": "I’d grab tea, sit with my friends, and leave the hour unplanned.",
+          "category": "anchor",
+          "reason": "You choose calm time together without piling on tasks."
+        },
+        {
+          "id": "roof-radar",
+          "text": "I’d look for the best light and a spot out of the wind so everyone’s comfortable.",
+          "category": "radar",
+          "reason": "You pay attention to the conditions that shape the experience."
+        },
+        {
+          "id": "roof-spark",
+          "text": "I’d ask everyone to play one track and tell us why they chose it.",
+          "category": "spark",
+          "reason": "You turn the setting into a chance for people to share short personal stories."
+        },
+        {
+          "id": "roof-engine",
+          "text": "I’d pick one plan, decide who brings what, and get everyone there on time.",
+          "category": "engine",
+          "reason": "You give the group a target and a pace."
+        }
+      ]
+    },
+    {
+      "id": "microphone",
+      "title": "Someone Else’s Microphone",
+      "prompt": "The host of a small evening show is sick. You’re asked to help open the show. How do you handle it?",
+      "type": "SINGLE_CHOICE",
+      "options": [
+        {
+          "id": "microphone-radar",
+          "text": "Before I go on, I’d check everyone’s name and how they’d like their act introduced.",
+          "category": "radar",
+          "reason": "You check the details that matter to the performers themselves."
+        },
+        {
+          "id": "microphone-spark",
+          "text": "I’d start with a quick question to hear from the audience straight away.",
+          "category": "spark",
+          "reason": "You ease the tension through a real conversation."
+        },
+        {
+          "id": "microphone-engine",
+          "text": "I’d announce the running order, bring on the first act, and keep to time.",
+          "category": "engine",
+          "reason": "You set a structure and get the show moving."
+        },
+        {
+          "id": "microphone-anchor",
+          "text": "I’d follow the planned introduction, keep it calm, and avoid surprises for the performers.",
+          "category": "anchor",
+          "reason": "You keep the format familiar and the pace predictable."
+        }
+      ]
+    },
+    {
+      "id": "night-photo",
+      "title": "Night Photo Walk",
+      "prompt": "You’re walking through town when the sign you brought the camera for goes dark. What do you shoot instead?",
+      "type": "SINGLE_CHOICE",
+      "options": [
+        {
+          "id": "night-photo-spark",
+          "text": "I’d ask my friends to invent a funny shot with the light that’s left.",
+          "category": "spark",
+          "reason": "You turn a lost shot into something the group can improvise together."
+        },
+        {
+          "id": "night-photo-engine",
+          "text": "I’d pick the nearest bright backdrop and get everyone in place for a quick shot.",
+          "category": "engine",
+          "reason": "You choose a new shot quickly and get everyone involved."
+        },
+        {
+          "id": "night-photo-anchor",
+          "text": "I’d keep walking my usual route and take another photo later if something turns up.",
+          "category": "anchor",
+          "reason": "You keep enjoying the walk without turning the sign into a problem."
+        },
+        {
+          "id": "night-photo-radar",
+          "text": "I’d look for its color reflected in a shop window or on the pavement.",
+          "category": "radar",
+          "reason": "You look for a small detail others might miss."
+        }
+      ]
+    },
+    {
+      "id": "quest-clock",
+      "title": "Five Minutes on the Clock",
+      "prompt": "There are five minutes left in the escape room. The team is arguing about the code. What feels like your move?",
+      "type": "SINGLE_CHOICE",
+      "options": [
+        {
+          "id": "quest-clock-engine",
+          "text": "Pick the strongest theory and suggest trying it right now.",
+          "category": "engine",
+          "reason": "You end the debate and move on to testing."
+        },
+        {
+          "id": "quest-clock-anchor",
+          "text": "Calmly bring everyone back to the last clue we all agree on.",
+          "category": "anchor",
+          "reason": "You give the group something reliable to work from instead of another theory."
+        },
+        {
+          "id": "quest-clock-radar",
+          "text": "Reread the clue: maybe we were wrong to assume the digit order was part of the code.",
+          "category": "radar",
+          "reason": "You check a hidden assumption that might have thrown the team off."
+        },
+        {
+          "id": "quest-clock-spark",
+          "text": "Ask everyone for one theory, even the ridiculous ones, in case they contain a clue.",
+          "category": "spark",
+          "reason": "You broaden the search by getting ideas from everyone."
+        }
+      ]
+    },
+    {
+      "id": "friend-left",
+      "title": "A Friend Moves Away",
+      "prompt": "A friend moved to another city a week ago. How are you most likely to reach out?",
+      "type": "SINGLE_CHOICE",
+      "options": [
+        {
+          "id": "friend-left-anchor",
+          "text": "Set up a short weekly call, if that works for them too.",
+          "category": "anchor",
+          "reason": "You choose steady contact over one big burst of attention."
+        },
+        {
+          "id": "friend-left-radar",
+          "text": "Remember what worried them before the move and ask about that specifically.",
+          "category": "radar",
+          "reason": "You follow up on something that matters to your friend instead of just saying “How are you?”"
+        },
+        {
+          "id": "friend-left-spark",
+          "text": "Send a funny photo and suggest a quick, spontaneous call.",
+          "category": "spark",
+          "reason": "You reconnect through humor and a little spontaneity."
+        },
+        {
+          "id": "friend-left-engine",
+          "text": "Suggest a specific day and time when we won’t have to rush the conversation.",
+          "category": "engine",
+          "reason": "You turn a general intention into a plan with a time."
+        }
+      ]
+    },
+    {
+      "id": "poster-hour",
+      "title": "A Poster in an Hour",
+      "prompt": "Friends ask for a poster for a living-room gig. You have one hour. What do you do first?",
+      "type": "SINGLE_CHOICE",
+      "options": [
+        {
+          "id": "poster-hour-radar",
+          "text": "Confirm the date, address, and how people get in, so the poster isn’t just pretty but useless.",
+          "category": "radar",
+          "reason": "You check the details that determine whether people can actually come."
+        },
+        {
+          "id": "poster-hour-spark",
+          "text": "Sketch a couple of unexpected ideas and ask which grabs them.",
+          "category": "spark",
+          "reason": "You use your friends’ immediate reactions to find a direction."
+        },
+        {
+          "id": "poster-hour-engine",
+          "text": "Choose one format, put together a first version, and send it for a quick check.",
+          "category": "engine",
+          "reason": "You narrow the choice and take a step that produces something you can show."
+        },
+        {
+          "id": "poster-hour-anchor",
+          "text": "Grab a clear template, lay out the text, and leave time for a careful proofread.",
+          "category": "anchor",
+          "reason": "You choose a proven path and leave room for the final details."
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "title": "National Library of Medicine: Galen, De temperamentis (1545 exhibit item)",
+      "url": "https://www.nlm.nih.gov/exhibition/shakespeare-and-the-four-humors/digitalgallery-nojs-detail016.html",
+      "use": "Historical names of the four temperaments. The game categories and questions inspired by them have not been validated."
+    },
+    {
+      "title": "National Library of Medicine: Shakespeare and the Four Humors",
+      "url": "https://www.nlm.nih.gov/exhibition/shakespeare/fourhumors.html",
+      "use": "Historical context: humoral theory is obsolete."
+    },
+    {
+      "title": "Soto & John: The Next Big Five Inventory (BFI-2)",
+      "url": "https://www.colby.edu/wp-content/uploads/2013/08/Soto_John_2017.pdf",
+      "use": "An example of empirically testable trait measurement, unlike this game. No questions or scoring keys were borrowed."
+    }
+  ]
+}

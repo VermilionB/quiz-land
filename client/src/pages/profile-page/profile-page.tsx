@@ -1,6 +1,6 @@
 import { SquarePen } from 'lucide-react';
 
-// import { useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import { QuizCard } from '@/features/quiz/components/QuizCard';
 import { QuizList } from '@/features/quiz/components/QuizList';
 import { PageLayout } from '@/layouts/page-layout';
@@ -16,13 +16,14 @@ import { CardActions } from './ui/card-actions';
 import { ProfileHeader } from './ui/profile-header';
 
 const options = [
-  { label: 'Пройденные', value: 'completed' },
-  { label: 'В процессе', value: 'progress' },
-  { label: 'Мои тесты', value: 'my' },
+  { label: 'quizUi.profileCompleted', value: 'completed' },
+  { label: 'quizUi.profileProgress', value: 'progress' },
+  { label: 'quizUi.profileMy', value: 'my' },
 ];
 
 export default function ProfilePage() {
-  // const { t } = useTranslation();
+  const { t } = useTranslation();
+
   const profileActiveTab = useAppStore((store) => store.profileActiveTab);
   const setProfileActiveTab = useAppStore((store) => store.setProfileActiveTab);
 
@@ -31,14 +32,14 @@ export default function ProfilePage() {
       <div className={styles.container}>
         <ProfileHeader />
         <SectionHeader
-          title={'Ваши тесты'}
+          title={t('quizUi.profileTitle')}
           actions={
             <Button
               size='sm'
               to='/create'
               after={<SquarePen />}
             >
-              Создать новый
+              {t('quizUi.createNew')}
             </Button>
           }
         />

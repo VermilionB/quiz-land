@@ -1,0 +1,259 @@
+{
+  "slug": "q-joke-iq",
+  "title": "Phòng thí nghiệm logic oái oăm",
+  "intro": "Tám câu đố ngắn. Mỗi câu có đúng một đáp án. Bạn bắt đầu với 60 điểm trò chơi và được thêm 15 điểm cho mỗi câu đúng.",
+  "subtitle": "Mèo pha cà phê, cua trên cầu cảng và mực làm DJ sẽ thử xem bạn có mải cười mà quên đề không.",
+  "disclaimer": "«IQ» ở đây chỉ là nói đùa. Thước đo oái oăm là thang điểm trò chơi tưởng tượng từ 60 đến 180. Đây không phải bài kiểm tra IQ hay đánh giá khoa học.",
+  "tiers": [
+    {
+      "lo": 0,
+      "hi": 2,
+      "title": "Thám tử tập sự",
+      "description": "Bạn đã mở hồ sơ vụ logic mất tích. Manh mối có trong phần giải thích, lần sau chúng không trốn được nữa đâu."
+    },
+    {
+      "lo": 3,
+      "hi": 4,
+      "title": "Người thuần hóa chuyện lạ",
+      "description": "Vài thành viên đã chịu giao xu cho bạn mà không cãi. Hãy lần theo manh mối thay vì nhìn mặt nghi phạm trong những vụ còn lại."
+    },
+    {
+      "lo": 5,
+      "hi": 6,
+      "title": "Thanh tra chuyện bất khả thi",
+      "description": "Bạn đã giải thích phần lớn chuyện kỳ quặc. Xem lại những câu mà tình huống buồn cười làm bạn quên mất điều kiện."
+    },
+    {
+      "lo": 7,
+      "hi": 8,
+      "title": "Trưởng ban chuyện oái oăm",
+      "description": "Phòng thí nghiệm giao chìa khóa và cả kho đường viên cho bạn. Gần như mọi vụ đã được giải quyết, hoặc chẳng còn vụ nào nữa."
+    }
+  ],
+  "questions": [
+    {
+      "id": "joke-iq-q1",
+      "scene": "Mèo pha cà phê và những đống đường",
+      "prompt": "Mèo bày 3, 5, 9 và 17 viên đường trên bốn đĩa. Mỗi lần mèo nhân đôi số viên của đĩa trước rồi giữ lại một viên cho mình. Đĩa thứ năm có bao nhiêu viên?",
+      "options": [
+        {
+          "id": "joke-iq-q1-o0",
+          "text": "25",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q1-o1",
+          "text": "33",
+          "correct": true
+        },
+        {
+          "id": "joke-iq-q1-o2",
+          "text": "31",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q1-o3",
+          "text": "34",
+          "correct": false
+        }
+      ],
+      "rationale": "Đĩa tiếp theo: 17 × 2 − 1 = 33 viên. Viên còn lại là phí phục vụ của mèo."
+    },
+    {
+      "id": "joke-iq-q2",
+      "scene": "Mấy chú cua đổi chỗ",
+      "prompt": "Ba chú cua đi trên cầu cảng theo thứ tự từ trái sang phải: Kẹp, Bọt và Gió. Đầu tiên Kẹp đổi chỗ với Gió. Sau đó Bọt đổi chỗ với cua bên trái mình. Giờ ai ở ngoài cùng bên phải?",
+      "options": [
+        {
+          "id": "joke-iq-q2-o0",
+          "text": "Bọt",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q2-o1",
+          "text": "Gió",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q2-o2",
+          "text": "Bên phải không có ai",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q2-o3",
+          "text": "Kẹp",
+          "correct": true
+        }
+      ],
+      "rationale": "Sau lần đổi đầu, thứ tự là Gió, Bọt, Kẹp. Bọt đổi chỗ với Gió. Kẹp vẫn ở bên phải."
+    },
+    {
+      "id": "joke-iq-q3",
+      "scene": "Bạch tuộc lên sóng bằng đồng hồ cát",
+      "prompt": "Bạch tuộc cùng lúc lật hai đồng hồ cát 3 phút và 5 phút. Đồng hồ thứ nhất chảy hết thì bật micro, đồng hồ thứ hai chảy hết thì tắt. Buổi phát kéo dài bao lâu?",
+      "options": [
+        {
+          "id": "joke-iq-q3-o0",
+          "text": "2 phút",
+          "correct": true
+        },
+        {
+          "id": "joke-iq-q3-o1",
+          "text": "3 phút",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q3-o2",
+          "text": "5 phút",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q3-o3",
+          "text": "8 phút",
+          "correct": false
+        }
+      ],
+      "rationale": "Hai đồng hồ chạy cùng lúc. Buổi phát bắt đầu ở phút thứ ba và kết thúc ở phút thứ năm: 5 − 3 = 2."
+    },
+    {
+      "id": "joke-iq-q4",
+      "scene": "Gấu mèo và quầy vé thật thà",
+      "prompt": "Gấu mèo bán 2 vé triển lãm gương méo giá 7 xu mỗi vé và 3 vé bảo tàng khung ảnh trống giá 4 xu mỗi vé. Khách đưa 30 xu. Tiền thối lại là bao nhiêu?",
+      "options": [
+        {
+          "id": "joke-iq-q4-o0",
+          "text": "5 xu",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q4-o1",
+          "text": "6 xu",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q4-o2",
+          "text": "4 xu",
+          "correct": true
+        },
+        {
+          "id": "joke-iq-q4-o3",
+          "text": "8 xu",
+          "correct": false
+        }
+      ],
+      "rationale": "Tổng giá là 2 × 7 + 3 × 4 = 26 xu. Tiền thối lại: 30 − 26 = 4 xu."
+    },
+    {
+      "id": "joke-iq-q5",
+      "scene": "Hải âu đưa thư và ba cánh cửa",
+      "prompt": "Hải âu mang ba lá thư cho mèo, gấu mèo và mực. Ba cửa đỏ, tím và xanh ngọc nhận mỗi cửa một lá. Mèo không ở sau cửa xanh ngọc hay tím; gấu mèo không ở sau cửa xanh ngọc. Giao thư thế nào?",
+      "options": [
+        {
+          "id": "joke-iq-q5-o0",
+          "text": "Đỏ: gấu mèo; tím: mèo; xanh ngọc: mực",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q5-o1",
+          "text": "Đỏ: mèo; tím: mực; xanh ngọc: gấu mèo",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q5-o2",
+          "text": "Đỏ: mực; tím: gấu mèo; xanh ngọc: mèo",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q5-o3",
+          "text": "Đỏ: mèo; tím: gấu mèo; xanh ngọc: mực",
+          "correct": true
+        }
+      ],
+      "rationale": "Mèo chỉ còn cửa đỏ. Gấu mèo không ở sau cửa xanh ngọc nên ở cửa tím. Mực ở cửa xanh ngọc còn lại."
+    },
+    {
+      "id": "joke-iq-q6",
+      "scene": "Ba lô của chuột lang nước",
+      "prompt": "Chuột lang nước muốn mang đúng hai món khác nhau, tổng cân nặng bằng 7 đồng xu. Có còi (1), đèn pin (2), sổ tay (4) và mỏ neo đồ chơi (5). Nên chọn gì?",
+      "options": [
+        {
+          "id": "joke-iq-q6-o0",
+          "text": "Còi và mỏ neo",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q6-o1",
+          "text": "Đèn pin và mỏ neo",
+          "correct": true
+        },
+        {
+          "id": "joke-iq-q6-o2",
+          "text": "Đèn pin và sổ tay",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q6-o3",
+          "text": "Sổ tay và mỏ neo",
+          "correct": false
+        }
+      ],
+      "rationale": "2 + 5 = 7. Các cặp còn lại trong lựa chọn nặng 6, 6 và 9. Đi trên cạn không cần mỏ neo, nhưng phép tính lại cần."
+    },
+    {
+      "id": "joke-iq-q7",
+      "scene": "Quán cà phê bằng khối vuông",
+      "prompt": "Cá xây quán cà phê bằng bốn chồng khối vuông: cao 1, 2, 3 và 4 khối. Cá lấy đi khối trên cùng của mỗi chồng. Còn lại bao nhiêu khối?",
+      "options": [
+        {
+          "id": "joke-iq-q7-o0",
+          "text": "4",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q7-o1",
+          "text": "7",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q7-o2",
+          "text": "6",
+          "correct": true
+        },
+        {
+          "id": "joke-iq-q7-o3",
+          "text": "9",
+          "correct": false
+        }
+      ],
+      "rationale": "Ban đầu có 1 + 2 + 3 + 4 = 10 khối. Bớt một khối ở mỗi chồng, tổng cộng bớt bốn, còn sáu."
+    },
+    {
+      "id": "joke-iq-q8",
+      "scene": "Mực và điệu đèn đêm",
+      "prompt": "Mực lặp một chu kỳ nháy đèn: xanh ngọc, san hô, san hô, tím. Ánh đèn thứ 18 màu gì?",
+      "options": [
+        {
+          "id": "joke-iq-q8-o0",
+          "text": "Màu san hô",
+          "correct": true
+        },
+        {
+          "id": "joke-iq-q8-o1",
+          "text": "Màu tím",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q8-o2",
+          "text": "Màu xanh ngọc",
+          "correct": false
+        },
+        {
+          "id": "joke-iq-q8-o3",
+          "text": "Mỗi lượt một màu ngẫu nhiên",
+          "correct": false
+        }
+      ],
+      "rationale": "Sau 16 lượt đã hết bốn chu kỳ. Lượt 18 là ánh đèn thứ hai của chu kỳ mới, tức màu san hô."
+    }
+  ]
+}

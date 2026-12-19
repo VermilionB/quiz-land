@@ -4,6 +4,26 @@
   style="background: #27243b"
 >
   <head>
+    <script>
+/* Quizland demo direct-link bridge. Keep legacy launches unchanged. */
+(() => {
+  const source = new URL(window.location.href);
+  if (!['/quiz-land', '/quiz-land/', '/quiz-land/index.html'].includes(source.pathname)) return;
+  if (source.hash.startsWith('#/')) return;
+  const launch = new URLSearchParams(source.hash.slice(1));
+  const initData = new URLSearchParams(launch.get('tgWebAppData') || '');
+  const start = initData.get('start_param') || launch.get('tgWebAppStartParam') ||
+    source.searchParams.get('tgWebAppStartParam') || '';
+  if (!/^ql_demo_(?:catalog|quiz_[a-z0-9][a-z0-9-]{0,70})$/.test(start)) return;
+
+  const target = new URL('/quiz-land/demo/', source.origin);
+  target.searchParams.set('tgWebAppStartParam', start);
+  // Keep native launch data inside the fragment on the same origin.
+  // Do not forward unrelated query parameters or a legacy application route.
+  if (launch.has('tgWebAppData') || launch.has('tgWebAppPlatform')) target.hash = source.hash;
+  window.location.replace(target.href);
+})();
+</script>
     <meta charset="UTF-8" />
     <link
       rel="icon"
