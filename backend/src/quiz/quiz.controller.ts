@@ -22,13 +22,17 @@ export class QuizController {
   }
 
   @Patch(':id')
-  update(@Param('id') quizId: string, @Body() createQuizDto: CreateQuizDto) {
-    return this.quizService.update(quizId, createQuizDto);
+  update(
+    @Param('id') quizId: string,
+    @Body() createQuizDto: CreateQuizDto,
+    @ReqUser() user: TUser,
+  ) {
+    return this.quizService.update(quizId, createQuizDto, user.id);
   }
 
   @Get()
   findQuizzes(
-    @Query('type') type: 'my' | 'shared' | 'public',
+    @Query('type') type: 'my' | 'shared' | 'public' | 'progress' | 'completed',
     @Query('page') page = 1,
     @Query('limit') limit = 15,
     @ReqUser() user: TUser,

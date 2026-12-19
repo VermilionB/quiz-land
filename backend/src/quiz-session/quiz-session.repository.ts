@@ -19,6 +19,13 @@ export class QuizSessionRepository {
     });
   }
 
+  findQuestionById(questionId: string, quizId: string) {
+    return this.prisma.question.findFirst({
+      where: { id: questionId, quizId },
+      include: { options: true },
+    });
+  }
+
   findActiveSession(userId: string, quizId: string) {
     return this.prisma.quizSession.findFirst({
       where: {

@@ -5,10 +5,12 @@ import {
   UnauthorizedException,
   Inject,
 } from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
 import { type Cache } from 'cache-manager';
 import { Request } from 'express';
 import type { User as TelegramUser } from '@tma.js/init-data-node';
 import { AuthService } from './auth.service';
+import { IS_PUBLIC_KEY } from './public.decorator';
 import { PrismaService } from '../prisma.service';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 
@@ -26,14 +28,24 @@ export class AuthGuard implements CanActivate {
   constructor(
     private readonly tmaAuthService: AuthService,
     private readonly prisma: PrismaService,
+    private readonly reflector: Reflector,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
-    const request = context.switchToHttp().getRequest() as CustomRequest;
+    const request = context.switchToHttp().getRequest<CustomRequest>();
 
     // Разрешаем CORS OPTIONS запросы
     if (request.method === 'OPTIONS') {
+      return true;
+    }
+
+    // Публичные маршруты (например, выдача временных изображений по подписанной ссылке)
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (isPublic) {
       return true;
     }
 
@@ -85,6 +97,10 @@ export class AuthGuard implements CanActivate {
         await this.cacheManager.set(cacheKey, dbUserId, 600);
       }
 
+      if (!dbUserId) {
+        throw new UnauthorizedException('данные пользователя не найдены');
+      }
+
       request.user = {
         ...telegramUser,
         telegramId: telegramUser.id,
@@ -92,8 +108,8 @@ export class AuthGuard implements CanActivate {
       };
 
       return true;
-    } catch (e) {
-      console.error('Ошибка в AuthGuard:', e);
+    } catch {
+      // Не логируем Authorization/initData и детали ошибки
       throw new UnauthorizedException('Invalid or expired authentication data');
     }
   }

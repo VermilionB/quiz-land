@@ -5,12 +5,21 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.setGlobalPrefix('api');
+
+  const allowedOrigins = (process.env.CORS_ORIGINS ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
   app.enableCors({
-    origin: '*',
+    origin: allowedOrigins.length > 0 ? allowedOrigins : false,
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     allowedHeaders: 'Content-Type, Authorization',
   });
 
-  await app.listen(process.env.PORT ?? 3000);
+  const host = process.env.HOST || '127.0.0.1';
+  const port = Number(process.env.PORT ?? 3000);
+
+  await app.listen(port, host);
 }
-bootstrap();
+void bootstrap();

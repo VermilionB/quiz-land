@@ -8,7 +8,8 @@ export class SubmitAnswerDto {
   questionId: string;
 
   @IsArray()
-  submittedOptionIds: [];
+  @IsString({ each: true })
+  submittedOptionIds: string[];
 
   @IsInt()
   timeSpentSeconds: number;

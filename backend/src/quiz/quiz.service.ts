@@ -1,8 +1,16 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
-import { existsSync, mkdirSync, renameSync } from 'fs';
-import path from 'path';
+import {
+  BadRequestException,
+  ForbiddenException,
+  HttpException,
+  Injectable,
+} from '@nestjs/common';
 import { v4 as uuid } from 'uuid';
-import { QuizType, SessionStatus, ScoringAlgorithm } from '@prisma/client';
+import {
+  Prisma,
+  QuizType,
+  SessionStatus,
+  ScoringAlgorithm,
+} from '@prisma/client';
 import { FilesService } from '../files/files.service';
 import { CreateQuestionDto, CreateQuizDto } from './dto/create-quiz.dto';
 import { PrismaService } from '../prisma.service';
@@ -18,86 +26,98 @@ export class QuizService {
     private filesService: FilesService,
   ) {}
 
-  moveQuizFiles(dirId: string, files: string[]) {
-    const destDir = path.join(process.cwd(), `uploads/quizzes/${dirId}`);
-    const tempDir = path.join(process.cwd(), 'uploads/temp');
-
-    if (!existsSync(destDir)) {
-      mkdirSync(destDir, { recursive: true });
-    }
-
-    files.forEach((file) => {
-      const tempFilePath = path.join(tempDir, file);
-
-      if (existsSync(tempFilePath)) {
-        const newPath = path.join(destDir, file);
-        renameSync(tempFilePath, newPath);
+  private collectDtoImages(dto: CreateQuizDto): string[] {
+    const images = new Set<string>();
+    if (dto.poster) images.add(dto.poster);
+    for (const question of dto.questions ?? []) {
+      if (question.image) images.add(question.image);
+      for (const option of question.options ?? []) {
+        if (option.image) images.add(option.image);
       }
-    });
+    }
+    return [...images];
   }
 
   async create(createQuizDto: CreateQuizDto, user: TUser) {
+    if (!createQuizDto.poster) {
+      throw new BadRequestException('Постер обязателен');
+    }
+
+    const quizId = uuid();
+    const images = this.collectDtoImages(createQuizDto);
+
+    for (const image of images) {
+      if (
+        !this.filesService.isSafeImageFileName(image) ||
+        !this.filesService.hasTempImage(user.id, image)
+      ) {
+        throw new BadRequestException('Некорректная ссылка на изображение');
+      }
+    }
+
+    const questionsData = createQuizDto.questions?.length
+      ? {
+          create: this.prepareQuestionData(quizId, createQuizDto.questions),
+        }
+      : undefined;
+
+    const data: Prisma.QuizUncheckedCreateInput = {
+      id: quizId,
+      isPublic: false,
+      title: createQuizDto.title,
+      description: createQuizDto.description,
+      poster: getImagePath(quizId, createQuizDto.poster),
+      authorId: user.id,
+      scoringAlgorithm:
+        createQuizDto.scoringAlgorithm || ScoringAlgorithm.STRICT_MATCH,
+      timeLimit: createQuizDto.timeLimit ? Number(createQuizDto.timeLimit) : 0,
+      timeLimitChoice: !!createQuizDto.timeLimitChoice,
+      results: createQuizDto.results as Prisma.InputJsonValue,
+      resultNotice: createQuizDto.resultNotice,
+      resultPositive: createQuizDto.resultPositive,
+      authorTelegramId: String(user.telegramId),
+      questionCategories: createQuizDto.questionCategories?.map((category) => {
+        if (createQuizDto.categoriesCounts) {
+          return {
+            ...category,
+            count: createQuizDto.categoriesCounts[category.id],
+          };
+        }
+
+        return category;
+      }) as Prisma.InputJsonValue,
+      type: QuizType.USER_GENERATED,
+      questions: questionsData,
+    };
+
     try {
-      const quizId = uuid();
-      const images = [createQuizDto.poster];
-
-      const data = {
-        id: quizId,
-        isPublic: false,
-        title: createQuizDto.title,
-        description: createQuizDto.description,
-        poster: getImagePath(quizId, createQuizDto.poster),
-        authorId: user.id,
-        scoringAlgorithm:
-          createQuizDto.scoringAlgorithm || ScoringAlgorithm.STRICT_MATCH,
-        timeLimit: createQuizDto.timeLimit
-          ? Number(createQuizDto.timeLimit)
-          : 0,
-        timeLimitChoice: !!createQuizDto.timeLimitChoice,
-        results: createQuizDto.results,
-        resultNotice: createQuizDto.resultNotice,
-        resultPositive: createQuizDto.resultPositive,
-        authorTelegramId: String(user.telegramId),
-        questionCategories: createQuizDto.questionCategories?.map(
-          (category) => {
-            if (createQuizDto.categoriesCounts) {
-              return {
-                ...category,
-                count: createQuizDto.categoriesCounts[category.id],
-              };
-            }
-
-            return category;
-          },
-        ),
-        type: QuizType.USER_GENERATED,
-        questions: {},
-      };
-
-      if (createQuizDto.questions?.length) {
-        data.questions = {
-          create: this.prepareQuestionData(
-            quizId,
-            createQuizDto.questions,
-            images,
-          ),
-        };
+      for (const image of images) {
+        this.filesService.moveTempImageToQuiz(user.id, quizId, image);
       }
 
-      this.moveQuizFiles(quizId, images);
-
-      return this.prisma.quiz.create({ data });
+      return await this.prisma.quiz.create({ data });
     } catch (e) {
-      console.log('Ошибка создания квиза', e);
+      this.filesService.deleteQuizDirectory(quizId);
+      if (e instanceof HttpException) throw e;
+      console.error('Ошибка создания квиза', e);
       throw new BadRequestException('Ошибка создания квиза');
     }
   }
 
-  async update(quizId: string, updateQuizDto: CreateQuizDto) {
+  async update(quizId: string, updateQuizDto: CreateQuizDto, userId: string) {
     try {
       const currentQuiz = await this.prisma.quiz.findUnique({
         where: { id: quizId },
-        select: { poster: true },
+        select: {
+          authorId: true,
+          poster: true,
+          questions: {
+            select: {
+              image: true,
+              options: { select: { image: true } },
+            },
+          },
+        },
       });
 
       if (!currentQuiz) {
@@ -106,47 +126,83 @@ export class QuizService {
         );
       }
 
-      return this.prisma.$transaction(async (prisma) => {
-        const imagesToMove: string[] = [];
-        let newPosterPath = currentQuiz.poster;
+      if (currentQuiz.authorId !== userId) {
+        throw new ForbiddenException('Нет прав на редактирование этого квиза');
+      }
 
-        // Если постер обновился, готовим новый путь и добавляем файл в список перемещения
-        if (
-          updateQuizDto.poster &&
-          updateQuizDto.poster !== currentQuiz.poster?.split('/').pop()
-        ) {
-          console.log('изменение постера');
-          newPosterPath = getImagePath(quizId, updateQuizDto.poster);
-          imagesToMove.push(updateQuizDto.poster);
+      const existingImages = new Set<string>();
+      const addBasename = (value?: string | null) => {
+        if (!value) return;
+        const base = value.split('/').pop();
+        if (base) existingImages.add(base);
+      };
+      addBasename(currentQuiz.poster);
+      for (const question of currentQuiz.questions) {
+        addBasename(question.image);
+        for (const option of question.options) {
+          addBasename(option.image);
         }
+      }
 
-        const updateQuizBaseData = {
-          title: updateQuizDto.title,
-          description: updateQuizDto.description,
-          poster: newPosterPath,
-          scoringAlgorithm:
-            updateQuizDto.scoringAlgorithm || ScoringAlgorithm.STRICT_MATCH,
-          timeLimit: updateQuizDto.timeLimit
-            ? Number(updateQuizDto.timeLimit)
-            : 0,
-          timeLimitChoice: !!updateQuizDto.timeLimitChoice,
-          results: updateQuizDto.results,
-          resultNotice: updateQuizDto.resultNotice,
-          resultPositive: updateQuizDto.resultPositive,
-          questionCategories: updateQuizDto.questionCategories?.map(
-            (category) => {
-              if (updateQuizDto.categoriesCounts) {
-                return {
-                  ...category,
-                  count: updateQuizDto.categoriesCounts[category.id],
-                };
-              }
+      const filesToMove = new Set<string>();
+      const resolveImage = (image: string): string => {
+        if (!this.filesService.isSafeImageFileName(image)) {
+          throw new BadRequestException('Некорректная ссылка на изображение');
+        }
+        if (existingImages.has(image)) {
+          return getImagePath(quizId, image);
+        }
+        if (!this.filesService.hasTempImage(userId, image)) {
+          throw new BadRequestException('Файл изображения не найден');
+        }
+        filesToMove.add(image);
+        return getImagePath(quizId, image);
+      };
 
-              return category;
-            },
-          ),
-        };
+      const newPosterPath = updateQuizDto.poster
+        ? resolveImage(updateQuizDto.poster)
+        : currentQuiz.poster;
 
+      for (const question of updateQuizDto.questions ?? []) {
+        if (question.image) resolveImage(question.image);
+        for (const option of question.options ?? []) {
+          if (option.image) resolveImage(option.image);
+        }
+      }
+
+      const updateQuizBaseData = {
+        title: updateQuizDto.title,
+        description: updateQuizDto.description,
+        poster: newPosterPath,
+        scoringAlgorithm:
+          updateQuizDto.scoringAlgorithm || ScoringAlgorithm.STRICT_MATCH,
+        timeLimit: updateQuizDto.timeLimit
+          ? Number(updateQuizDto.timeLimit)
+          : 0,
+        timeLimitChoice: !!updateQuizDto.timeLimitChoice,
+        results: updateQuizDto.results,
+        resultNotice: updateQuizDto.resultNotice,
+        resultPositive: updateQuizDto.resultPositive,
+        questionCategories: updateQuizDto.questionCategories?.map(
+          (category) => {
+            if (updateQuizDto.categoriesCounts) {
+              return {
+                ...category,
+                count: updateQuizDto.categoriesCounts[category.id],
+              };
+            }
+
+            return category;
+          },
+        ),
+      };
+
+      const newQuestionsData = this.prepareQuestionData(
+        quizId,
+        updateQuizDto.questions ?? [],
+      );
+
+      const updatedQuiz = await this.prisma.$transaction(async (prisma) => {
         await prisma.questionOption.deleteMany({
           where: { quizId: quizId },
         });
@@ -154,12 +210,6 @@ export class QuizService {
         await prisma.question.deleteMany({
           where: { quizId: quizId },
         });
-
-        const newQuestionsData = this.prepareQuestionData(
-          quizId,
-          updateQuizDto.questions,
-          imagesToMove,
-        );
 
         for (const questionData of newQuestionsData) {
           await prisma.question.create({
@@ -171,30 +221,30 @@ export class QuizService {
           });
         }
 
-        if (imagesToMove.length > 0) {
-          this.moveQuizFiles(quizId, imagesToMove);
-        }
-
         return prisma.quiz.update({
           where: { id: quizId },
           data: updateQuizBaseData,
         });
       });
+
+      for (const image of filesToMove) {
+        this.filesService.moveTempImageToQuiz(userId, quizId, image);
+      }
+
+      return updatedQuiz;
     } catch (e) {
+      if (e instanceof HttpException) throw e;
       console.log('Ошибка обновления квиза', e);
+      throw new BadRequestException('Ошибка обновления квиза');
     }
   }
 
   private prepareQuestionData(
     quizId: string,
     questionsDto: CreateQuestionDto[],
-    imagesToMove: string[],
   ) {
     return questionsDto.map((question, questionOrder) => {
-      if (question.image) imagesToMove.push(question.image);
-
       const optionsData = question.options?.map((option, optionOrder) => {
-        if (option.image) imagesToMove.push(option.image);
         return {
           quizId,
           order: optionOrder,
@@ -231,12 +281,13 @@ export class QuizService {
   ) {
     try {
       const pageNumber = Math.max(1, page);
-      const skip = (pageNumber - 1) * limit;
+      const pageLimit = Math.min(Math.max(1, limit), 100);
+      const skip = (pageNumber - 1) * pageLimit;
 
       const baseSelect = {
         orderBy: { createdAt: 'desc' },
         skip,
-        take: limit,
+        take: pageLimit,
       } as const;
 
       if (type === 'my') {
@@ -316,7 +367,9 @@ export class QuizService {
       const quiz = await this.prisma.quiz.findUnique({
         where: { id },
         include: {
-          author: true,
+          author: {
+            select: { id: true, username: true, avatar: true },
+          },
           questions: {
             include: {
               options: true,
@@ -354,8 +407,9 @@ export class QuizService {
 
       return { ...quiz, hasActiveSession: !!activeSession };
     } catch (e) {
+      if (e instanceof HttpException) throw e;
       console.log('Не удалось найти квиз в базе', e);
-      throw new BadRequestException(e instanceof Error ? e.message : e);
+      throw new BadRequestException('Не удалось найти квиз в базе');
     }
   }
 
@@ -365,27 +419,16 @@ export class QuizService {
         where: { id: quizId },
         select: {
           authorId: true,
-          questions: {
-            select: {
-              image: true,
-              options: {
-                select: {
-                  image: true,
-                },
-              },
-            },
-          },
           poster: true,
         },
       });
 
       if (!quizToDelete) {
-        console.log(`Квиз не найден при удалении`);
         throw new BadRequestException('Квиз не найден');
       }
 
-      if (quizToDelete?.authorId !== userId) {
-        throw new BadRequestException(
+      if (quizToDelete.authorId !== userId) {
+        throw new ForbiddenException(
           'У вас нет прав для удаления этого квиза.',
         );
       }
@@ -394,18 +437,16 @@ export class QuizService {
         where: { id: quizId },
       });
 
-      this.filesService.deleteDirectory(`uploads/quizzes/${quizId}`);
+      this.filesService.deleteQuizDirectory(quizId);
 
       return {
         success: true,
         message: `Квиз "${result.title}" и все связанные данные успешно удалены.`,
       };
     } catch (e) {
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-member-access
-      console.log(`Удаление квиза ${e.message}`);
-      throw new BadRequestException(
-        e instanceof Error ? e.message : 'Ошибка удаления квиза',
-      );
+      if (e instanceof HttpException) throw e;
+      console.log('Ошибка удаления квиза', e);
+      throw new BadRequestException('Ошибка удаления квиза');
     }
   }
 }

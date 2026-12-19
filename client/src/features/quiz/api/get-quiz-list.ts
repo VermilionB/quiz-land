@@ -1,8 +1,8 @@
 import { api } from '@/shared/api';
-import type { TQuiz } from '@/shared/types/quiz';
+import type { TQuiz, TQuizListType } from '@/shared/types/quiz';
 
 type TParams = {
-  type: 'public' | 'my' | 'shared' | 'popular' | 'progress' | 'ended';
+  type: TQuizListType;
   limit?: number;
   pageParam?: number | unknown;
 };

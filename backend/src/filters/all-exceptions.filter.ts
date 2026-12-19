@@ -39,8 +39,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
         message = responseBody.message;
       }
     } else if (exception instanceof Error) {
+      const safePath = (request.path || request.url || '').split('?')[0];
       this.logger.error(
-        `[${request.method} ${request.url}]`,
+        `[${request.method} ${safePath}]`,
         exception.stack,
         exception.name,
       );

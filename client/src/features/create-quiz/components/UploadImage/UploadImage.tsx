@@ -36,6 +36,7 @@ export const UploadImage = ({
   const { t } = useTranslation();
   const abortController = useRef<AbortController | null>(null);
   const [loadedImage, setLoadedImage] = useState<string | null>(loadedImg);
+  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
 
   const handleUploadImage = (file: File, { onLoaded, onProgress }) => {
     clearError();
@@ -55,6 +56,7 @@ export const UploadImage = ({
 
     uploadQuizImage(formData, { signal, onProgress })
       .then((result) => {
+        setUploadedFileName(result.fileName);
         onChange(result.fileName);
         setLoadedImage(result.tempPath);
       })
@@ -71,12 +73,19 @@ export const UploadImage = ({
       });
   };
 
-  const handleDeleteImage = async () => {
+  const handleDeleteImage = () => {
     onChange(null);
     setLoadedImage(null);
 
-    if (abortController.current) return abortController.current.abort();
-    if (loadedImage) deleteQuizImage(loadedImage);
+    if (abortController.current) {
+      abortController.current.abort();
+      return;
+    }
+
+    if (uploadedFileName) {
+      void deleteQuizImage(uploadedFileName).catch(() => undefined);
+      setUploadedFileName(null);
+    }
   };
 
   return (

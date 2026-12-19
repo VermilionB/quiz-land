@@ -15,23 +15,23 @@ export class QuizSessionController {
   getSessionState(
     @ReqUser() user: TUser,
     @Param('id') quizId: string,
-    @Body() params: { restart: boolean },
+    @Body() params: { restart?: boolean },
   ) {
     return this.quizSessionService.startSession(
       user.id,
       quizId,
-      params.restart,
+      !!params?.restart,
     );
   }
 
   @Post('submit-answer')
-  submitAnswer(@Body() answer: SubmitAnswerDto) {
-    return this.quizSessionService.submitAnswer(answer);
+  submitAnswer(@ReqUser() user: TUser, @Body() answer: SubmitAnswerDto) {
+    return this.quizSessionService.submitAnswer(answer, user.id);
   }
 
   @Post('complete/:id')
-  completeSession(@Param('id') sessionId: string) {
-    return this.quizSessionService.completeSession(sessionId);
+  completeSession(@ReqUser() user: TUser, @Param('id') sessionId: string) {
+    return this.quizSessionService.completeSession(sessionId, user.id);
   }
 
   @Get('completed/:id')
@@ -40,7 +40,10 @@ export class QuizSessionController {
   }
 
   @Post('update-time')
-  updateTime(@Body() data: { sessionId: string; seconds: number }) {
-    return this.quizSessionService.updateSessionTime(data);
+  updateTime(
+    @ReqUser() user: TUser,
+    @Body() data: { sessionId: string; seconds: number },
+  ) {
+    return this.quizSessionService.updateSessionTime(data, user.id);
   }
 }

@@ -22,11 +22,12 @@ import type { Response } from 'express';
       isGlobal: true,
     }),
     ServeStaticModule.forRoot({
-      rootPath: join(__dirname, '..', 'uploads'),
-      serveRoot: '/uploads',
+      rootPath: join(__dirname, '..', 'uploads', 'quizzes'),
+      serveRoot: '/uploads/quizzes',
       serveStaticOptions: {
         setHeaders: (res: Response) => {
           res.setHeader('Cache-Control', 'public, max-age=86400');
+          res.setHeader('X-Content-Type-Options', 'nosniff');
         },
       },
     }),
