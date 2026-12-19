@@ -54,7 +54,8 @@ export const UploadImageInput = ({ id, loadedImage, name, onDelete, onChange }: 
     }
   };
 
-  const currentImg = localImage || loadedImage ? buildUrl(loadedImage as string) : null;
+  const previewSrc = typeof localImage === 'string' ? localImage : null;
+  const currentImg = previewSrc || (loadedImage ? buildUrl(loadedImage) : null);
 
   return (
     <div className={styles.uploadInput}>

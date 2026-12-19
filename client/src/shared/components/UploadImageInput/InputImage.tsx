@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import styles from './upload-input.module.css';
 import { ImageOff } from 'lucide-react';
@@ -9,6 +9,10 @@ interface IProps {
 
 export const InputImage = ({ src }: IProps) => {
   const [error, setError] = useState<string>('');
+
+  useEffect(() => {
+    setError('');
+  }, [src]);
 
   if (error)
     return (
