@@ -11,6 +11,7 @@ export function useDeleteQuizQuery(id: string) {
       queryClient.invalidateQueries({
         queryKey: ['getQuizList', { type: 'my' }],
       });
+      queryClient.invalidateQueries({ queryKey: ['getUserData'] });
     },
   });
 }

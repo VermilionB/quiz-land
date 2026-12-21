@@ -9,6 +9,8 @@ export function useCompleteSessionMutation(quizId: string) {
     onSuccess: (data) => {
       queryClient.setQueryData(['getCompletedSession', quizId], data);
       queryClient.invalidateQueries({ queryKey: ['getQuiz', quizId] });
+      queryClient.invalidateQueries({ queryKey: ['getUserData'] });
+      queryClient.invalidateQueries({ queryKey: ['getQuizList'] });
     },
   });
 
