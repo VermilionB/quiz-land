@@ -1,4 +1,4 @@
-import { DEMO_APP_URL } from '@/shared/constants';
+import { APP_URL } from '@/shared/constants';
 
 const CATALOG = 'ql_demo_catalog';
 const QUIZ_PREFIX = 'ql_demo_quiz_';
@@ -13,7 +13,7 @@ const published = new Set([
 ]);
 
 export function demoTelegramLink(quizId?: string) {
-  const url = new URL(DEMO_APP_URL);
+  const url = new URL('https://' + APP_URL);
   url.searchParams.set('startapp', quizId && published.has(quizId) ? QUIZ_PREFIX + quizId : CATALOG);
   return url.toString();
 }
