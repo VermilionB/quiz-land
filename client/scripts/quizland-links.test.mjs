@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import ts from 'typescript';
 const file = name => readFileSync(new URL('../src/shared/' + name, import.meta.url), 'utf8');
-const endpoint = file('constants.ts').match(/APP_URL = '([^']+)'/)[1];
-const code = ts.transpileModule(file('demo-links.ts').replace("import { APP_URL } from '@/shared/constants';", 'const APP_URL = ' + JSON.stringify(endpoint)), { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText;
+const endpoint = file('constants.ts').match(/DEMO_APP_URL = '([^']+)'/)[1];
+const code = ts.transpileModule(file('demo-links.ts').replace("import { DEMO_APP_URL } from '@/shared/constants';", 'const DEMO_APP_URL = ' + JSON.stringify(endpoint)), { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText;
 const { demoTelegramLink, demoRouteFromStart } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
 const prefix = 'https://t.me/simple_quizz_bot/app?startapp=';
 test('22 published quiz links round-trip exactly', () => {

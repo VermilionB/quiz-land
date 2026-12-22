@@ -18,7 +18,7 @@ export default function MainPage() {
   const handleShare = () => {
     const text = t('quizUi.shareApp');
     if (IS_DEMO) { void shareDemo(text); return; }
-    shareURL(APP_URL, text);
+    shareURL(`${APP_URL}?startapp`, text);
   };
 
   return (
