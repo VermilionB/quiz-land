@@ -7,14 +7,25 @@ import {
 import { v4 as uuid } from 'uuid';
 import {
   Prisma,
+  QuizAccessMode,
+  QuizDifficulty,
+  QuizPublicationStatus,
+  QuizReportMode,
   QuizType,
   SessionStatus,
   ScoringAlgorithm,
 } from '@prisma/client';
 import { FilesService } from '../files/files.service';
+import { assertAdminTelegramId } from '../common/admin';
 import { CreateQuestionDto, CreateQuizDto } from './dto/create-quiz.dto';
+import { AdminUpdateQuizCatalogDto } from './dto/update-quiz-catalog.dto';
 import { PrismaService } from '../prisma.service';
 import type { TUser } from '../user/user.decorator';
+import {
+  durationBucket,
+  isPublished,
+  type TCatalogFilters,
+} from './quiz-filters';
 
 const getImagePath = (quizId: string, image: string) =>
   `uploads/quizzes/${quizId}/${image}`;
@@ -273,33 +284,33 @@ export class QuizService {
     });
   }
 
-  findQuizzes(
+  async findQuizzes(
     type: 'my' | 'shared' | 'public' | 'progress' | 'completed',
     userId: string,
     page: number,
     limit: number,
+    filters: TCatalogFilters = {
+      categories: [],
+      difficulty: [],
+      duration: [],
+      access: [],
+      languages: [],
+      status: [],
+    },
   ) {
     try {
       const pageNumber = Math.max(1, page);
-      const pageLimit = Math.min(Math.max(1, limit), 100);
+      const pageLimit = Math.min(Math.max(1, limit), 1000);
       const skip = (pageNumber - 1) * pageLimit;
 
-      const baseSelect = {
-        orderBy: { createdAt: 'desc' },
-        skip,
-        take: pageLimit,
-      } as const;
-
+      let quizzes: any[] = [];
       if (type === 'my') {
-        return this.prisma.quiz.findMany({
-          ...baseSelect,
+        quizzes = await this.prisma.quiz.findMany({
           where: { authorId: userId },
+          orderBy: { createdAt: 'desc' },
         });
-      }
-
-      if (type === 'progress') {
-        return this.prisma.quiz.findMany({
-          ...baseSelect,
+      } else if (type === 'progress') {
+        quizzes = await this.prisma.quiz.findMany({
           where: {
             sessions: {
               some: {
@@ -316,11 +327,8 @@ export class QuizService {
             },
           },
         });
-      }
-
-      if (type === 'completed') {
-        return this.prisma.quiz.findMany({
-          ...baseSelect,
+      } else if (type === 'completed') {
+        quizzes = await this.prisma.quiz.findMany({
           where: {
             sessions: {
               some: {
@@ -337,11 +345,8 @@ export class QuizService {
             },
           },
         });
-      }
-
-      if (type === 'shared') {
-        return this.prisma.quiz.findMany({
-          ...baseSelect,
+      } else if (type === 'shared') {
+        quizzes = await this.prisma.quiz.findMany({
           where: {
             accessTo: { has: userId },
             NOT: { authorId: userId },
@@ -350,16 +355,307 @@ export class QuizService {
             author: { select: { username: true, id: true, avatar: true } },
           },
         });
+      } else {
+        quizzes = await this.prisma.quiz.findMany({
+          where: {
+            isPublic: true,
+            publicationStatus: QuizPublicationStatus.PUBLISHED,
+          },
+        });
       }
 
-      return this.prisma.quiz.findMany({
-        ...baseSelect,
-        where: { isPublic: true },
+      let completedQuizIds = new Set<string>();
+      if (filters.status.length > 0) {
+        const completedSessions = await this.prisma.quizSession.findMany({
+          where: { userId, status: SessionStatus.COMPLETED },
+          select: { quizId: true },
+        });
+        completedQuizIds = new Set(completedSessions.map((item) => item.quizId));
+      }
+      const now = Date.now();
+      const newCutoff = now - 14 * 24 * 60 * 60 * 1000;
+
+      const filtered = quizzes.filter((quiz) => {
+        const quizCategories = Array.isArray(quiz.categories)
+          ? quiz.categories
+          : [];
+        if (
+          filters.categories.length > 0 &&
+          !filters.categories.some((category) => quizCategories.includes(category))
+        ) {
+          return false;
+        }
+        if (
+          filters.difficulty.length > 0 &&
+          (!quiz.difficulty || !filters.difficulty.includes(quiz.difficulty))
+        ) {
+          return false;
+        }
+        if (filters.duration.length > 0) {
+          const bucket = durationBucket(quiz.estimatedMinutes);
+          if (!bucket || !filters.duration.includes(bucket)) return false;
+        }
+        if (filters.languages.length > 0) {
+          const quizLanguages =
+            Array.isArray(quiz.languages) && quiz.languages.length
+              ? quiz.languages
+              : ['ru'];
+          if (!filters.languages.some((lang) => quizLanguages.includes(lang))) {
+            return false;
+          }
+        }
+        if (filters.access.length > 0) {
+          const accessMode = quiz.accessMode ?? QuizAccessMode.FREE;
+          const reportMode = quiz.reportMode ?? QuizReportMode.FREE;
+          const matches = filters.access.some((access) => {
+            if (access === 'free') {
+              return (
+                accessMode === QuizAccessMode.FREE &&
+                reportMode === QuizReportMode.FREE
+              );
+            }
+            if (access === 'paid') return accessMode === QuizAccessMode.PAID;
+            if (access === 'premium') return reportMode === QuizReportMode.PREMIUM;
+            return false;
+          });
+          if (!matches) return false;
+        }
+        if (filters.status.length > 0 && filters.status.length < 3) {
+          const createdAt = new Date(quiz.createdAt).getTime();
+          const isNew = createdAt >= newCutoff;
+          const isCompleted = completedQuizIds.has(quiz.id);
+          const matches = filters.status.some((status) => {
+            if (status === 'new') return isNew;
+            if (status === 'completed') return isCompleted;
+            if (status === 'not_completed') return !isCompleted;
+            return false;
+          });
+          if (!matches) return false;
+        }
+        return true;
       });
+
+      const sorted = [...filtered];
+      const byCreatedDesc = (a: any, b: any) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime() ||
+        String(a.id).localeCompare(String(b.id));
+
+      if (filters.sort === 'popular') {
+        const ids = sorted.map((quiz) => quiz.id);
+        const counts = ids.length
+          ? await this.prisma.quizSession.groupBy({
+              by: ['quizId'],
+              where: {
+                quizId: { in: ids },
+                status: SessionStatus.COMPLETED,
+              },
+              _count: { _all: true },
+            })
+          : [];
+        const countMap = new Map(
+          counts.map((item) => [item.quizId, item._count._all]),
+        );
+        sorted.sort((a, b) => {
+          const diff = (countMap.get(b.id) || 0) - (countMap.get(a.id) || 0);
+          return diff || byCreatedDesc(a, b);
+        });
+      } else if (filters.sort === 'duration') {
+        sorted.sort((a, b) => {
+          const am = a.estimatedMinutes ?? Number.MAX_SAFE_INTEGER;
+          const bm = b.estimatedMinutes ?? Number.MAX_SAFE_INTEGER;
+          return am - bm || byCreatedDesc(a, b);
+        });
+      } else {
+        sorted.sort(byCreatedDesc);
+      }
+
+      return sorted.slice(skip, skip + pageLimit).map((quiz) => ({
+        ...quiz,
+        accessMode: quiz.accessMode ?? QuizAccessMode.FREE,
+        reportMode: quiz.reportMode ?? QuizReportMode.FREE,
+        categories: Array.isArray(quiz.categories) ? quiz.categories : [],
+        languages:
+          Array.isArray(quiz.languages) && quiz.languages.length
+            ? quiz.languages
+            : ['ru'],
+        publicationStatus:
+          quiz.publicationStatus ?? QuizPublicationStatus.PUBLISHED,
+        version: quiz.version ?? 1,
+      }));
     } catch (e) {
+      if (e instanceof HttpException) throw e;
       console.error('Не удалось найти квизы', e);
       throw new BadRequestException('Не удалось найти квизы в базе');
     }
+  }
+
+  async countQuizzes(
+    type: 'my' | 'shared' | 'public' | 'progress' | 'completed',
+    userId: string,
+    filters: TCatalogFilters,
+  ) {
+    const list = await this.findQuizzes(type, userId, 1, 1000, filters);
+    return { count: list.length };
+  }
+
+  async getCatalogMeta() {
+    const quizzes = await this.prisma.quiz.findMany({
+      where: {
+        isPublic: true,
+        publicationStatus: QuizPublicationStatus.PUBLISHED,
+      },
+      select: {
+        id: true,
+        categories: true,
+        difficulty: true,
+        estimatedMinutes: true,
+        languages: true,
+        accessMode: true,
+        reportMode: true,
+      },
+    });
+    const categories: Record<string, number> = {};
+    const difficulty: Record<string, number> = {};
+    const duration: Record<string, number> = { short: 0, medium: 0, long: 0 };
+    const languages: Record<string, number> = {};
+    const access: Record<string, number> = { free: 0, paid: 0, premium: 0 };
+
+    for (const quiz of quizzes) {
+      for (const category of quiz.categories || []) {
+        categories[category] = (categories[category] || 0) + 1;
+      }
+      if (quiz.difficulty) {
+        difficulty[quiz.difficulty] = (difficulty[quiz.difficulty] || 0) + 1;
+      }
+      const bucket = durationBucket(quiz.estimatedMinutes);
+      if (bucket) duration[bucket]++;
+      for (const language of quiz.languages?.length ? quiz.languages : ['ru']) {
+        languages[language] = (languages[language] || 0) + 1;
+      }
+      const accessMode = quiz.accessMode ?? QuizAccessMode.FREE;
+      const reportMode = quiz.reportMode ?? QuizReportMode.FREE;
+      if (
+        accessMode === QuizAccessMode.FREE &&
+        reportMode === QuizReportMode.FREE
+      ) {
+        access.free++;
+      }
+      if (accessMode === QuizAccessMode.PAID) access.paid++;
+      if (reportMode === QuizReportMode.PREMIUM) access.premium++;
+    }
+
+    return {
+      total: quizzes.length,
+      categories,
+      difficulty,
+      duration,
+      languages,
+      access,
+    };
+  }
+
+  async findAllAdmin(actor: TUser) {
+    assertAdminTelegramId(actor.telegramId);
+    const quizzes = await this.prisma.quiz.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: {
+        author: { select: { id: true, username: true, avatar: true } },
+        _count: { select: { questions: true, sessions: true } },
+      },
+    });
+    return quizzes.map((quiz) => ({
+      ...quiz,
+      accessMode: quiz.accessMode ?? QuizAccessMode.FREE,
+      reportMode: quiz.reportMode ?? QuizReportMode.FREE,
+      publicationStatus:
+        quiz.publicationStatus ?? QuizPublicationStatus.PUBLISHED,
+      version: quiz.version ?? 1,
+      languages: quiz.languages?.length ? quiz.languages : ['ru'],
+    }));
+  }
+
+  async updateCatalog(
+    quizId: string,
+    dto: AdminUpdateQuizCatalogDto,
+    actor: TUser,
+  ) {
+    assertAdminTelegramId(actor.telegramId);
+    const quiz = await this.prisma.quiz.findUnique({ where: { id: quizId } });
+    if (!quiz) throw new BadRequestException('Тест не найден');
+
+    const accessMode = dto.accessMode ?? quiz.accessMode ?? QuizAccessMode.FREE;
+    const reportMode = dto.reportMode ?? quiz.reportMode ?? QuizReportMode.FREE;
+    if (
+      accessMode === QuizAccessMode.PAID &&
+      reportMode === QuizReportMode.PREMIUM
+    ) {
+      throw new BadRequestException(
+        'Нельзя одновременно включить платное прохождение и платный отчёт',
+      );
+    }
+    const needsPayment =
+      accessMode === QuizAccessMode.PAID ||
+      reportMode === QuizReportMode.PREMIUM;
+    const priceXtr =
+      dto.priceXtr !== undefined ? dto.priceXtr : quiz.priceXtr ?? null;
+    if (needsPayment) {
+      if (!Number.isInteger(priceXtr) || (priceXtr as number) < 1) {
+        throw new BadRequestException('Укажите цену в целых Stars');
+      }
+    }
+
+    const publicationStatus =
+      dto.publicationStatus ??
+      quiz.publicationStatus ??
+      QuizPublicationStatus.PUBLISHED;
+    const isPublic =
+      publicationStatus === QuizPublicationStatus.PUBLISHED
+        ? dto.publicationStatus !== undefined
+          ? dto.isPublic ?? true
+          : dto.isPublic ?? quiz.isPublic
+        : false;
+
+    const updated = await this.prisma.quiz.update({
+      where: { id: quizId },
+      data: {
+        accessMode,
+        reportMode,
+        priceXtr: needsPayment ? priceXtr : null,
+        ...(dto.categories !== undefined ? { categories: dto.categories } : {}),
+        ...(dto.difficulty !== undefined
+          ? { difficulty: dto.difficulty as QuizDifficulty | null }
+          : {}),
+        ...(dto.estimatedMinutes !== undefined
+          ? { estimatedMinutes: dto.estimatedMinutes }
+          : {}),
+        ...(dto.languages !== undefined ? { languages: dto.languages } : {}),
+        publicationStatus,
+        isPublic,
+        ...(dto.version !== undefined ? { version: dto.version } : {}),
+      },
+    });
+
+    await this.prisma.adminAudit.create({
+      data: {
+        action: 'quiz.catalog.update',
+        actorTelegramId: String(actor.telegramId),
+        targetId: quizId,
+        details: {
+          accessMode,
+          reportMode,
+          priceXtr: needsPayment ? priceXtr : null,
+          publicationStatus,
+          isPublic,
+          categories: dto.categories,
+          difficulty: dto.difficulty,
+          estimatedMinutes: dto.estimatedMinutes,
+          languages: dto.languages,
+          version: dto.version,
+        } as Prisma.InputJsonValue,
+      },
+    });
+
+    return updated;
   }
 
   async findOne(id: string, userId: string) {
@@ -382,7 +678,15 @@ export class QuizService {
         throw new BadRequestException('Не удалось найти квиз в базе');
       }
 
-      if (quiz.authorId !== userId && !quiz.accessTo.includes(userId)) {
+      const isOwner = quiz.authorId === userId;
+      if (!isPublished(quiz.publicationStatus) && !isOwner) {
+        throw new ForbiddenException('Тест снят с публикации или недоступен');
+      }
+      if (!isOwner && !quiz.isPublic && !quiz.accessTo.includes(userId)) {
+        throw new ForbiddenException('Нет доступа к тесту');
+      }
+
+      if (!isOwner && !quiz.accessTo.includes(userId)) {
         await this.prisma.quiz.update({
           where: { id: quiz.id },
           data: {
@@ -391,6 +695,17 @@ export class QuizService {
             },
           },
         });
+      }
+
+      let hasAccess = true;
+      if (
+        !isOwner &&
+        (quiz.accessMode ?? QuizAccessMode.FREE) === QuizAccessMode.PAID
+      ) {
+        const entitlement = await this.prisma.entitlement.findUnique({
+          where: { key: `quiz_access:${userId}:${quiz.id}` },
+        });
+        hasAccess = Boolean(entitlement && !entitlement.revokedAt);
       }
 
       const activeSession = await this.prisma.quizSession.findFirst({
@@ -405,7 +720,32 @@ export class QuizService {
         orderBy: { startedAt: 'desc' },
       });
 
-      return { ...quiz, hasActiveSession: !!activeSession };
+      const questions = isOwner
+        ? quiz.questions
+        : quiz.questions.map((question) => ({
+            ...question,
+            options: question.options.map((option) => {
+              const { isCorrect: _hidden, ...publicOption } = option;
+              return publicOption;
+            }),
+          }));
+
+      return {
+        ...quiz,
+        questions,
+        accessMode: quiz.accessMode ?? QuizAccessMode.FREE,
+        reportMode: quiz.reportMode ?? QuizReportMode.FREE,
+        categories: Array.isArray(quiz.categories) ? quiz.categories : [],
+        languages:
+          Array.isArray(quiz.languages) && quiz.languages.length
+            ? quiz.languages
+            : ['ru'],
+        publicationStatus:
+          quiz.publicationStatus ?? QuizPublicationStatus.PUBLISHED,
+        version: quiz.version ?? 1,
+        hasActiveSession: !!activeSession,
+        hasAccess,
+      };
     } catch (e) {
       if (e instanceof HttpException) throw e;
       console.log('Не удалось найти квиз в базе', e);

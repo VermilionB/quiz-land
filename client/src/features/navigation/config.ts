@@ -1,4 +1,4 @@
-import { CircleCheckBig, Home, User } from 'lucide-react';
+import { CircleCheckBig, Home, Trophy, User } from 'lucide-react';
 
 export const NAVIGATION_ITEMS = [
   { id: 1, title: 'navigation.main', icon: Home, link: '/' },
@@ -8,5 +8,11 @@ export const NAVIGATION_ITEMS = [
     icon: CircleCheckBig,
     link: '/quizzes',
   },
-  { id: 3, title: 'navigation.profile', icon: User, link: '/profile' },
+  {
+    id: 3,
+    title: 'navigation.leaderboard',
+    icon: Trophy,
+    link: '/leaderboard',
+  },
+  { id: 4, title: 'navigation.profile', icon: User, link: '/profile' },
 ];

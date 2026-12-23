@@ -1,5 +1,5 @@
 import { shareURL } from '@tma.js/sdk-react';
-import { ChevronRight, Share, SquarePen } from 'lucide-react';
+import { ArrowRight, BrainCircuit, ChevronRight, Share, SquarePen } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { UserWelcome } from '@/features/user';
@@ -8,6 +8,7 @@ import { Button } from '@/shared/components/Button';
 import { SectionHeader } from '@/shared/components/SectionHeader';
 import { IS_DEMO, shareDemo } from '@/shared/demo-share';
 import { APP_URL } from '@/shared/constants';
+import { navigateTo } from '@/shared/utils/navigateTo';
 
 import styles from './main-page.module.css';
 import { QuizSection } from './ui/QuizSection';
@@ -30,6 +31,25 @@ export default function MainPage() {
         <div className={styles.userData}>
           <UserWelcome compact={IS_DEMO} />
         </div>
+        {!IS_DEMO && (
+          <button
+            type='button'
+            className={styles.betaCard}
+            onClick={() => navigateTo('/beta')}
+          >
+            <span className={styles.betaIcon}>
+              <BrainCircuit size={24} />
+            </span>
+            <span className={styles.betaContent}>
+              <span className={styles.betaBadge}>{t('quizUi.betaBadge')}</span>
+              <strong>{t('quizUi.betaEntry')}</strong>
+              <span>{t('quizUi.betaEntryDescription')}</span>
+            </span>
+            <span className={styles.betaAction}>
+              <ArrowRight size={18} />
+            </span>
+          </button>
+        )}
         <div className={styles.actions}>
           <Button
             to='/create'

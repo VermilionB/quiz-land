@@ -51,7 +51,10 @@ export const useQuizPage = () => {
   useEffect(() => {
     if (error) {
       openPopup('quizError', {
-        text: t('quizUi.notFound'),
+        text:
+          error instanceof Error && error.message
+            ? error.message
+            : t('quizUi.notFound'),
         overlayClose: false,
       });
     }

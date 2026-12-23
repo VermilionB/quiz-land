@@ -8,6 +8,9 @@ import { UserModule } from './user/user.module';
 import { QuizModule } from './quiz/quiz.module';
 import { FilesModule } from './files/files.module';
 import { QuizSessionModule } from './quiz-session/quiz-session.module';
+import { BetaModule } from './beta/beta.module';
+import { PaymentsModule } from './payments/payments.module';
+import { LeaderboardModule } from './leaderboard/leaderboard.module';
 import { AuthGuard } from './auth/auth.guard';
 import { AuthService } from './auth/auth.service';
 import { PrismaService } from './prisma.service';
@@ -36,6 +39,9 @@ import type { Response } from 'express';
     QuizModule,
     FilesModule,
     QuizSessionModule,
+    BetaModule,
+    PaymentsModule,
+    LeaderboardModule,
   ],
   providers: [
     AuthService,

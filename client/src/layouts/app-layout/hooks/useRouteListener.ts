@@ -18,7 +18,12 @@ interface CustomEvent extends Event {
 function parseStartRoute(value: string | null | undefined): string | undefined {
   if (!value) return undefined;
 
-  const [id, target] = value.replaceAll('"', '').split('split');
+  const cleanValue = value.replaceAll('"', '').trim();
+  if (/^beta(?:_[a-z0-9_-]{1,40})?$/i.test(cleanValue)) {
+    return `/beta?campaign=${encodeURIComponent(cleanValue.toLowerCase())}`;
+  }
+
+  const [id, target] = cleanValue.split('split');
   if (!id) return undefined;
 
   if (target === 'start') {

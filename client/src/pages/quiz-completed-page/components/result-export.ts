@@ -7,6 +7,7 @@ export type ResultCard = {
   summary: string;
   note: string;
   accent: 'mint' | 'rose' | 'gold' | 'periwinkle';
+  guestName?: string;
 };
 export type ExportFormat = 'png' | 'pdf';
 
@@ -109,7 +110,7 @@ export function drawResultCard(model: ResultCard, canvas = document.createElemen
   ctx.fillStyle = '#23244d';
   ctx.beginPath(); ctx.arc(154, 519, 13, 0, 2 * Math.PI); ctx.fill();
   ctx.beginPath(); ctx.ellipse(154, 548, 22, 13, 0, Math.PI, 2 * Math.PI); ctx.fill();
-  text(ctx, i18n.t('quizUi.cardGuest'), 219, 524, 30, '#ffffff', 700);
+  text(ctx, model.guestName || i18n.t('quizUi.cardGuest'), 219, 524, 30, '#ffffff', 700);
   text(ctx, i18n.t('quizUi.cardAvatar'), 219, 555, 21, '#c6c8e9', 400);
   block(ctx, model.resultTitle, 110, 653, 832, 62, 71, 2, '#ffffff', 800);
   block(ctx, model.stat, 113, 809, 820, 38, 46, 2, accent, 700);
@@ -155,14 +156,14 @@ export function cardPdf(jpeg: Uint8Array<ArrayBuffer>) {
   return new Blob(chunks, { type: 'application/pdf' });
 }
 
-export async function publishResultCard(model: ResultCard, format: ExportFormat) {
+export async function publishResultCard(model: ResultCard, format: ExportFormat, shareText?: string) {
   const canvas = drawResultCard(model);
   const blob = format === 'pdf'
     ? cardPdf(dataBytes(canvas.toDataURL('image/jpeg', .94)))
     : new Blob([dataBytes(canvas.toDataURL('image/png'))], { type: 'image/png' });
   const filename = 'quizland-result.' + format;
   const file = new File([blob], filename, { type: blob.type });
-  const shareData = { files: [file], title: 'Quizland' };
+  const shareData = { files: [file], title: 'Quizland', ...(shareText ? { text: shareText } : {}) };
   try {
     if (navigator.share && navigator.canShare?.(shareData)) {
       await navigator.share(shareData);

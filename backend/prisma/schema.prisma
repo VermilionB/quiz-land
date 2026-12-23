@@ -19,6 +19,12 @@ model User {
   language        String
   authoredQuizzes Quiz[]
   sessions        QuizSession[]
+  betaEnrollment  BetaEnrollment?
+  betaAttempts    BetaAttempt[]
+  betaReports     BetaReport[]
+  orders          PaymentOrder[]
+  entitlements    Entitlement[]
+  leaderboardProfile LeaderboardProfile?
 
   @@map("user")
 }
@@ -43,6 +49,15 @@ model Quiz {
   resultPositive     Boolean?         @map("result_positive")
   resultNotice       String?          @map("result_notice")
   questionCategories Json?            @map("question_categories")
+  accessMode         QuizAccessMode      @default(FREE) @map("access_mode")
+  reportMode         QuizReportMode      @default(FREE) @map("report_mode")
+  priceXtr           Int?                @map("price_xtr")
+  categories         String[]            @default([])
+  difficulty         QuizDifficulty?
+  estimatedMinutes   Int?                @map("estimated_minutes")
+  languages          String[]            @default(["ru"])
+  publicationStatus  QuizPublicationStatus @default(PUBLISHED) @map("publication_status")
+  version            Int                 @default(1)
   questions          Question[]
   sessions           QuizSession[]
 
@@ -57,6 +72,7 @@ model QuizSession {
   user              User             @relation(fields: [userId], references: [id])
   quizId            String           @map("quiz_id")
   quiz              Quiz             @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  quizVersion       Int?             @map("quiz_version")
   status            SessionStatus    @default(IN_PROGRESS)
   scoringAlgorithm  ScoringAlgorithm
   feedback          String?
@@ -148,4 +164,214 @@ enum SessionStatus {
   COMPLETED // пройден
   ABANDONED // завален
   TIMED_OUT // не пройден по времени
+}
+
+enum QuizAccessMode {
+  FREE
+  PAID
+}
+
+enum QuizReportMode {
+  FREE
+  PREMIUM
+}
+
+enum QuizDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum QuizPublicationStatus {
+  DRAFT
+  PUBLISHED
+  UNPUBLISHED
+}
+
+enum BetaEnrollmentStatus {
+  ENROLLED
+  WAITLIST
+}
+
+enum BetaAttemptStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum OrderState {
+  PENDING
+  PAID
+  CANCELLED
+  FAILED
+  REFUNDED
+}
+
+model BetaQuizVersion {
+  id               String        @id @default(uuid()) @map("_id")
+  version          String        @unique
+  isActive         Boolean       @default(false) @map("is_active")
+  title            Json
+  description      Json
+  tasks            Json
+  interpretations  Json?
+  timeLimitSeconds Int?          @map("time_limit_seconds")
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+  attempts         BetaAttempt[]
+
+  @@map("beta_quiz_version")
+}
+
+model BetaEnrollment {
+  id                String               @id @default(uuid()) @map("_id")
+  userId            String               @unique @map("user_id")
+  user              User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status            BetaEnrollmentStatus @default(ENROLLED)
+  campaignCode      String?              @map("campaign_code")
+  consentVersion    String?              @map("consent_version")
+  consentAcceptedAt DateTime?            @map("consent_accepted_at")
+  ageConfirmed      Boolean              @default(false) @map("age_confirmed")
+  waitlistedAt      DateTime?            @map("waitlisted_at")
+  createdAt         DateTime             @default(now()) @map("created_at")
+  updatedAt         DateTime             @updatedAt @map("updated_at")
+  attempts          BetaAttempt[]
+
+  @@index([campaignCode])
+  @@map("beta_enrollment")
+}
+
+model BetaAttempt {
+  id               String            @id @default(uuid()) @map("_id")
+  userId           String            @map("user_id")
+  user             User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  enrollmentId     String            @map("enrollment_id")
+  enrollment       BetaEnrollment    @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  versionId        String            @map("version_id")
+  version          BetaQuizVersion   @relation(fields: [versionId], references: [id])
+  attemptNumber    Int               @default(1) @map("attempt_number")
+  status           BetaAttemptStatus @default(IN_PROGRESS)
+  questionOrder    Json              @map("question_order")
+  answers          Json              @default("{}")
+  startedAt        DateTime          @default(now()) @map("started_at")
+  lastActivityAt   DateTime          @default(now()) @map("last_activity_at")
+  completedAt      DateTime?         @map("completed_at")
+  timeSpentSeconds Int?              @map("time_spent_seconds")
+  score            Int?
+  maxScore         Int?
+  categoryScores   Json?             @map("category_scores")
+  report           BetaReport?
+  createdAt        DateTime          @default(now()) @map("created_at")
+  updatedAt        DateTime          @updatedAt @map("updated_at")
+
+  @@unique([userId, attemptNumber])
+  @@index([status])
+  @@map("beta_attempt")
+}
+
+model BetaReport {
+  id        String      @id @default(uuid()) @map("_id")
+  attemptId String      @unique @map("attempt_id")
+  attempt   BetaAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  userId    String      @map("user_id")
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versionId String      @map("version_id")
+  snapshot  Json
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("beta_report")
+}
+
+model BetaQuota {
+  id        String   @id @map("_id")
+  cap       Int      @default(50)
+  used      Int      @default(0)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("beta_quota")
+}
+
+model BetaSettings {
+  id                String   @id @default("default") @map("_id")
+  enrollmentEnabled Boolean  @default(true) @map("enrollment_enabled")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("beta_settings")
+}
+
+model BetaAnalyticsEvent {
+  id           String   @id @default(uuid()) @map("_id")
+  eventName    String   @map("event_name")
+  subjectKey   String?  @map("subject_key")
+  campaignCode String?  @map("campaign_code")
+  locale       String?
+  platform     String?
+  payload      Json?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([eventName, createdAt])
+  @@map("beta_analytics_event")
+}
+
+model AdminAudit {
+  id              String   @id @default(uuid()) @map("_id")
+  action          String
+  actorTelegramId String   @map("actor_telegram_id")
+  targetId        String?  @map("target_id")
+  details         Json?
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@map("admin_audit")
+}
+
+model PaymentOrder {
+  id                      String     @id @default(uuid()) @map("_id")
+  userId                  String     @map("user_id")
+  user                    User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  telegramId              String     @map("telegram_id")
+  productSku              String     @map("product_sku")
+  productType             String     @map("product_type")
+  targetId                String     @map("target_id")
+  title                   String
+  amountXtr               Int        @map("amount_xtr")
+  currency                String     @default("XTR")
+  state                   OrderState @default(PENDING)
+  invoicePayload          String     @unique @map("invoice_payload")
+  telegramPaymentChargeId String?    @unique @map("telegram_payment_charge_id")
+  paidAt                  DateTime?  @map("paid_at")
+  refundedAt              DateTime?  @map("refunded_at")
+  createdAt               DateTime   @default(now()) @map("created_at")
+  updatedAt               DateTime   @updatedAt @map("updated_at")
+
+  @@index([userId, state])
+  @@map("payment_order")
+}
+
+model Entitlement {
+  id          String    @id @default(uuid()) @map("_id")
+  key         String    @unique
+  userId      String    @map("user_id")
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productSku  String    @map("product_sku")
+  productType String    @map("product_type")
+  targetId    String    @map("target_id")
+  source      String    @default("STARS")
+  orderId     String?   @map("order_id")
+  revokedAt   DateTime? @map("revoked_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@index([userId, productType, targetId])
+  @@map("entitlement")
+}
+
+model LeaderboardProfile {
+  id         String   @id @default(uuid()) @map("_id")
+  userId     String   @unique @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  nickname   String
+  showAvatar Boolean  @default(false) @map("show_avatar")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("leaderboard_profile")
 }

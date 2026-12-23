@@ -1,8 +1,11 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { shareURL } from '@tma.js/sdk-react';
-import { Play, RotateCcw, Share } from 'lucide-react';
+import { LockKeyhole, Play, RotateCcw, Share, Star } from 'lucide-react';
 import { useState } from 'react';
 
+import { getPaymentsStatus } from '@/features/payments/api';
+import { payWithStars } from '@/features/payments/payWithStars';
 import { Button } from '@/shared/components/Button';
 import { Description } from '@/shared/components/Description';
 import { LazyImage } from '@/shared/components/LazyImage';
@@ -30,12 +33,61 @@ interface IProps {
 
 export const QuizIntro = ({ quizData, onStartSession, isLoading }: IProps) => {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const [isLoadingRestart, setIsLoadingRestart] = useState(false);
+  const [isPaying, setIsPaying] = useState(false);
+  const [paymentMessage, setPaymentMessage] = useState('');
   const poster = quizData?.poster ? buildUrl(quizData.poster) : undefined;
+
+  const accessMode = quizData?.accessMode ?? 'FREE';
+  const reportMode = quizData?.reportMode ?? 'FREE';
+  const price =
+    quizData?.priceXtr ??
+    199;
+
+  const paymentsQuery = useQuery({
+    queryKey: ['paymentsStatus', 'quiz', quizData?.id],
+    queryFn: () => getPaymentsStatus({ quizId: quizData!.id }),
+    enabled: Boolean(quizData?.id) && !IS_DEMO && accessMode === 'PAID',
+  });
+
+  const hasAccess =
+    accessMode !== 'PAID' ||
+    quizData?.hasAccess !== false ||
+    Boolean(paymentsQuery.data?.hasQuizAccess);
 
   const handleStart = (restart: boolean) => {
     setIsLoadingRestart(restart);
     onStartSession(restart);
+  };
+
+  const handleBuyAccess = async () => {
+    if (!quizData || isPaying) return;
+    setIsPaying(true);
+    setPaymentMessage('');
+    try {
+      const status = await payWithStars({
+        product: 'quiz_access',
+        quizId: quizData.id,
+      });
+      if (status === 'paid') {
+        setPaymentMessage(t('quizUi.paymentSuccess'));
+        await queryClient.invalidateQueries({ queryKey: ['getQuiz', quizData.id] });
+        await queryClient.invalidateQueries({
+          queryKey: ['paymentsStatus', 'quiz', quizData.id],
+        });
+      } else if (status === 'cancelled') {
+        setPaymentMessage(t('quizUi.paymentCancelled'));
+      } else {
+        setPaymentMessage(t('quizUi.paymentFailed'));
+      }
+    } catch (error) {
+      setPaymentMessage(
+        error instanceof Error ? error.message : t('quizUi.paymentFailed'),
+      );
+    } finally {
+      setIsPaying(false);
+    }
   };
 
   return (
@@ -48,7 +100,26 @@ export const QuizIntro = ({ quizData, onStartSession, isLoading }: IProps) => {
         <>
           <p className={styles.title}>{quizData?.title}</p>
 
-          {quizData?.hasActiveSession && (
+          {(accessMode === 'PAID' || reportMode === 'PREMIUM') && !IS_DEMO && (
+            <div className={styles.conditions}>
+              <p className={styles.conditionsTitle}>
+                {t('quizUi.conditionsTitle')}
+              </p>
+              {accessMode === 'PAID' && (
+                <p className={styles.conditionLine}>
+                  <Star size={15} />
+                  {t('quizUi.paidAccess', { price })}
+                </p>
+              )}
+              {reportMode === 'PREMIUM' && (
+                <p className={styles.conditionLine}>
+                  {t('quizUi.fullReportPrice', { price })}
+                </p>
+              )}
+            </div>
+          )}
+
+          {quizData?.hasActiveSession && hasAccess && (
             <Button
               disabled={isLoading}
               loading={isLoading && !isLoadingRestart}
@@ -61,36 +132,57 @@ export const QuizIntro = ({ quizData, onStartSession, isLoading }: IProps) => {
           )}
 
           <div className={styles.actions}>
-            {quizData?.hasActiveSession ? (
-              <Button
-                disabled={isLoading}
-                loading={isLoading && isLoadingRestart}
-                onClick={() => handleStart(true)}
-                after={<RotateCcw />}
-              >
-                {t('quizUi.restart')}
-              </Button>
+            {hasAccess ? (
+              quizData?.hasActiveSession ? (
+                <Button
+                  disabled={isLoading}
+                  loading={isLoading && isLoadingRestart}
+                  onClick={() => handleStart(true)}
+                  after={<RotateCcw />}
+                >
+                  {t('quizUi.restart')}
+                </Button>
+              ) : (
+                <Button
+                  disabled={isLoading}
+                  loading={isLoading && !isLoadingRestart}
+                  onClick={() => handleStart(false)}
+                  after={<Play />}
+                >
+                  {t('quizUi.start')}
+                </Button>
+              )
             ) : (
               <Button
-                disabled={isLoading}
-                loading={isLoading && !isLoadingRestart}
-                onClick={() => handleStart(false)}
-                after={<Play />}
+                loading={isPaying}
+                onClick={() => void handleBuyAccess()}
+                after={<LockKeyhole />}
               >
-                {t('quizUi.start')}
+                {t('quizUi.buyAccess', { price })}
               </Button>
             )}
 
             <Button
               disabled={isLoading}
-              onClick={() => handleShare(quizData.id, t('quizUi.shareQuiz', { title: quizData.title }))}
+              onClick={() =>
+                handleShare(
+                  quizData.id,
+                  t('quizUi.shareQuiz', { title: quizData.title }),
+                )
+              }
               after={<Share />}
             >
               {t('quizUi.share')}
             </Button>
           </div>
 
-          {quizData?.description && <Description text={quizData?.description} />}
+          {paymentMessage && (
+            <p className={styles.paymentMessage}>{paymentMessage}</p>
+          )}
+
+          {quizData?.description && (
+            <Description text={quizData?.description} />
+          )}
         </>
       ) : (
         <QuizIntroSkeleton />

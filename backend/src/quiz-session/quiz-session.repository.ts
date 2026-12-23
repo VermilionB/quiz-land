@@ -71,11 +71,13 @@ export class QuizSessionRepository {
     userId: string,
     quizId: string,
     scoringAlgorithm: ScoringAlgorithm,
+    quizVersion: number = 1,
   ) {
     return this.prisma.quizSession.create({
       data: {
         userId,
         quizId,
+        quizVersion,
         scoringAlgorithm,
         startedAt: new Date(),
         status: SessionStatus.IN_PROGRESS,

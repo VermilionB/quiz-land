@@ -1,14 +1,14 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 
 import type { TQuizListType } from '@/shared/types/quiz.ts';
-import type { QuizFilters } from '@/shared/types/quiz-filter';
+import type { QuizFilters, TProdQuizFilters } from '@/shared/types/quiz-filter';
 
 import { getQuizList } from '../api/get-quiz-list';
 
 type TQuizListParams = {
   type: TQuizListType;
   limit?: number;
-  filters?: QuizFilters;
+  filters?: QuizFilters | TProdQuizFilters;
 };
 
 export function useQuizListQuery(params: TQuizListParams) {

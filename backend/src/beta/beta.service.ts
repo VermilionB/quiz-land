@@ -1,0 +1,1159 @@
+﻿import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import {
+  BetaAttemptStatus,
+  BetaEnrollmentStatus,
+  Prisma,
+} from '@prisma/client';
+import { createHmac, randomUUID } from 'crypto';
+import { PrismaService } from '../prisma.service';
+import type { TUser } from '../user/user.decorator';
+import {
+  BETA_CONSENT_VERSION,
+  localize,
+  localizeList,
+  normalizeLocale,
+  parseAnswers,
+  parseInterpretations,
+  parseTasks,
+  type TBetaLocale,
+  type TBetaTask,
+} from './beta.types';
+import type {
+  BetaAdminResetDto,
+  BetaAdminSettingsDto,
+  BetaEnrollDto,
+  BetaEventDto,
+  BetaFinishAttemptDto,
+  BetaStartAttemptDto,
+  BetaSubmitAnswerDto,
+} from './dto/create-beta.dto';
+
+const DEFAULT_CAP = 50;
+const DISCLAIMER: Record<TBetaLocale, string> = {
+  ru: 'Р­РєСЃРїРµСЂРёРјРµРЅС‚Р°Р»СЊРЅС‹Р№ С‚РµСЃС‚. РќРµ РєР»РёРЅРёС‡РµСЃРєР°СЏ РѕС†РµРЅРєР° Рё РЅРµ РѕС„РёС†РёР°Р»СЊРЅС‹Р№ IQ-СЃРµСЂС‚РёС„РёРєР°С‚.',
+  en: 'Experimental test. Not a clinical assessment and not an official IQ certificate.',
+  vi: 'BГ i kiб»ѓm tra thб»­ nghiб»‡m. KhГґng phбєЈi Д‘ГЎnh giГЎ lГўm sГ ng vГ  khГґng phбєЈi chб»©ng chб»‰ IQ chГ­nh thб»©c.',
+};
+
+@Injectable()
+export class BetaService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  private normalizeCampaign(raw?: string | null): string {
+    const value = (raw ?? '').trim().toLowerCase();
+    if (!value) return 'beta';
+    if (!/^beta(?:_[a-z0-9_-]{1,40})?$/.test(value)) {
+      throw new BadRequestException('РќРµРєРѕСЂСЂРµРєС‚РЅС‹Р№ РєРѕРґ РїСЂРёРіР»Р°С€РµРЅРёСЏ');
+    }
+    return value;
+  }
+
+  private getSubjectKey(userId: string): string {
+    const secret =
+      process.env.ANALYTICS_HASH_SECRET ||
+      process.env.TELEGRAM_BOT_TOKEN ||
+      'quizland-analytics';
+    return createHmac('sha256', secret).update(userId).digest('hex').slice(0, 32);
+  }
+
+  private async recordEventInternal(
+    eventName: string,
+    userId: string | null,
+    data: {
+      campaignCode?: string | null;
+      locale?: TBetaLocale;
+      payload?: Prisma.InputJsonValue;
+    } = {},
+  ) {
+    try {
+      await this.prisma.betaAnalyticsEvent.create({
+        data: {
+          eventName,
+          subjectKey: userId ? this.getSubjectKey(userId) : null,
+          campaignCode: data.campaignCode ?? null,
+          locale: data.locale ?? null,
+          payload: data.payload,
+        },
+      });
+    } catch {
+      // Analytics must never break the beta flow.
+    }
+  }
+
+  private async getSettings() {
+    const existing = await this.prisma.betaSettings.findUnique({
+      where: { id: 'default' },
+    });
+    if (existing) return existing;
+    try {
+      return await this.prisma.betaSettings.create({
+        data: { id: 'default', enrollmentEnabled: true },
+      });
+    } catch {
+      return this.prisma.betaSettings.findUniqueOrThrow({
+        where: { id: 'default' },
+      });
+    }
+  }
+
+  private async getQuota() {
+    const existing = await this.prisma.betaQuota.findUnique({
+      where: { id: 'beta' },
+    });
+    if (existing) return existing;
+    const capRaw = Number(process.env.BETA_CAP ?? DEFAULT_CAP);
+    const cap = Number.isFinite(capRaw) && capRaw > 0 ? Math.floor(capRaw) : DEFAULT_CAP;
+    try {
+      return await this.prisma.betaQuota.create({
+        data: { id: 'beta', cap, used: 0 },
+      });
+    } catch {
+      return this.prisma.betaQuota.findUniqueOrThrow({ where: { id: 'beta' } });
+    }
+  }
+
+  private async getActiveVersion() {
+    const version = await this.prisma.betaQuizVersion.findFirst({
+      where: { isActive: true },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!version) {
+      throw new ServiceUnavailableException('РўРµСЃС‚ РµС‰С‘ РЅРµ РЅР°СЃС‚СЂРѕРµРЅ');
+    }
+    return version;
+  }
+
+  private enrollmentView(enrollment: {
+    status: BetaEnrollmentStatus;
+    campaignCode: string | null;
+    consentVersion: string | null;
+    consentAcceptedAt: Date | null;
+    createdAt: Date;
+  }) {
+    return {
+      status: enrollment.status,
+      campaignCode: enrollment.campaignCode,
+      consentVersion: enrollment.consentVersion,
+      consentAcceptedAt: enrollment.consentAcceptedAt,
+      createdAt: enrollment.createdAt,
+    };
+  }
+
+  async getStatus(user: TUser, campaignRaw?: string, langRaw?: string) {
+    const campaignCode = this.normalizeCampaign(campaignRaw);
+    const locale = normalizeLocale(langRaw, normalizeLocale(user.language_code));
+    const [settings, quota, version, enrollment] = await Promise.all([
+      this.getSettings(),
+      this.getQuota(),
+      this.prisma.betaQuizVersion.findFirst({
+        where: { isActive: true },
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.betaEnrollment.findUnique({ where: { userId: user.id } }),
+    ]);
+
+    let attempt:
+      | null
+      | {
+          id: string;
+          status: BetaAttemptStatus;
+          attemptNumber: number;
+          startedAt: Date;
+          completedAt: Date | null;
+          reportId: string | null;
+        } = null;
+
+    if (enrollment) {
+      const latest = await this.prisma.betaAttempt.findFirst({
+        where: { userId: user.id },
+        orderBy: { attemptNumber: 'desc' },
+        include: { report: { select: { id: true } } },
+      });
+      if (latest) {
+        attempt = {
+          id: latest.id,
+          status: latest.status,
+          attemptNumber: latest.attemptNumber,
+          startedAt: latest.startedAt,
+          completedAt: latest.completedAt,
+          reportId: latest.report?.id ?? null,
+        };
+      }
+    }
+
+    await this.recordEventInternal('visit', user.id, {
+      campaignCode,
+      locale,
+    });
+
+    const tasks = version ? parseTasks(version.tasks) : [];
+
+    return {
+      campaignCode,
+      locale,
+      consentVersion: BETA_CONSENT_VERSION,
+      enrollmentEnabled: settings.enrollmentEnabled,
+      quota: {
+        cap: quota.cap,
+        used: quota.used,
+        remaining: Math.max(0, quota.cap - quota.used),
+      },
+      version: version
+        ? {
+            version: version.version,
+            title: localize(version.title as Record<string, string>, locale),
+            description: localize(
+              version.description as Record<string, string>,
+              locale,
+            ),
+            taskCount: tasks.length,
+            timeLimitSeconds: version.timeLimitSeconds ?? null,
+          }
+        : null,
+      enrollment: enrollment ? this.enrollmentView(enrollment) : null,
+      attempt,
+    };
+  }
+
+  async enroll(user: TUser, dto: BetaEnrollDto) {
+    const campaignCode = this.normalizeCampaign(dto.campaignCode);
+    const locale = normalizeLocale(dto.locale, normalizeLocale(user.language_code));
+
+    const existing = await this.prisma.betaEnrollment.findUnique({
+      where: { userId: user.id },
+    });
+    if (existing) {
+      return { ...this.enrollmentView(existing), alreadyEnrolled: true };
+    }
+
+    if (!dto.ageConfirmed || !dto.consentAccepted) {
+      throw new BadRequestException(
+        'РќРµРѕР±С…РѕРґРёРјРѕ РїРѕРґС‚РІРµСЂРґРёС‚СЊ РІРѕР·СЂР°СЃС‚ 18+ Рё СЃРѕРіР»Р°СЃРёРµ РЅР° СѓС‡Р°СЃС‚РёРµ РІ beta',
+      );
+    }
+
+    const [settings, quota] = await Promise.all([
+      this.getSettings(),
+      this.getQuota(),
+    ]);
+
+    let status: BetaEnrollmentStatus = BetaEnrollmentStatus.WAITLIST;
+    let quotaClaimed = false;
+
+    if (settings.enrollmentEnabled && quota.used < quota.cap) {
+      const update = await this.prisma.betaQuota.updateMany({
+        where: { id: 'beta', used: { lt: quota.cap } },
+        data: { used: { increment: 1 } },
+      });
+      if (update.count === 1) {
+        status = BetaEnrollmentStatus.ENROLLED;
+        quotaClaimed = true;
+      }
+    }
+
+    try {
+      const created = await this.prisma.betaEnrollment.create({
+        data: {
+          userId: user.id,
+          status,
+          campaignCode,
+          consentVersion: BETA_CONSENT_VERSION,
+          consentAcceptedAt: new Date(),
+          ageConfirmed: true,
+          waitlistedAt:
+            status === BetaEnrollmentStatus.WAITLIST ? new Date() : null,
+        },
+      });
+      await this.recordEventInternal(
+        status === BetaEnrollmentStatus.ENROLLED ? 'enrolled' : 'waitlisted',
+        user.id,
+        { campaignCode, locale },
+      );
+      return { ...this.enrollmentView(created), alreadyEnrolled: false };
+    } catch (error) {
+      if (quotaClaimed) {
+        await this.prisma.betaQuota
+          .updateMany({
+            where: { id: 'beta', used: { gt: 0 } },
+            data: { used: { decrement: 1 } },
+          })
+          .catch(() => undefined);
+      }
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        const raced = await this.prisma.betaEnrollment.findUnique({
+          where: { userId: user.id },
+        });
+        if (raced) {
+          return { ...this.enrollmentView(raced), alreadyEnrolled: true };
+        }
+      }
+      throw error;
+    }
+  }
+
+  private getAttemptView(
+    attempt: {
+      id: string;
+      status: BetaAttemptStatus;
+      attemptNumber: number;
+      startedAt: Date;
+      completedAt: Date | null;
+      timeSpentSeconds: number | null;
+      questionOrder: Prisma.JsonValue;
+      answers: Prisma.JsonValue;
+      report?: { id: string } | null;
+    },
+    version: {
+      version: string;
+      title: Prisma.JsonValue;
+      description: Prisma.JsonValue;
+      tasks: Prisma.JsonValue;
+      timeLimitSeconds: number | null;
+    },
+    locale: TBetaLocale,
+  ) {
+    const tasks = parseTasks(version.tasks);
+    const taskMap = new Map(tasks.map((task) => [task.id, task]));
+    const order = Array.isArray(attempt.questionOrder)
+      ? (attempt.questionOrder as string[])
+      : tasks.map((task) => task.id);
+    const orderedTasks = order
+      .map((id) => taskMap.get(id))
+      .filter((task): task is TBetaTask => Boolean(task));
+    const answers = parseAnswers(attempt.answers);
+    const selectedAnswers: Record<string, string> = {};
+    for (const [questionId, answer] of Object.entries(answers)) {
+      selectedAnswers[questionId] = answer.optionId;
+    }
+    const answeredCount = order.filter((id) => Boolean(selectedAnswers[id])).length;
+
+    return {
+      id: attempt.id,
+      status: attempt.status,
+      attemptNumber: attempt.attemptNumber,
+      startedAt: attempt.startedAt,
+      completedAt: attempt.completedAt,
+      timeSpentSeconds:
+        attempt.timeSpentSeconds ??
+        Math.max(
+          0,
+          Math.round((Date.now() - new Date(attempt.startedAt).getTime()) / 1000),
+        ),
+      timeLimitSeconds: version.timeLimitSeconds,
+      totalQuestions: orderedTasks.length,
+      answeredCount,
+      currentIndex:
+        attempt.status === BetaAttemptStatus.COMPLETED
+          ? orderedTasks.length
+          : Math.min(answeredCount, Math.max(0, orderedTasks.length - 1)),
+      title: localize(version.title as Record<string, string>, locale),
+      description: localize(
+        version.description as Record<string, string>,
+        locale,
+      ),
+      reportId: attempt.report?.id ?? null,
+      questions: orderedTasks.map((task, index) => ({
+        id: task.id,
+        index,
+        category: task.category,
+        difficulty: task.difficulty,
+        type: task.type || 'single',
+        prompt: localize(task.prompt, locale),
+        image: task.image ?? null,
+        options: task.options.map((option) => ({
+          id: option.id,
+          text: localize(option.text, locale),
+          image: option.image ?? null,
+        })),
+      })),
+      answers: selectedAnswers,
+    };
+  }
+
+  async startAttempt(user: TUser, dto: BetaStartAttemptDto) {
+    const locale = normalizeLocale(dto.lang, normalizeLocale(user.language_code));
+    const enrollment = await this.prisma.betaEnrollment.findUnique({
+      where: { userId: user.id },
+    });
+    if (!enrollment) {
+      throw new BadRequestException('РЎРЅР°С‡Р°Р»Р° РїСЂРёРјРёС‚Рµ СѓС‡Р°СЃС‚РёРµ РІ beta');
+    }
+    if (enrollment.status !== BetaEnrollmentStatus.ENROLLED) {
+      throw new ForbiddenException('Р’С‹ РЅР°С…РѕРґРёС‚РµСЃСЊ РІ Р»РёСЃС‚Рµ РѕР¶РёРґР°РЅРёСЏ');
+    }
+
+    const latest = await this.prisma.betaAttempt.findFirst({
+      where: { userId: user.id },
+      orderBy: { attemptNumber: 'desc' },
+      include: { version: true, report: { select: { id: true } } },
+    });
+
+    if (latest) {
+      const canRetake =
+        Boolean(dto.retake) && latest.status === BetaAttemptStatus.COMPLETED;
+      if (!canRetake) {
+        return this.getAttemptView(latest, latest.version, locale);
+      }
+    }
+
+    const version = await this.getActiveVersion();
+    const tasks = parseTasks(version.tasks);
+    if (tasks.length === 0) {
+      throw new ServiceUnavailableException('Р’ С‚РµСЃС‚Рµ РїРѕРєР° РЅРµС‚ Р·Р°РґР°РЅРёР№');
+    }
+    const questionOrder = tasks.map((task) => task.id);
+    const attemptNumber = latest ? latest.attemptNumber + 1 : 1;
+
+    try {
+      const created = await this.prisma.betaAttempt.create({
+        data: {
+          userId: user.id,
+          enrollmentId: enrollment.id,
+          versionId: version.id,
+          attemptNumber,
+          questionOrder,
+          answers: {},
+        },
+        include: { version: true, report: { select: { id: true } } },
+      });
+      await this.recordEventInternal('started', user.id, {
+        campaignCode: enrollment.campaignCode,
+        locale,
+        payload: { attemptId: created.id, version: version.version },
+      });
+      return this.getAttemptView(created, created.version, locale);
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        const raced = await this.prisma.betaAttempt.findFirst({
+          where: { userId: user.id },
+          orderBy: { attemptNumber: 'desc' },
+          include: { version: true, report: { select: { id: true } } },
+        });
+        if (raced) return this.getAttemptView(raced, raced.version, locale);
+      }
+      throw error;
+    }
+  }
+
+  async getCurrentAttempt(
+    user: TUser,
+    attemptId: string | undefined,
+    langRaw?: string,
+  ) {
+    const locale = normalizeLocale(langRaw, normalizeLocale(user.language_code));
+    const attempt = attemptId
+      ? await this.prisma.betaAttempt.findUnique({
+          where: { id: attemptId },
+          include: { version: true, report: { select: { id: true } } },
+        })
+      : await this.prisma.betaAttempt.findFirst({
+          where: { userId: user.id },
+          orderBy: { attemptNumber: 'desc' },
+          include: { version: true, report: { select: { id: true } } },
+        });
+
+    if (!attempt) return null;
+    if (attempt.userId !== user.id) {
+      throw new ForbiddenException('РќРµС‚ РґРѕСЃС‚СѓРїР° Рє РїРѕРїС‹С‚РєРµ');
+    }
+    return this.getAttemptView(attempt, attempt.version, locale);
+  }
+
+  async submitAnswer(user: TUser, attemptId: string, dto: BetaSubmitAnswerDto) {
+    const attempt = await this.prisma.betaAttempt.findUnique({
+      where: { id: attemptId },
+      include: { version: true },
+    });
+    if (!attempt) throw new NotFoundException('РџРѕРїС‹С‚РєР° РЅРµ РЅР°Р№РґРµРЅР°');
+    if (attempt.userId !== user.id) {
+      throw new ForbiddenException('РќРµС‚ РґРѕСЃС‚СѓРїР° Рє РїРѕРїС‹С‚РєРµ');
+    }
+    if (attempt.status !== BetaAttemptStatus.IN_PROGRESS) {
+      throw new BadRequestException('РџРѕРїС‹С‚РєР° СѓР¶Рµ Р·Р°РІРµСЂС€РµРЅР°');
+    }
+
+    const order = Array.isArray(attempt.questionOrder)
+      ? (attempt.questionOrder as string[])
+      : [];
+    if (!order.includes(dto.questionId)) {
+      throw new BadRequestException('Р’РѕРїСЂРѕСЃ РЅРµ РѕС‚РЅРѕСЃРёС‚СЃСЏ Рє СЌС‚РѕР№ РїРѕРїС‹С‚РєРµ');
+    }
+    const tasks = parseTasks(attempt.version.tasks);
+    const task = tasks.find((item) => item.id === dto.questionId);
+    if (!task) throw new BadRequestException('Р’РѕРїСЂРѕСЃ РЅРµ РЅР°Р№РґРµРЅ');
+    if (!task.options.some((option) => option.id === dto.optionId)) {
+      throw new BadRequestException('РќРµРєРѕСЂСЂРµРєС‚РЅС‹Р№ РІР°СЂРёР°РЅС‚ РѕС‚РІРµС‚Р°');
+    }
+
+    const answers = parseAnswers(attempt.answers);
+    answers[dto.questionId] = {
+      optionId: dto.optionId,
+      answeredAt: new Date().toISOString(),
+    };
+    const answeredCount = order.filter((id) => Boolean(answers[id])).length;
+
+    await this.prisma.betaAttempt.update({
+      where: { id: attempt.id },
+      data: {
+        answers: answers as Prisma.InputJsonValue,
+        lastActivityAt: new Date(),
+      },
+    });
+
+    return {
+      ok: true,
+      answeredCount,
+      totalQuestions: order.length,
+    };
+  }
+
+  private snapshotTasks(tasks: TBetaTask[]) {
+    return tasks.map((task) => ({
+      id: task.id,
+      category: task.category,
+      difficulty: task.difficulty,
+      type: task.type || 'single',
+      prompt: task.prompt || {},
+      image: task.image ?? null,
+      options: task.options.map((option) => ({
+        id: option.id,
+        text: option.text || {},
+        image: option.image ?? null,
+      })),
+      correctOptionId: task.correctOptionId,
+      explanation: task.explanation || {},
+    }));
+  }
+
+  async finishAttempt(user: TUser, attemptId: string, dto: BetaFinishAttemptDto) {
+    const locale = normalizeLocale(dto.lang, normalizeLocale(user.language_code));
+    const attempt = await this.prisma.betaAttempt.findUnique({
+      where: { id: attemptId },
+      include: { version: true, report: true, enrollment: true },
+    });
+    if (!attempt) throw new NotFoundException('РџРѕРїС‹С‚РєР° РЅРµ РЅР°Р№РґРµРЅР°');
+    if (attempt.userId !== user.id) {
+      throw new ForbiddenException('РќРµС‚ РґРѕСЃС‚СѓРїР° Рє РїРѕРїС‹С‚РєРµ');
+    }
+    if (attempt.report) {
+      return this.buildReportView(attempt.report, attempt.version, locale);
+    }
+    if (attempt.status !== BetaAttemptStatus.IN_PROGRESS) {
+      throw new BadRequestException('РџРѕРїС‹С‚РєР° СѓР¶Рµ Р·Р°РІРµСЂС€РµРЅР°');
+    }
+
+    const version = attempt.version;
+    const tasks = parseTasks(version.tasks);
+    const taskMap = new Map(tasks.map((task) => [task.id, task]));
+    const order = Array.isArray(attempt.questionOrder)
+      ? (attempt.questionOrder as string[])
+      : tasks.map((task) => task.id);
+    const orderedTasks = order
+      .map((id) => taskMap.get(id))
+      .filter((task): task is TBetaTask => Boolean(task));
+    const answers = parseAnswers(attempt.answers);
+    const categoryTotals: Record<string, number> = {};
+    const categoryCorrect: Record<string, number> = {};
+    let score = 0;
+
+    const answerDetails = orderedTasks.map((task) => {
+      categoryTotals[task.category] = (categoryTotals[task.category] || 0) + 1;
+      if (categoryCorrect[task.category] === undefined) {
+        categoryCorrect[task.category] = 0;
+      }
+      const answer = answers[task.id];
+      const selectedOptionId =
+        answer && task.options.some((option) => option.id === answer.optionId)
+          ? answer.optionId
+          : null;
+      const isCorrect = selectedOptionId === task.correctOptionId;
+      if (isCorrect) {
+        score++;
+        categoryCorrect[task.category]++;
+      }
+      return {
+        questionId: task.id,
+        selectedOptionId,
+        correctOptionId: task.correctOptionId,
+        isCorrect,
+        answeredAt: answer?.answeredAt ?? null,
+      };
+    });
+
+    const maxScore = orderedTasks.length;
+    const completedAt = new Date();
+    const timeSpentSeconds = Math.max(
+      0,
+      Math.min(
+        4 * 60 * 60,
+        Math.round(
+          (completedAt.getTime() - new Date(attempt.startedAt).getTime()) / 1000,
+        ),
+      ),
+    );
+    const categories = Object.entries(categoryTotals).map(([key, total]) => ({
+      key,
+      correct: categoryCorrect[key] || 0,
+      total,
+    }));
+    const interpretations = parseInterpretations(version.interpretations ?? []);
+    const interpretation =
+      interpretations.find((item) => score >= item.min && score <= item.max) ||
+      interpretations[interpretations.length - 1] ||
+      null;
+    const reportId = randomUUID();
+    const snapshot = {
+      reportId,
+      attemptId: attempt.id,
+      attemptNumber: attempt.attemptNumber,
+      version: version.version,
+      title: version.title,
+      description: version.description,
+      startedAt: attempt.startedAt.toISOString(),
+      completedAt: completedAt.toISOString(),
+      timeSpentSeconds,
+      score,
+      maxScore,
+      percentage: maxScore > 0 ? Math.round((score / maxScore) * 1000) / 10 : 0,
+      categories,
+      interpretation,
+      tasks: this.snapshotTasks(orderedTasks),
+      answers: answerDetails,
+      disclaimer: DISCLAIMER,
+    };
+
+    let report;
+    try {
+      report = await this.prisma.$transaction(async (tx) => {
+        const updated = await tx.betaAttempt.updateMany({
+          where: { id: attempt.id, status: BetaAttemptStatus.IN_PROGRESS },
+          data: {
+            status: BetaAttemptStatus.COMPLETED,
+            completedAt,
+            lastActivityAt: completedAt,
+            timeSpentSeconds,
+            score,
+            maxScore,
+            categoryScores: { categories } as Prisma.InputJsonValue,
+          },
+        });
+        if (updated.count === 0) {
+          return tx.betaReport.findUnique({ where: { attemptId: attempt.id } });
+        }
+        const created = await tx.betaReport.create({
+          data: {
+            id: reportId,
+            attemptId: attempt.id,
+            userId: user.id,
+            versionId: version.id,
+            snapshot: snapshot as unknown as Prisma.InputJsonValue,
+          },
+        });
+        await tx.entitlement.upsert({
+          where: { key: `beta_report:${user.id}:${created.id}` },
+          update: { revokedAt: null },
+          create: {
+            key: `beta_report:${user.id}:${created.id}`,
+            userId: user.id,
+            productSku: 'beta_full_report',
+            productType: 'BETA_REPORT',
+            targetId: created.id,
+            source: 'BETA',
+          },
+        });
+        return created;
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        report = await this.prisma.betaReport.findUnique({
+          where: { attemptId: attempt.id },
+        });
+      } else {
+        throw error;
+      }
+    }
+
+    if (!report) {
+      report = await this.prisma.betaReport.findUnique({
+        where: { attemptId: attempt.id },
+      });
+    }
+    if (!report) {
+      throw new BadRequestException('РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕС…СЂР°РЅРёС‚СЊ СЂРµР·СѓР»СЊС‚Р°С‚');
+    }
+
+    if (attempt.status === BetaAttemptStatus.IN_PROGRESS) {
+      await this.recordEventInternal('completed', user.id, {
+        campaignCode: attempt.enrollment.campaignCode,
+        locale,
+        payload: { reportId: report.id, score, maxScore },
+      });
+    }
+
+    return this.buildReportView(report, version, locale);
+  }
+
+  private buildReportView(
+    report: {
+      id: string;
+      attemptId: string;
+      userId: string;
+      versionId: string;
+      snapshot: Prisma.JsonValue;
+      createdAt: Date;
+    },
+    version: {
+      version: string;
+      title: Prisma.JsonValue;
+      description: Prisma.JsonValue;
+    },
+    locale: TBetaLocale,
+  ) {
+    const snapshot = (report.snapshot || {}) as Record<string, any>;
+    const answersMap = new Map<string, any>();
+    if (Array.isArray(snapshot.answers)) {
+      for (const item of snapshot.answers) {
+        if (item && typeof item.questionId === 'string') {
+          answersMap.set(item.questionId, item);
+        }
+      }
+    }
+    const tasks = Array.isArray(snapshot.tasks) ? snapshot.tasks : [];
+    const interpretationRaw = snapshot.interpretation || null;
+    const interpretation = interpretationRaw
+      ? {
+          title: localize(interpretationRaw.title, locale),
+          text: localize(interpretationRaw.text, locale),
+          recommendations: localizeList(
+            interpretationRaw.recommendations,
+            locale,
+          ),
+        }
+      : null;
+
+    return {
+      id: report.id,
+      attemptId: report.attemptId,
+      createdAt: report.createdAt,
+      version: snapshot.version || version.version,
+      title: localize(snapshot.title || version.title, locale),
+      description: localize(
+        snapshot.description || version.description,
+        locale,
+      ),
+      startedAt: snapshot.startedAt || null,
+      completedAt: snapshot.completedAt || null,
+      timeSpentSeconds: snapshot.timeSpentSeconds ?? 0,
+      score: snapshot.score ?? 0,
+      maxScore: snapshot.maxScore ?? tasks.length,
+      percentage: snapshot.percentage ?? 0,
+      categories: Array.isArray(snapshot.categories) ? snapshot.categories : [],
+      interpretation,
+      disclaimer:
+        localize(snapshot.disclaimer, locale) || DISCLAIMER[locale],
+      isBeta: true,
+      hasFullAccess: true,
+      questions: tasks.map((task: any, index: number) => {
+        const answer = answersMap.get(task.id);
+        const selectedOptionId = answer?.selectedOptionId ?? null;
+        const correctOptionId = task.correctOptionId;
+        return {
+          id: task.id,
+          order: index + 1,
+          category: task.category,
+          difficulty: task.difficulty,
+          prompt: localize(task.prompt, locale),
+          image: task.image ?? null,
+          options: (task.options || []).map((option: any) => ({
+            id: option.id,
+            text: localize(option.text, locale),
+            image: option.image ?? null,
+          })),
+          correctOptionId,
+          selectedOptionId,
+          isCorrect: selectedOptionId === correctOptionId,
+          explanation: localize(task.explanation, locale),
+        };
+      }),
+    };
+  }
+
+  async getReport(user: TUser, reportId: string, langRaw?: string) {
+    const locale = normalizeLocale(langRaw, normalizeLocale(user.language_code));
+    const report = await this.prisma.betaReport.findUnique({
+      where: { id: reportId },
+    });
+    if (!report) throw new NotFoundException('РћС‚С‡С‘С‚ РЅРµ РЅР°Р№РґРµРЅ');
+    if (report.userId !== user.id) {
+      throw new ForbiddenException('РќРµС‚ РґРѕСЃС‚СѓРїР° Рє РѕС‚С‡С‘С‚Сѓ');
+    }
+    const version = await this.prisma.betaQuizVersion.findUnique({
+      where: { id: report.versionId },
+      select: { version: true, title: true, description: true },
+    });
+    if (!version) {
+      return this.buildReportView(
+        report,
+        {
+          version: 'unknown',
+          title: {},
+          description: {},
+        },
+        locale,
+      );
+    }
+    await this.recordEventInternal('report_opened', user.id, {
+      locale,
+      payload: { reportId: report.id },
+    });
+    return this.buildReportView(report, version, locale);
+  }
+
+  async getLatestReport(user: TUser, langRaw?: string) {
+    const report = await this.prisma.betaReport.findFirst({
+      where: { userId: user.id },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (!report) return null;
+    return this.getReport(user, report.id, langRaw);
+  }
+
+  async recordClientEvent(user: TUser, dto: BetaEventDto) {
+    const locale = normalizeLocale(dto.locale, normalizeLocale(user.language_code));
+    let campaignCode: string | null = null;
+    if (dto.reportId) {
+      const report = await this.prisma.betaReport.findUnique({
+        where: { id: dto.reportId },
+        select: { userId: true },
+      });
+      if (report && report.userId !== user.id) {
+        throw new ForbiddenException('РќРµС‚ РґРѕСЃС‚СѓРїР° Рє РѕС‚С‡С‘С‚Сѓ');
+      }
+      if (!report && (dto.eventName === 'report_opened' || dto.eventName === 'downloaded' || dto.eventName === 'share_clicked')) {
+        throw new NotFoundException('РћС‚С‡С‘С‚ РЅРµ РЅР°Р№РґРµРЅ');
+      }
+    }
+    const enrollment = await this.prisma.betaEnrollment.findUnique({
+      where: { userId: user.id },
+      select: { campaignCode: true },
+    });
+    campaignCode = enrollment?.campaignCode ?? null;
+
+    if (dto.eventName === 'visit') return { ok: true };
+
+    const payload = { ...(dto.payload ?? {}) };
+    if (dto.eventName === 'voluntary_feedback' && typeof payload.message === 'string') {
+      payload.message = payload.message.slice(0, 2000);
+    }
+    await this.recordEventInternal(dto.eventName, user.id, {
+      campaignCode,
+      locale,
+      payload: payload as Prisma.InputJsonValue,
+    });
+    return { ok: true };
+  }
+
+  async adminStats() {
+    const [settings, quota, enrollmentGroups, campaignGroups, attempts, reports, events, enrollments] =
+      await Promise.all([
+        this.getSettings(),
+        this.getQuota(),
+        this.prisma.betaEnrollment.groupBy({
+          by: ['status'],
+          _count: { _all: true },
+        }),
+        this.prisma.betaEnrollment.groupBy({
+          by: ['campaignCode', 'status'],
+          _count: { _all: true },
+        }),
+        this.prisma.betaAttempt.findMany({
+          select: { id: true, userId: true, status: true, score: true, maxScore: true },
+        }),
+        this.prisma.betaReport.count(),
+        this.prisma.betaAnalyticsEvent.findMany({
+          select: { eventName: true, subjectKey: true },
+        }),
+        this.prisma.betaEnrollment.findMany({
+          select: { status: true, createdAt: true, campaignCode: true, userId: true },
+        }),
+      ]);
+
+    const enrollmentCounts: Record<string, number> = {};
+    for (const group of enrollmentGroups) {
+      enrollmentCounts[group.status] = group._count._all;
+    }
+    const eventsMap = new Map<string, { count: number; subjects: Set<string> }>();
+    for (const event of events) {
+      const entry = eventsMap.get(event.eventName) || {
+        count: 0,
+        subjects: new Set<string>(),
+      };
+      entry.count++;
+      if (event.subjectKey) entry.subjects.add(event.subjectKey);
+      eventsMap.set(event.eventName, entry);
+    }
+    const campaignsMap = new Map<string, { enrolled: number; waitlist: number }>();
+    for (const group of campaignGroups) {
+      const key = group.campaignCode || 'unknown';
+      const entry = campaignsMap.get(key) || { enrolled: 0, waitlist: 0 };
+      if (group.status === BetaEnrollmentStatus.ENROLLED) entry.enrolled += group._count._all;
+      else entry.waitlist += group._count._all;
+      campaignsMap.set(key, entry);
+    }
+    const startedUsers = new Set(attempts.map((attempt) => attempt.userId)).size;
+    const completedAttempts = attempts.filter(
+      (attempt) => attempt.status === BetaAttemptStatus.COMPLETED,
+    );
+
+    const feedbackEvents = events.filter(
+      (event) => event.eventName === 'voluntary_feedback',
+    );
+
+    return {
+      settings: { enrollmentEnabled: settings.enrollmentEnabled },
+      quota: {
+        cap: quota.cap,
+        used: quota.used,
+        remaining: Math.max(0, quota.cap - quota.used),
+      },
+      enrollments: {
+        total: enrollments.length,
+        enrolled: enrollmentCounts[BetaEnrollmentStatus.ENROLLED] || 0,
+        waitlist: enrollmentCounts[BetaEnrollmentStatus.WAITLIST] || 0,
+      },
+      attempts: {
+        total: attempts.length,
+        startedUsers,
+        inProgress: attempts.filter(
+          (attempt) => attempt.status === BetaAttemptStatus.IN_PROGRESS,
+        ).length,
+        completed: completedAttempts.length,
+        completedUsers: new Set(completedAttempts.map((attempt) => attempt.userId)).size,
+      },
+      reports: reports,
+      feedback: feedbackEvents.length,
+      events: Array.from(eventsMap.entries())
+        .map(([eventName, entry]) => ({
+          eventName,
+          count: entry.count,
+          uniqueUsers: entry.subjects.size,
+        }))
+        .sort((a, b) => a.eventName.localeCompare(b.eventName)),
+      campaigns: Array.from(campaignsMap.entries())
+        .map(([campaignCode, counts]) => ({ campaignCode, ...counts }))
+        .sort((a, b) => a.campaignCode.localeCompare(b.campaignCode)),
+    };
+  }
+
+  async adminUpdateSettings(actor: TUser, dto: BetaAdminSettingsDto) {
+    const data: { enrollmentEnabled?: boolean; cap?: number } = {};
+    if (typeof dto.enrollmentEnabled === 'boolean') {
+      data.enrollmentEnabled = dto.enrollmentEnabled;
+    }
+    if (dto.cap !== undefined) {
+      const cap = Number(dto.cap);
+      if (!Number.isInteger(cap) || cap < 1 || cap > 1000) {
+        throw new BadRequestException('РќРµРєРѕСЂСЂРµРєС‚РЅС‹Р№ Р»РёРјРёС‚ СѓС‡Р°СЃС‚РЅРёРєРѕРІ');
+      }
+      const quota = await this.getQuota();
+      if (cap < quota.used) {
+        throw new BadRequestException(
+          'РќРµР»СЊР·СЏ СѓСЃС‚Р°РЅРѕРІРёС‚СЊ Р»РёРјРёС‚ РЅРёР¶Рµ СѓР¶Рµ РІС‹РґР°РЅРЅРѕРіРѕ РєРѕР»РёС‡РµСЃС‚РІР° РјРµСЃС‚',
+        );
+      }
+      await this.prisma.betaQuota.update({
+        where: { id: 'beta' },
+        data: { cap },
+      });
+      data.cap = cap;
+    }
+    if (data.enrollmentEnabled !== undefined) {
+      await this.prisma.betaSettings.upsert({
+        where: { id: 'default' },
+        update: { enrollmentEnabled: data.enrollmentEnabled },
+        create: {
+          id: 'default',
+          enrollmentEnabled: data.enrollmentEnabled,
+        },
+      });
+    }
+    await this.prisma.adminAudit.create({
+      data: {
+        action: 'beta.settings.update',
+        actorTelegramId: String(actor.telegramId),
+        details: data as Prisma.InputJsonValue,
+      },
+    });
+    return this.adminStats();
+  }
+
+  async adminReset(actor: TUser, dto: BetaAdminResetDto) {
+    const user = await this.prisma.user.findUnique({
+      where: { telegram_id: String(dto.telegramId) },
+    });
+    if (!user) throw new NotFoundException('РџРѕР»СЊР·РѕРІР°С‚РµР»СЊ РЅРµ РЅР°Р№РґРµРЅ');
+    const attempts = await this.prisma.betaAttempt.findMany({
+      where: { userId: user.id },
+      orderBy: { attemptNumber: 'desc' },
+    });
+    const completed = attempts.find(
+      (attempt) => attempt.status === BetaAttemptStatus.COMPLETED,
+    );
+    if (completed) {
+      const report = await this.prisma.betaReport.findUnique({
+        where: { attemptId: completed.id },
+      });
+      await this.prisma.adminAudit.create({
+        data: {
+          action: 'beta.reset',
+          actorTelegramId: String(actor.telegramId),
+          targetId: user.id,
+          details: {
+            reason: dto.reason || null,
+            preservedReportId: report?.id || null,
+          } as Prisma.InputJsonValue,
+        },
+      });
+      return {
+        ok: true,
+        preservedReport: true,
+        reportId: report?.id || null,
+        message: 'РћС‚С‡С‘С‚ СѓР¶Рµ Р·Р°РІРµСЂС€С‘РЅ Рё СЃРѕС…СЂР°РЅС‘РЅ; СЃР±СЂРѕСЃ РЅРµ Р·Р°С‚СЂРѕРЅСѓР» СЂРµР·СѓР»СЊС‚Р°С‚',
+      };
+    }
+    const inProgress = attempts.filter(
+      (attempt) => attempt.status === BetaAttemptStatus.IN_PROGRESS,
+    );
+    if (inProgress.length > 0) {
+      await this.prisma.betaAttempt.deleteMany({
+        where: { id: { in: inProgress.map((attempt) => attempt.id) } },
+      });
+    }
+    await this.prisma.adminAudit.create({
+      data: {
+        action: 'beta.reset',
+        actorTelegramId: String(actor.telegramId),
+        targetId: user.id,
+        details: {
+          reason: dto.reason || null,
+          deletedAttempts: inProgress.map((attempt) => attempt.id),
+        } as Prisma.InputJsonValue,
+      },
+    });
+    return {
+      ok: true,
+      preservedReport: false,
+      deletedAttempts: inProgress.length,
+    };
+  }
+
+  async adminExport() {
+    const enrollments = await this.prisma.betaEnrollment.findMany({
+      include: {
+        attempts: {
+          orderBy: { attemptNumber: 'asc' },
+          include: { report: true },
+        },
+        user: { select: { language: true } },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    return {
+      exportedAt: new Date().toISOString(),
+      version: 1,
+      participants: enrollments.map((enrollment) => {
+        const firstAttempt = enrollment.attempts.find(
+          (attempt) => attempt.attemptNumber === 1,
+        );
+        const report = firstAttempt?.report;
+        const snapshot = (report?.snapshot || {}) as Record<string, any>;
+        return {
+          subjectKey: this.getSubjectKey(enrollment.userId),
+          status: enrollment.status,
+          campaignCode: enrollment.campaignCode,
+          locale: enrollment.user.language,
+          enrolledAt: enrollment.createdAt,
+          firstAttempt: firstAttempt
+            ? {
+                status: firstAttempt.status,
+                startedAt: firstAttempt.startedAt,
+                completedAt: firstAttempt.completedAt,
+                timeSpentSeconds: firstAttempt.timeSpentSeconds,
+                score: firstAttempt.score,
+                maxScore: firstAttempt.maxScore,
+                categoryScores: snapshot.categories || [],
+                answers: Array.isArray(snapshot.answers)
+                  ? snapshot.answers.map((answer: any) => ({
+                      questionId: answer.questionId,
+                      selectedOptionId: answer.selectedOptionId,
+                      isCorrect: answer.isCorrect,
+                    }))
+                  : [],
+              }
+            : null,
+        };
+      }),
+    };
+  }
+
+  async adminCleanup(actor?: TUser) {
+    const daysRaw = Number(process.env.BETA_RETENTION_DAYS ?? 90);
+    const days =
+      Number.isFinite(daysRaw) && daysRaw > 0 ? Math.floor(daysRaw) : 90;
+    const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    const oldAttempts = await this.prisma.betaAttempt.findMany({
+      where: { createdAt: { lt: cutoff } },
+      select: { id: true },
+    });
+    const attemptIds = oldAttempts.map((attempt) => attempt.id);
+    const deletedReports = attemptIds.length
+      ? await this.prisma.betaReport.deleteMany({
+          where: { attemptId: { in: attemptIds } },
+        })
+      : { count: 0 };
+    const deletedAttempts = attemptIds.length
+      ? await this.prisma.betaAttempt.deleteMany({
+          where: { id: { in: attemptIds } },
+        })
+      : { count: 0 };
+    const deletedEvents = await this.prisma.betaAnalyticsEvent.deleteMany({
+      where: { createdAt: { lt: cutoff } },
+    });
+    if (actor) {
+      await this.prisma.adminAudit.create({
+        data: {
+          action: 'beta.cleanup',
+          actorTelegramId: String(actor.telegramId),
+          details: {
+            retentionDays: days,
+            deletedReports: deletedReports.count,
+            deletedAttempts: deletedAttempts.count,
+            deletedEvents: deletedEvents.count,
+          } as Prisma.InputJsonValue,
+        },
+      });
+    }
+    return {
+      retentionDays: days,
+      deletedReports: deletedReports.count,
+      deletedAttempts: deletedAttempts.count,
+      deletedEvents: deletedEvents.count,
+    };
+  }
+}

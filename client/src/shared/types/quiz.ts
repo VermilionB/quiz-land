@@ -4,6 +4,10 @@ export type TQuizQuestionType = 'TEXT_ANSWER' | 'SINGLE_CHOICE' | 'MULTI_CHOICE'
 export type TQuizSessionStatus = 'IN_PROGRESS' | 'COMPLETED' | 'ABANDONED' | 'TIMED_OUT';
 export type TQuizScoringAlgorithm = 'STRICT_MATCH' | 'WEIGHTED_SCALE' | 'PERSONALITY_TEST';
 export type TQuizListType = 'public' | 'my' | 'shared' | 'popular' | 'progress' | 'completed';
+export type TQuizAccessMode = 'FREE' | 'PAID';
+export type TQuizReportMode = 'FREE' | 'PREMIUM';
+export type TQuizDifficulty = 'EASY' | 'MEDIUM' | 'HARD' | null;
+export type TQuizPublicationStatus = 'DRAFT' | 'PUBLISHED' | 'UNPUBLISHED';
 
 export type TQuiz = {
   id: string;
@@ -27,6 +31,16 @@ export type TQuiz = {
   updatedAt: string;
   hasActiveSession?: boolean;
   sessions?: TQuizSession[];
+  accessMode?: TQuizAccessMode;
+  reportMode?: TQuizReportMode;
+  priceXtr?: number | null;
+  categories?: string[];
+  difficulty?: TQuizDifficulty;
+  estimatedMinutes?: number | null;
+  languages?: string[];
+  publicationStatus?: TQuizPublicationStatus;
+  version?: number;
+  hasAccess?: boolean;
 };
 
 export type TQuizSession = {

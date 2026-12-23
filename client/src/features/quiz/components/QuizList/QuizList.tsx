@@ -7,13 +7,13 @@ import { useQuizListQuery } from '@/features/quiz/services/useQuizListQuery.ts';
 import { IntersectingWrapper } from '@/shared/components/IntersectingWrapper';
 import { Loader } from '@/shared/components/Loader';
 import type { TQuiz, TQuizListType } from '@/shared/types/quiz';
-import type { QuizFilters } from '@/shared/types/quiz-filter';
+import type { QuizFilters, TProdQuizFilters } from '@/shared/types/quiz-filter';
 
 import styles from './QuizList.module.css';
 
 interface IProps {
   listKey: string;
-  params?: { type: TQuizListType; filters?: QuizFilters };
+  params?: { type: TQuizListType; filters?: QuizFilters | TProdQuizFilters };
   emptyAction?: ReactNode;
   renderItem: (value: { data: TQuiz; index: number }) => ReactNode;
 }

@@ -39,11 +39,28 @@
 }
 
 .imageWrap {
+  position: relative;
   width: 100%;
   border-radius: 1rem;
   aspect-ratio: 1;
   background-color: rgba(255, 255, 255, 0.05);
   overflow: hidden;
+}
+
+.badge {
+  position: absolute;
+  left: 0.55rem;
+  top: 0.55rem;
+  z-index: 2;
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(23, 23, 52, 0.82);
+  color: #80f4d6;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.15;
+  max-width: calc(100% - 1.1rem);
+  text-align: center;
 }
 
 .image {

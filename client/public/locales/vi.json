@@ -81,7 +81,28 @@
     "demoInactive": "Lượt làm bài này không còn hoạt động.",
     "demoNotCompleted": "Bài trắc nghiệm chưa hoàn thành",
     "demoNoFile": "Chưa chọn tệp",
-    "demoUnavailable": "Tính năng này không có trong bản demo trên trình duyệt"
+    "demoUnavailable": "Tính năng này không có trong bản demo trên trình duyệt",
+    "free": "Miễn phí",
+    "paidAccess": "{{price}} Stars",
+    "premiumReport": "Báo cáo trả phí",
+    "basicFree": "Kết quả cơ bản miễn phí",
+    "fullReportPrice": "Báo cáo đầy đủ và PDF — {{price}} Stars",
+    "buyAccess": "Mở khóa với {{price}} Stars",
+    "buyReport": "Mua báo cáo đầy đủ với {{price}} Stars",
+    "paymentUnavailable": "Thanh toán tạm thời tắt",
+    "paymentSuccess": "Thanh toán thành công",
+    "paymentCancelled": "Đã hủy thanh toán",
+    "paymentFailed": "Thanh toán thất bại",
+    "premiumReportTitle": "Báo cáo đầy đủ",
+    "premiumReportLocked": "Báo cáo đầy đủ và PDF có sẵn sau khi thanh toán",
+    "reportReady": "Báo cáo đã sẵn sàng",
+    "betaEntry": "Bài kiểm tra tư duy logic (beta)",
+    "betaEntryDescription": "30 bài hình ảnh · 20–30 phút · miễn phí trong beta · PDF kèm giải thích",
+    "betaEntryAction": "Làm bài beta",
+    "betaBadge": "Beta",
+    "conditionsTitle": "Điều kiện",
+    "accessPaidNote": "Quyền làm bài mở sau khi thanh toán Stars",
+    "reportPremiumNote": "Kết quả cơ bản miễn phí, báo cáo mở rộng và PDF trả phí"
   },
   "resultExport": {
     "title": "Thẻ kết quả",
@@ -98,7 +119,8 @@
   "navigation": {
     "main": "Trang chủ",
     "quizzes": "Trắc nghiệm",
-    "profile": "Hồ sơ"
+    "profile": "Hồ sơ",
+    "leaderboard": "Xếp hạng"
   },
   "welcome": {
     "hello": "Chào",
@@ -119,7 +141,9 @@
       "my": "Bài của tôi",
       "shared": "Được chia sẻ",
       "progress": "Đang làm"
-    }
+    },
+    "filters": "Bộ lọc",
+    "filterTitle": "Tìm bài kiểm tra"
   },
   "filter": {
     "close": "Đóng",
@@ -151,6 +175,62 @@
         "scale": "Bài Q tính điểm"
       },
       "match_other": "Tìm thấy {{count}} bài"
+    },
+    "activeTitle": "Bộ lọc · {{count}}",
+    "showCount": "Hiển thị {{count}}",
+    "counting": "Đang đếm…",
+    "resetAll": "Đặt lại tất cả",
+    "apply": "Hiển thị {{count}}",
+    "groups": {
+      "categories": "Danh mục",
+      "difficulty": "Độ khó",
+      "duration": "Thời lượng",
+      "access": "Quyền truy cập",
+      "language": "Ngôn ngữ",
+      "status": "Trạng thái",
+      "sort": "Sắp xếp"
+    },
+    "categories": {
+      "educational": "Giáo dục",
+      "psychology": "Tâm lý",
+      "personality": "Tính cách",
+      "intelligence": "Trí tuệ",
+      "logic": "Logic",
+      "erudition": "Kiến thức & đố vui",
+      "geography": "Địa lý",
+      "memory": "Trí nhớ & chú ý",
+      "emotional_intelligence": "Trí tuệ cảm xúc",
+      "entertainment": "Giải trí"
+    },
+    "difficulty": {
+      "EASY": "Dễ",
+      "MEDIUM": "Trung bình",
+      "HARD": "Khó"
+    },
+    "duration": {
+      "short": "Dưới 5 phút",
+      "medium": "5–15 phút",
+      "long": "Trên 15 phút"
+    },
+    "access": {
+      "free": "Miễn phí",
+      "paid": "Trả phí làm bài",
+      "premium": "Trả phí báo cáo"
+    },
+    "language": {
+      "ru": "Русский",
+      "en": "English",
+      "vi": "Tiếng Việt"
+    },
+    "status": {
+      "new": "Mới",
+      "completed": "Đã làm",
+      "not_completed": "Chưa làm"
+    },
+    "sort": {
+      "popular": "Phổ biến",
+      "new": "Mới",
+      "duration": "Theo thời lượng"
     }
   },
   "create_page": {
@@ -247,5 +327,166 @@
       "format": "Chỉ hỗ trợ tệp PNG và JPEG",
       "load": "Không tải lên được. Vui lòng thử lại."
     }
+  },
+  "beta": {
+    "badge": "Beta kín",
+    "title": "Bài kiểm tra tư duy logic",
+    "subtitle": "30 bài tập hình ảnh về quy luật, dãy và tư duy không gian.",
+    "facts": {
+      "tasks": "30 câu hỏi",
+      "time": "20–30 phút",
+      "free": "Miễn phí trong beta",
+      "pdf": "PDF kèm giải thích"
+    },
+    "seatsLeft": "Còn {{count}} / {{cap}} chỗ",
+    "seatsFull": "Đã hết chỗ miễn phí — hãy tham gia danh sách chờ",
+    "closed": "Việc tuyển beta tạm thời tạm dừng",
+    "consentTitle": "Trước khi bắt đầu",
+    "ageConfirm": "Tôi từ 18 tuổi trở lên",
+    "consentConfirm": "Tôi chấp nhận điều khoản beta và đồng ý sử dụng câu trả lời cho nghiên cứu",
+    "consentRequired": "Hãy xác nhận độ tuổi và sự đồng ý",
+    "privacyTitle": "Quyền riêng tư và dữ liệu",
+    "privacyText": "Telegram ID được dùng để đăng nhập. Câu trả lời, thời gian và kết quả được lưu trên máy chủ cho nghiên cứu beta và không được công bố. Chúng tôi lưu dữ liệu không quá 90 ngày. Thẻ kết quả công khai chỉ được tạo nếu bạn chọn chia sẻ, không có câu trả lời hay Telegram ID.",
+    "termsTitle": "Điều khoản và miễn trừ",
+    "termsText": "Đây là bài kiểm tra thử nghiệm để tự đánh giá. Không phải đánh giá lâm sàng, lời khuyên y tế hay chứng chỉ IQ chính thức. Tham gia miễn phí, không có gói đăng ký hay tự động gia hạn. Kết quả thử nghiệm cho biết số câu đúng và các nhóm, không phải “IQ của bạn”.",
+    "start": "Bắt đầu bài kiểm tra",
+    "enroll": "Bắt đầu miễn phí",
+    "enrollWaitlist": "Tham gia danh sách chờ",
+    "continue": "Tiếp tục bài kiểm tra",
+    "openReport": "Mở kết quả",
+    "enrolledTitle": "Đã mở quyền truy cập",
+    "enrolledText": "Bạn đã có chỗ trong beta kín. Có thể bắt đầu — tiến độ được lưu trên máy chủ.",
+    "waitlistTitle": "Bạn đang trong danh sách chờ",
+    "waitlistText": "Các chỗ beta đã đầy. Yêu cầu của bạn được lưu miễn phí và chúng tôi sẽ thông báo nếu có chỗ trống.",
+    "loading": "Đang tải…",
+    "errorTitle": "Không thể tải beta",
+    "retry": "Thử lại",
+    "goHome": "Trang chủ",
+    "invalidInvite": "Liên kết mời không hợp lệ hoặc đã hết hạn",
+    "testTitle": "Bài kiểm tra tư duy logic",
+    "progress": "Câu {{current}} / {{total}}",
+    "time": "Thời gian",
+    "saving": "Đang lưu câu trả lời…",
+    "saveError": "Không thể lưu câu trả lời. Kiểm tra kết nối và thử lại.",
+    "notEnrolled": "Hãy tham gia beta trước",
+    "prev": "Quay lại",
+    "next": "Tiếp theo",
+    "skip": "Bỏ qua",
+    "finish": "Hoàn thành",
+    "completedRedirect": "Kết quả đã sẵn sàng, đang mở báo cáo…",
+    "finishedTitle": "Đã hoàn thành bài kiểm tra",
+    "finishedText": "Đang mở kết quả của bạn.",
+    "category": {
+      "matrices": "Ma trận",
+      "sequences": "Dãy hình",
+      "spatial": "Không gian"
+    },
+    "difficulty": {
+      "easy": "Dễ",
+      "medium": "Trung bình",
+      "hard": "Khó"
+    },
+    "result": {
+      "eyebrow": "Kết quả thử nghiệm",
+      "score": "{{score}} / {{max}}",
+      "percent": "{{percent}}%",
+      "timeSpent": "Thời gian: {{time}}",
+      "date": "Ngày: {{date}}",
+      "reportId": "Mã báo cáo: {{id}}",
+      "categories": "Theo nhóm",
+      "interpretation": "Diễn giải",
+      "recommendations": "Khuyến nghị",
+      "review": "Xem lại câu trả lời",
+      "showReview": "Hiện phần giải thích",
+      "hideReview": "Ẩn phần giải thích",
+      "yourAnswer": "Câu trả lời của bạn",
+      "correctAnswer": "Đáp án đúng",
+      "noAnswer": "Không trả lời",
+      "correct": "Đúng",
+      "wrong": "Sai",
+      "downloadPdf": "Tải PDF",
+      "pdfPreparing": "Đang chuẩn bị PDF…",
+      "pdfError": "Không thể tạo PDF. Hãy thử lại.",
+      "shareCard": "Chia sẻ thẻ kết quả",
+      "nicknameLabel": "Tên trên thẻ (không bắt buộc)",
+      "nicknamePlaceholder": "Ví dụ: Logic",
+      "guest": "Người tham gia QuizLand",
+      "shareText": "Kết quả bài kiểm tra tư duy logic QuizLand của tôi: {{score}} / {{max}}. Làm bài: {{link}}",
+      "feedbackTitle": "Giúp chúng tôi cải thiện bài kiểm tra",
+      "feedbackText": "Điều gì chưa rõ hoặc nên cải thiện? Không bắt buộc.",
+      "feedbackPlaceholder": "Phản hồi của bạn…",
+      "feedbackSend": "Gửi phản hồi",
+      "feedbackThanks": "Cảm ơn phản hồi của bạn!",
+      "loading": "Đang tải kết quả…",
+      "error": "Không thể tải kết quả",
+      "backHome": "Trang chủ",
+      "option": "Lựa chọn {{letter}}",
+      "reviewNote": "Giải thích chỉ hiển thị với bạn trong báo cáo riêng tư.",
+      "version": "Phiên bản: {{version}}",
+      "participant": "Người tham gia: {{name}}",
+      "aboutTest": "Về bài kiểm tra"
+    },
+    "admin": {
+      "title": "Quản trị beta",
+      "forbidden": "Cần quyền quản trị",
+      "quota": "Hạn mức",
+      "enrolled": "Đã tham gia",
+      "waitlist": "Danh sách chờ",
+      "started": "Đã bắt đầu",
+      "completed": "Đã hoàn thành",
+      "reports": "Báo cáo",
+      "feedback": "Phản hồi",
+      "campaigns": "Chiến dịch",
+      "events": "Sự kiện",
+      "settings": "Cài đặt",
+      "enrollmentEnabled": "Đang mở tuyển",
+      "toggleEnrollment": "Bật/tắt tuyển",
+      "export": "Xuất dữ liệu ẩn danh",
+      "resetTitle": "Đặt lại lượt làm của người tham gia",
+      "resetPlaceholder": "Telegram ID",
+      "resetReason": "Lý do",
+      "reset": "Đặt lại",
+      "cleanup": "Dọn dữ liệu cũ",
+      "refresh": "Làm mới",
+      "orders": "Thanh toán Stars",
+      "refund": "Hoàn tiền",
+      "noOrders": "Chưa có đơn hàng"
+    }
+  },
+  "leaderboard": {
+    "title": "Bảng xếp hạng",
+    "scope": {
+      "overall": "Chung",
+      "quiz": "Theo bài",
+      "beta": "Logic beta"
+    },
+    "period": {
+      "week": "Tuần",
+      "all": "Tất cả"
+    },
+    "rulesOverall": "1 điểm cho lần hoàn thành đầu tiên của mỗi bài kiểm tra đã xuất bản. Tuần bắt đầu từ thứ Hai theo UTC.",
+    "rulesQuiz": "Chỉ tính lần hoàn thành đầu tiên trong cùng một phiên bản bài kiểm tra. Làm lại không thay đổi kết quả.",
+    "rulesBeta": "Kết quả beta tư duy logic được xếp riêng: 0–30 điểm cho lần đầu. Đây không phải điểm IQ.",
+    "privacyNote": "Tham gia tự nguyện và mặc định tắt. Bảng chỉ hiện biệt danh và ảnh đại diện nếu bạn đồng ý.",
+    "joinTitle": "Tham gia bảng xếp hạng",
+    "nickname": "Biệt danh",
+    "nicknamePlaceholder": "Biệt danh của bạn",
+    "showAvatar": "Hiện ảnh đại diện",
+    "join": "Tham gia",
+    "update": "Lưu",
+    "leave": "Ẩn khỏi bảng xếp hạng",
+    "joined": "Bạn tham gia với tên {{nickname}}",
+    "empty": "Chưa có người tham gia trong khoảng thời gian này",
+    "selectQuiz": "Chọn bài kiểm tra",
+    "place": "Vị trí của bạn",
+    "participants": "Người tham gia: {{count}}",
+    "scoreOverall": "{{score}} bài",
+    "scoreBeta": "{{score}} / {{max}}",
+    "scoreQuiz": "{{percent}}%",
+    "loading": "Đang tải…",
+    "error": "Không thể tải bảng xếp hạng",
+    "periodStart": "Từ {{date}}",
+    "myPlace": "Vị trí của tôi",
+    "you": "Bạn"
   }
 }

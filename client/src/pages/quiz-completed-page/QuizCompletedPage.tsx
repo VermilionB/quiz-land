@@ -1,6 +1,10 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { CirclePlay, RotateCcw, Share2, Timer } from 'lucide-react';
+import { CirclePlay, LockKeyhole, RotateCcw, Share2, Star, Timer } from 'lucide-react';
+import { useState } from 'react';
 
+import { getPaymentsStatus } from '@/features/payments/api';
+import { payWithStars } from '@/features/payments/payWithStars';
 import { useUserQuery } from '@/features/user/services/useUserQuery';
 import { PageLayout } from '@/layouts/page-layout';
 import { getTotalPoints, shareResult } from '@/pages/quiz-completed-page/utils';
@@ -27,7 +31,18 @@ interface IProps {
 
 export default function QuizCompletedPage({ sessionData }: IProps) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const { data: userData } = useUserQuery();
+  const [isPayingReport, setIsPayingReport] = useState(false);
+  const [paymentMessage, setPaymentMessage] = useState('');
+  const reportMode = sessionData.quiz.reportMode ?? 'FREE';
+  const reportPrice =
+    sessionData.quiz.priceXtr ?? 199;
+  const paymentsQuery = useQuery({
+    queryKey: ['paymentsStatus', 'quiz', sessionData.quizId],
+    queryFn: () => getPaymentsStatus({ quizId: sessionData.quizId }),
+    enabled: !IS_DEMO && reportMode === 'PREMIUM',
+  });
   if (IS_DEMO) {
     const { demoTemperament, demoJokeIq } = sessionData as TSessionCompleted & {
       demoTemperament?: DemoTemperamentOutcome;
@@ -55,6 +70,58 @@ export default function QuizCompletedPage({ sessionData }: IProps) {
   const percentage = ((score || 0) / totalPoints) * 100;
 
   const isScoreAlgorithm = ALGORITHMS_WITH_SCORE.includes(scoringAlgorithm);
+  const hasReportAccess =
+    reportMode !== 'PREMIUM' ||
+    Boolean(paymentsQuery.data?.hasReportAccess);
+
+  const reportCard = {
+    quizTitle,
+    resultTitle:
+      scoringAlgorithm === 'STRICT_MATCH'
+        ? t('quizUi.triviaResult')
+        : scoringAlgorithm === 'WEIGHTED_SCALE'
+          ? t('quizUi.qResult')
+          : finalCategory || t('quizUi.testResult'),
+    stat: isScoreAlgorithm
+      ? t('quizUi.pointsOf', { score: score || 0, total: totalPoints })
+      : '',
+    summary:
+      scoringAlgorithm === 'STRICT_MATCH'
+        ? t('quizUi.triviaSummary')
+        : t('quizUi.qSummary'),
+    note: t('quizUi.demoResult'),
+    accent: (scoringAlgorithm === 'STRICT_MATCH' ? 'mint' : 'rose') as
+      | 'mint'
+      | 'rose',
+  };
+
+  const handleBuyReport = async () => {
+    if (isPayingReport) return;
+    setIsPayingReport(true);
+    setPaymentMessage('');
+    try {
+      const status = await payWithStars({
+        product: 'quiz_report',
+        quizId: sessionData.quizId,
+      });
+      if (status === 'paid') {
+        setPaymentMessage(t('quizUi.paymentSuccess'));
+        await queryClient.invalidateQueries({
+          queryKey: ['paymentsStatus', 'quiz', sessionData.quizId],
+        });
+      } else if (status === 'cancelled') {
+        setPaymentMessage(t('quizUi.paymentCancelled'));
+      } else {
+        setPaymentMessage(t('quizUi.paymentFailed'));
+      }
+    } catch (error) {
+      setPaymentMessage(
+        error instanceof Error ? error.message : t('quizUi.paymentFailed'),
+      );
+    } finally {
+      setIsPayingReport(false);
+    }
+  };
 
   return (
     <PageLayout>
@@ -97,17 +164,31 @@ export default function QuizCompletedPage({ sessionData }: IProps) {
         {feedbackNotice && <p className={styles.feedbackNotice}>{feedbackNotice}</p>}
         {feedback && <Description text={feedback} />}
 
-        {IS_DEMO && (
-          <ResultExports card={{
-            quizTitle,
-            resultTitle: scoringAlgorithm === 'STRICT_MATCH' ? t('quizUi.triviaResult') :
-              scoringAlgorithm === 'WEIGHTED_SCALE' ? t('quizUi.qResult') : (finalCategory || t('quizUi.testResult')),
-            stat: isScoreAlgorithm ? t('quizUi.pointsOf', { score: score || 0, total: totalPoints }) : '',
-            summary: scoringAlgorithm === 'STRICT_MATCH' ? t('quizUi.triviaSummary') :
-              t('quizUi.qSummary'),
-            note: t('quizUi.demoResult'),
-            accent: scoringAlgorithm === 'STRICT_MATCH' ? 'mint' : 'rose',
-          }} />
+        {IS_DEMO && <ResultExports card={reportCard} />}
+        {!IS_DEMO && reportMode === 'PREMIUM' && (
+          <section className={styles.premiumSection}>
+            <h2>{t('quizUi.premiumReportTitle')}</h2>
+            {hasReportAccess ? (
+              <ResultExports card={reportCard} />
+            ) : (
+              <div className={styles.lockedReport}>
+                <p>
+                  <LockKeyhole size={16} />
+                  {t('quizUi.premiumReportLocked')}
+                </p>
+                <Button
+                  loading={isPayingReport}
+                  onClick={() => void handleBuyReport()}
+                  after={<Star />}
+                >
+                  {t('quizUi.buyReport', { price: reportPrice })}
+                </Button>
+                {paymentMessage && (
+                  <p className={styles.paymentMessage}>{paymentMessage}</p>
+                )}
+              </div>
+            )}
+          </section>
         )}
         {isCurrentUser ? (
           <div className={styles.actions}>

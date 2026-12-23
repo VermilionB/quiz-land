@@ -12,9 +12,10 @@ interface IProps {
   link: string;
   view?: 'row' | 'column';
   actions?: ReactNode;
+  badge?: ReactNode;
 }
 
-export const QuizCard = ({ link, title, view = 'column', image, actions }: IProps) => {
+export const QuizCard = ({ link, title, view = 'column', image, actions, badge }: IProps) => {
   return (
     <div className={clsx(styles.container, styles.card, styles[view])}>
       <div className={styles.content}>
@@ -23,6 +24,7 @@ export const QuizCard = ({ link, title, view = 'column', image, actions }: IProp
             title={title}
             image={image}
           />
+          {badge && <span className={styles.badge}>{badge}</span>}
         </div>
         <p className={styles.title}>{title}</p>
         <div

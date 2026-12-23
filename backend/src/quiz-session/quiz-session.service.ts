@@ -1,4 +1,9 @@
-import { SessionStatus, Prisma, QuestionType } from '@prisma/client';
+import {
+  Prisma,
+  QuestionType,
+  QuizAccessMode,
+  SessionStatus,
+} from '@prisma/client';
 import {
   BadRequestException,
   ForbiddenException,
@@ -33,6 +38,18 @@ export class QuizSessionService {
       quiz.accessTo.includes(userId);
     if (!canAccessQuiz) {
       throw new ForbiddenException('Нет доступа к этому квизу.');
+    }
+
+    if (
+      (quiz.accessMode ?? QuizAccessMode.FREE) === QuizAccessMode.PAID &&
+      quiz.authorId !== userId
+    ) {
+      const entitlement = await this.prisma.entitlement.findUnique({
+        where: { key: `quiz_access:${userId}:${quiz.id}` },
+      });
+      if (!entitlement || entitlement.revokedAt) {
+        throw new ForbiddenException('Требуется покупка доступа к тесту');
+      }
     }
 
     let existingSession: Prisma.QuizSessionGetPayload<{
@@ -70,6 +87,7 @@ export class QuizSessionService {
       userId,
       quizId,
       quiz.scoringAlgorithm,
+      quiz.version ?? 1,
     );
 
     // Для новой сессии следующий вопрос - это самый первый вопрос в списке
