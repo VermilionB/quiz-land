@@ -1,4 +1,5 @@
 import i18n from '@/shared/config/i18n';
+import { saveGeneratedFile } from '@/shared/utils/saveGeneratedFile';
 
 export type ResultCard = {
   quizTitle: string;
@@ -169,20 +170,8 @@ function createResultFile(model: ResultCard, format: ExportFormat): File {
   return new File([blob], 'quizland-result.' + format, { type: blob.type });
 }
 
-function triggerFileDownload(file: File) {
-  const url = URL.createObjectURL(file);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = file.name;
-  link.rel = 'noopener';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
-}
-
 export async function downloadResultCard(model: ResultCard, format: ExportFormat) {
-  triggerFileDownload(createResultFile(model, format));
+  await saveGeneratedFile(createResultFile(model, format));
 }
 
 export async function publishResultCard(model: ResultCard, format: ExportFormat, shareText?: string) {
@@ -196,5 +185,5 @@ export async function publishResultCard(model: ResultCard, format: ExportFormat,
       if (error instanceof DOMException && error.name === 'AbortError') return;
     }
   }
-  triggerFileDownload(file);
+  await saveGeneratedFile(file);
 }

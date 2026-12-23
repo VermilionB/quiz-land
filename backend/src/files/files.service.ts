@@ -7,8 +7,10 @@ import { createHmac, timingSafeEqual } from 'crypto';
 import {
   existsSync,
   mkdirSync,
+  readdirSync,
   renameSync,
   rmSync,
+  statSync,
   unlinkSync,
   writeFileSync,
 } from 'fs';
@@ -38,6 +40,13 @@ const IMAGE_FILE_NAME_RE = new RegExp(`^${UUID_SOURCE}\\.(jpg|png|gif)$`, 'i');
 const UPLOADS_DIR_NAME = 'uploads';
 const TEMP_DIR_NAME = 'temp';
 const QUIZZES_DIR_NAME = 'quizzes';
+const EXPORTS_DIR_NAME = 'exports';
+const EXPORT_URL_TTL_SECONDS = 15 * 60;
+const EXPORT_MAX_AGE_MS = 60 * 60 * 1000;
+const EXPORT_FILE_RE = new RegExp(`^${UUID_SOURCE}\\.(pdf|png)$`, 'i');
+const PNG_SIGNATURE = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+]);
 
 function detectImageExtension(buffer: Buffer): TImageExt | null {
   if (
@@ -83,6 +92,10 @@ export class FilesService {
     return path.join(this.uploadsRoot, QUIZZES_DIR_NAME);
   }
 
+  private get exportsRoot(): string {
+    return path.join(this.uploadsRoot, EXPORTS_DIR_NAME);
+  }
+
   isSafeImageFileName(fileName: string): boolean {
     return IMAGE_FILE_NAME_RE.test(fileName);
   }
@@ -117,6 +130,137 @@ export class FilesService {
     return createHmac('sha256', this.getSigningSecret())
       .update(`${userId}/${fileName}:${expiresAt}`)
       .digest('base64url');
+  }
+
+  private signExport(
+    fileName: string,
+    expiresAt: number,
+    downloadName: string,
+  ): string {
+    return createHmac('sha256', this.getSigningSecret())
+      .update(`export:${fileName}:${expiresAt}:${downloadName}`)
+      .digest('base64url');
+  }
+
+  private sanitizeExportName(rawName: string | undefined, ext: 'pdf' | 'png'): string {
+    let name = String(rawName || `quizland-export.${ext}`)
+      .replace(/[\\/:*?"<>|\r\n\t]/g, '_')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 120);
+    if (!name) name = `quizland-export.${ext}`;
+    if (!name.toLowerCase().endsWith(`.${ext}`)) {
+      name = `${name}.${ext}`;
+    }
+    return name;
+  }
+
+  private cleanupExports(): void {
+    try {
+      if (!existsSync(this.exportsRoot)) return;
+      const now = Date.now();
+      for (const entry of readdirSync(this.exportsRoot)) {
+        if (!EXPORT_FILE_RE.test(entry)) continue;
+        const fullPath = path.join(this.exportsRoot, entry);
+        try {
+          if (now - statSync(fullPath).mtimeMs > EXPORT_MAX_AGE_MS) {
+            unlinkSync(fullPath);
+          }
+        } catch {
+          // Ignore files removed concurrently.
+        }
+      }
+    } catch {
+      // Cleanup is best-effort.
+    }
+  }
+
+  saveExportFile(
+    file: Express.Multer.File,
+    requestedName?: string,
+  ): { url: string; fileName: string; expiresAt: number } {
+    if (!file?.buffer || file.buffer.length === 0) {
+      throw new BadRequestException('Файл не загружен');
+    }
+    if (file.buffer.length > 25 * 1024 * 1024) {
+      throw new BadRequestException('Файл слишком большой');
+    }
+
+    let ext: 'pdf' | 'png' | null = null;
+    if (file.buffer.subarray(0, 5).toString('ascii') === '%PDF-') {
+      ext = 'pdf';
+    } else if (
+      file.buffer.length >= PNG_SIGNATURE.length &&
+      file.buffer.subarray(0, PNG_SIGNATURE.length).equals(PNG_SIGNATURE)
+    ) {
+      ext = 'png';
+    }
+    if (!ext) {
+      throw new BadRequestException('Поддерживаются только PDF и PNG');
+    }
+
+    mkdirSync(this.exportsRoot, { recursive: true });
+    const storedName = `${uuid()}.${ext}`;
+    writeFileSync(path.join(this.exportsRoot, storedName), file.buffer, {
+      mode: 0o600,
+    });
+    this.cleanupExports();
+
+    const fileName = this.sanitizeExportName(
+      requestedName || file.originalname,
+      ext,
+    );
+    const expiresAt = Math.floor(Date.now() / 1000) + EXPORT_URL_TTL_SECONDS;
+    const signature = this.signExport(storedName, expiresAt, fileName);
+    const baseUrl = (
+      process.env.PUBLIC_BASE_URL || 'https://quizlandapp.com'
+    ).replace(/\/+$/, '');
+
+    return {
+      url: `${baseUrl}/api/files/export/${encodeURIComponent(storedName)}?exp=${expiresAt}&name=${encodeURIComponent(fileName)}&sig=${encodeURIComponent(signature)}`,
+      fileName,
+      expiresAt,
+    };
+  }
+
+  verifyExport(
+    fileName: string,
+    expRaw: string | undefined,
+    downloadName: string | undefined,
+    sigRaw: string | undefined,
+  ): boolean {
+    if (
+      !EXPORT_FILE_RE.test(fileName) ||
+      typeof expRaw !== 'string' ||
+      typeof sigRaw !== 'string' ||
+      typeof downloadName !== 'string' ||
+      downloadName.length < 1 ||
+      downloadName.length > 160
+    ) {
+      return false;
+    }
+    const expiresAt = Number(expRaw);
+    if (!Number.isInteger(expiresAt)) return false;
+    if (expiresAt < Math.floor(Date.now() / 1000)) return false;
+    const expected = this.signExport(fileName, expiresAt, downloadName);
+    const expectedBuffer = Buffer.from(expected);
+    const actualBuffer = Buffer.from(sigRaw);
+    if (expectedBuffer.length !== actualBuffer.length) return false;
+    return timingSafeEqual(expectedBuffer, actualBuffer);
+  }
+
+  getExportFilePath(fileName: string): string | null {
+    if (!EXPORT_FILE_RE.test(fileName)) return null;
+    const dir = this.exportsRoot;
+    const filePath = path.join(dir, fileName);
+    if (path.dirname(filePath) !== dir) return null;
+    return existsSync(filePath) ? filePath : null;
+  }
+
+  getExportMimeType(fileName: string): string {
+    return path.extname(fileName).toLowerCase() === '.pdf'
+      ? 'application/pdf'
+      : 'image/png';
   }
 
   private validateFileType(type: string): asserts type is TFileType {

@@ -103,10 +103,20 @@
   opacity: 1;
 }
 
+.content {
+  width: 100%;
+  min-width: 0;
+}
+
 .title {
   margin-top: 0.7rem;
+  max-width: 100%;
   font-size: 1.1rem;
   font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
 }
 
 .skeletonTitle {

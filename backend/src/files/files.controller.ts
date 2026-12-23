@@ -16,7 +16,7 @@ import type { Response } from 'express';
 import { Public } from '../auth/public.decorator';
 import { ReqUser, type TUser } from '../user/user.decorator';
 import { FilesService } from './files.service';
-import { storageConfig } from './files.config';
+import { exportStorageConfig, storageConfig } from './files.config';
 
 @Controller('files')
 export class FilesController {
@@ -51,6 +51,38 @@ export class FilesController {
     return {
       message: `Файл ${data.fileName} успешно удален`,
     };
+  }
+
+  @Post('export')
+  @UseInterceptors(FileInterceptor('file', exportStorageConfig))
+  uploadExport(
+    @UploadedFile() file: Express.Multer.File,
+    @Body('name') name: string,
+  ) {
+    return this.filesService.saveExportFile(file, name);
+  }
+
+  @Public()
+  @Get('export/:fileName')
+  serveExport(
+    @Param('fileName') fileName: string,
+    @Query('exp') exp: string,
+    @Query('name') name: string,
+    @Query('sig') sig: string,
+    @Res() res: Response,
+  ) {
+    if (!this.filesService.verifyExport(fileName, exp, name, sig)) {
+      throw new NotFoundException('Файл не найден');
+    }
+    const filePath = this.filesService.getExportFilePath(fileName);
+    if (!filePath) {
+      throw new NotFoundException('Файл не найден');
+    }
+    res.setHeader('Content-Type', this.filesService.getExportMimeType(fileName));
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Disposition', `attachment; filename*=UTF-8''${encodeURIComponent(name)}`);
+    res.sendFile(filePath);
   }
 
   @Public()

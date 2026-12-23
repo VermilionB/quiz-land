@@ -1,4 +1,5 @@
 import i18n from '@/shared/config/i18n';
+import { saveGeneratedFile } from '@/shared/utils/saveGeneratedFile';
 import type { TBetaReport } from './types';
 
 const WIDTH = 1240;
@@ -402,16 +403,7 @@ export async function buildBetaReportPdf(
 export async function publishBetaReportPdf(
   report: TBetaReport,
   nickname?: string,
-): Promise<'downloaded'> {
+): Promise<'telegram' | 'downloaded'> {
   const file = await buildBetaReportPdf(report, nickname);
-  const url = URL.createObjectURL(file);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = file.name;
-  link.rel = 'noopener';
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
-  return 'downloaded';
+  return saveGeneratedFile(file);
 }
