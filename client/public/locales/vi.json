@@ -424,7 +424,8 @@
       "reviewNote": "Giải thích chỉ hiển thị với bạn trong báo cáo riêng tư.",
       "version": "Phiên bản: {{version}}",
       "participant": "Người tham gia: {{name}}",
-      "aboutTest": "Về bài kiểm tra"
+      "aboutTest": "Về bài kiểm tra",
+      "downloadCard": "Tải thẻ kết quả"
     },
     "admin": {
       "title": "Quản trị beta",
@@ -451,7 +452,8 @@
       "orders": "Thanh toán Stars",
       "refund": "Hoàn tiền",
       "noOrders": "Chưa có đơn hàng"
-    }
+    },
+    "retake": "Làm lại"
   },
   "leaderboard": {
     "title": "Bảng xếp hạng",

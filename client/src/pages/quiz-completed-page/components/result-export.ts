@@ -156,29 +156,45 @@ export function cardPdf(jpeg: Uint8Array<ArrayBuffer>) {
   return new Blob(chunks, { type: 'application/pdf' });
 }
 
-export async function publishResultCard(model: ResultCard, format: ExportFormat, shareText?: string) {
+export function isMobileDevice() {
+  if (typeof navigator === 'undefined') return false;
+  return /Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent || '');
+}
+
+function createResultFile(model: ResultCard, format: ExportFormat): File {
   const canvas = drawResultCard(model);
   const blob = format === 'pdf'
     ? cardPdf(dataBytes(canvas.toDataURL('image/jpeg', .94)))
     : new Blob([dataBytes(canvas.toDataURL('image/png'))], { type: 'image/png' });
-  const filename = 'quizland-result.' + format;
-  const file = new File([blob], filename, { type: blob.type });
-  const shareData = { files: [file], title: 'Quizland', ...(shareText ? { text: shareText } : {}) };
-  try {
-    if (navigator.share && navigator.canShare?.(shareData)) {
-      await navigator.share(shareData);
-      return;
-    }
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') return;
-  }
+  return new File([blob], 'quizland-result.' + format, { type: blob.type });
+}
+
+function triggerFileDownload(file: File) {
   const url = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = url;
-  link.download = filename;
+  link.download = file.name;
   link.rel = 'noopener';
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+export async function downloadResultCard(model: ResultCard, format: ExportFormat) {
+  triggerFileDownload(createResultFile(model, format));
+}
+
+export async function publishResultCard(model: ResultCard, format: ExportFormat, shareText?: string) {
+  const file = createResultFile(model, format);
+  const shareData = { files: [file], title: 'Quizland', ...(shareText ? { text: shareText } : {}) };
+  if (isMobileDevice() && navigator.share && navigator.canShare?.(shareData)) {
+    try {
+      await navigator.share(shareData);
+      return;
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+    }
+  }
+  triggerFileDownload(file);
 }

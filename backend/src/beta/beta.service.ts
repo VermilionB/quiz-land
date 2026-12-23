@@ -1,4 +1,4 @@
-﻿import {
+import {
   BadRequestException,
   ForbiddenException,
   Injectable,
@@ -36,9 +36,9 @@ import type {
 
 const DEFAULT_CAP = 50;
 const DISCLAIMER: Record<TBetaLocale, string> = {
-  ru: 'Р­РєСЃРїРµСЂРёРјРµРЅС‚Р°Р»СЊРЅС‹Р№ С‚РµСЃС‚. РќРµ РєР»РёРЅРёС‡РµСЃРєР°СЏ РѕС†РµРЅРєР° Рё РЅРµ РѕС„РёС†РёР°Р»СЊРЅС‹Р№ IQ-СЃРµСЂС‚РёС„РёРєР°С‚.',
+  ru: 'Экспериментальный тест. Не клиническая оценка и не официальный IQ-сертификат.',
   en: 'Experimental test. Not a clinical assessment and not an official IQ certificate.',
-  vi: 'BГ i kiб»ѓm tra thб»­ nghiб»‡m. KhГґng phбєЈi Д‘ГЎnh giГЎ lГўm sГ ng vГ  khГґng phбєЈi chб»©ng chб»‰ IQ chГ­nh thб»©c.',
+  vi: 'Bài kiểm tra thử nghiệm. Không phải đánh giá lâm sàng và không phải chứng chỉ IQ chính thức.',
 };
 
 @Injectable()
@@ -49,7 +49,7 @@ export class BetaService {
     const value = (raw ?? '').trim().toLowerCase();
     if (!value) return 'beta';
     if (!/^beta(?:_[a-z0-9_-]{1,40})?$/.test(value)) {
-      throw new BadRequestException('РќРµРєРѕСЂСЂРµРєС‚РЅС‹Р№ РєРѕРґ РїСЂРёРіР»Р°С€РµРЅРёСЏ');
+      throw new BadRequestException('Некорректный код приглашения');
     }
     return value;
   }
@@ -124,7 +124,7 @@ export class BetaService {
       orderBy: { createdAt: 'desc' },
     });
     if (!version) {
-      throw new ServiceUnavailableException('РўРµСЃС‚ РµС‰С‘ РЅРµ РЅР°СЃС‚СЂРѕРµРЅ');
+      throw new ServiceUnavailableException('Тест ещё не настроен');
     }
     return version;
   }
@@ -234,7 +234,7 @@ export class BetaService {
 
     if (!dto.ageConfirmed || !dto.consentAccepted) {
       throw new BadRequestException(
-        'РќРµРѕР±С…РѕРґРёРјРѕ РїРѕРґС‚РІРµСЂРґРёС‚СЊ РІРѕР·СЂР°СЃС‚ 18+ Рё СЃРѕРіР»Р°СЃРёРµ РЅР° СѓС‡Р°СЃС‚РёРµ РІ beta',
+        'Необходимо подтвердить возраст 18+ и согласие на участие в beta',
       );
     }
 
@@ -385,10 +385,10 @@ export class BetaService {
       where: { userId: user.id },
     });
     if (!enrollment) {
-      throw new BadRequestException('РЎРЅР°С‡Р°Р»Р° РїСЂРёРјРёС‚Рµ СѓС‡Р°СЃС‚РёРµ РІ beta');
+      throw new BadRequestException('Сначала примите участие в beta');
     }
     if (enrollment.status !== BetaEnrollmentStatus.ENROLLED) {
-      throw new ForbiddenException('Р’С‹ РЅР°С…РѕРґРёС‚РµСЃСЊ РІ Р»РёСЃС‚Рµ РѕР¶РёРґР°РЅРёСЏ');
+      throw new ForbiddenException('Вы находитесь в листе ожидания');
     }
 
     const latest = await this.prisma.betaAttempt.findFirst({
@@ -408,7 +408,7 @@ export class BetaService {
     const version = await this.getActiveVersion();
     const tasks = parseTasks(version.tasks);
     if (tasks.length === 0) {
-      throw new ServiceUnavailableException('Р’ С‚РµСЃС‚Рµ РїРѕРєР° РЅРµС‚ Р·Р°РґР°РЅРёР№');
+      throw new ServiceUnavailableException('В тесте пока нет заданий');
     }
     const questionOrder = tasks.map((task) => task.id);
     const attemptNumber = latest ? latest.attemptNumber + 1 : 1;
@@ -466,7 +466,7 @@ export class BetaService {
 
     if (!attempt) return null;
     if (attempt.userId !== user.id) {
-      throw new ForbiddenException('РќРµС‚ РґРѕСЃС‚СѓРїР° Рє РїРѕРїС‹С‚РєРµ');
+      throw new ForbiddenException('Нет доступа к попытке');
     }
     return this.getAttemptView(attempt, attempt.version, locale);
   }
@@ -476,25 +476,25 @@ export class BetaService {
       where: { id: attemptId },
       include: { version: true },
     });
-    if (!attempt) throw new NotFoundException('РџРѕРїС‹С‚РєР° РЅРµ РЅР°Р№РґРµРЅР°');
+    if (!attempt) throw new NotFoundException('Попытка не найдена');
     if (attempt.userId !== user.id) {
-      throw new ForbiddenException('РќРµС‚ РґРѕСЃС‚СѓРїР° Рє РїРѕРїС‹С‚РєРµ');
+      throw new ForbiddenException('Нет доступа к попытке');
     }
     if (attempt.status !== BetaAttemptStatus.IN_PROGRESS) {
-      throw new BadRequestException('РџРѕРїС‹С‚РєР° СѓР¶Рµ Р·Р°РІРµСЂС€РµРЅР°');
+      throw new BadRequestException('Попытка уже завершена');
     }
 
     const order = Array.isArray(attempt.questionOrder)
       ? (attempt.questionOrder as string[])
       : [];
     if (!order.includes(dto.questionId)) {
-      throw new BadRequestException('Р’РѕРїСЂРѕСЃ РЅРµ РѕС‚РЅРѕСЃРёС‚СЃСЏ Рє СЌС‚РѕР№ РїРѕРїС‹С‚РєРµ');
+      throw new BadRequestException('Вопрос не относится к этой попытке');
     }
     const tasks = parseTasks(attempt.version.tasks);
     const task = tasks.find((item) => item.id === dto.questionId);
-    if (!task) throw new BadRequestException('Р’РѕРїСЂРѕСЃ РЅРµ РЅР°Р№РґРµРЅ');
+    if (!task) throw new BadRequestException('Вопрос не найден');
     if (!task.options.some((option) => option.id === dto.optionId)) {
-      throw new BadRequestException('РќРµРєРѕСЂСЂРµРєС‚РЅС‹Р№ РІР°СЂРёР°РЅС‚ РѕС‚РІРµС‚Р°');
+      throw new BadRequestException('Некорректный вариант ответа');
     }
 
     const answers = parseAnswers(attempt.answers);
@@ -543,15 +543,15 @@ export class BetaService {
       where: { id: attemptId },
       include: { version: true, report: true, enrollment: true },
     });
-    if (!attempt) throw new NotFoundException('РџРѕРїС‹С‚РєР° РЅРµ РЅР°Р№РґРµРЅР°');
+    if (!attempt) throw new NotFoundException('Попытка не найдена');
     if (attempt.userId !== user.id) {
-      throw new ForbiddenException('РќРµС‚ РґРѕСЃС‚СѓРїР° Рє РїРѕРїС‹С‚РєРµ');
+      throw new ForbiddenException('Нет доступа к попытке');
     }
     if (attempt.report) {
       return this.buildReportView(attempt.report, attempt.version, locale);
     }
     if (attempt.status !== BetaAttemptStatus.IN_PROGRESS) {
-      throw new BadRequestException('РџРѕРїС‹С‚РєР° СѓР¶Рµ Р·Р°РІРµСЂС€РµРЅР°');
+      throw new BadRequestException('Попытка уже завершена');
     }
 
     const version = attempt.version;
@@ -694,7 +694,7 @@ export class BetaService {
       });
     }
     if (!report) {
-      throw new BadRequestException('РќРµ СѓРґР°Р»РѕСЃСЊ СЃРѕС…СЂР°РЅРёС‚СЊ СЂРµР·СѓР»СЊС‚Р°С‚');
+      throw new BadRequestException('Не удалось сохранить результат');
     }
 
     if (attempt.status === BetaAttemptStatus.IN_PROGRESS) {
@@ -798,9 +798,9 @@ export class BetaService {
     const report = await this.prisma.betaReport.findUnique({
       where: { id: reportId },
     });
-    if (!report) throw new NotFoundException('РћС‚С‡С‘С‚ РЅРµ РЅР°Р№РґРµРЅ');
+    if (!report) throw new NotFoundException('Отчёт не найден');
     if (report.userId !== user.id) {
-      throw new ForbiddenException('РќРµС‚ РґРѕСЃС‚СѓРїР° Рє РѕС‚С‡С‘С‚Сѓ');
+      throw new ForbiddenException('Нет доступа к отчёту');
     }
     const version = await this.prisma.betaQuizVersion.findUnique({
       where: { id: report.versionId },
@@ -842,10 +842,10 @@ export class BetaService {
         select: { userId: true },
       });
       if (report && report.userId !== user.id) {
-        throw new ForbiddenException('РќРµС‚ РґРѕСЃС‚СѓРїР° Рє РѕС‚С‡С‘С‚Сѓ');
+        throw new ForbiddenException('Нет доступа к отчёту');
       }
       if (!report && (dto.eventName === 'report_opened' || dto.eventName === 'downloaded' || dto.eventName === 'share_clicked')) {
-        throw new NotFoundException('РћС‚С‡С‘С‚ РЅРµ РЅР°Р№РґРµРЅ');
+        throw new NotFoundException('Отчёт не найден');
       }
     }
     const enrollment = await this.prisma.betaEnrollment.findUnique({
@@ -968,12 +968,12 @@ export class BetaService {
     if (dto.cap !== undefined) {
       const cap = Number(dto.cap);
       if (!Number.isInteger(cap) || cap < 1 || cap > 1000) {
-        throw new BadRequestException('РќРµРєРѕСЂСЂРµРєС‚РЅС‹Р№ Р»РёРјРёС‚ СѓС‡Р°СЃС‚РЅРёРєРѕРІ');
+        throw new BadRequestException('Некорректный лимит участников');
       }
       const quota = await this.getQuota();
       if (cap < quota.used) {
         throw new BadRequestException(
-          'РќРµР»СЊР·СЏ СѓСЃС‚Р°РЅРѕРІРёС‚СЊ Р»РёРјРёС‚ РЅРёР¶Рµ СѓР¶Рµ РІС‹РґР°РЅРЅРѕРіРѕ РєРѕР»РёС‡РµСЃС‚РІР° РјРµСЃС‚',
+          'Нельзя установить лимит ниже уже выданного количества мест',
         );
       }
       await this.prisma.betaQuota.update({
@@ -1006,7 +1006,7 @@ export class BetaService {
     const user = await this.prisma.user.findUnique({
       where: { telegram_id: String(dto.telegramId) },
     });
-    if (!user) throw new NotFoundException('РџРѕР»СЊР·РѕРІР°С‚РµР»СЊ РЅРµ РЅР°Р№РґРµРЅ');
+    if (!user) throw new NotFoundException('Пользователь не найден');
     const attempts = await this.prisma.betaAttempt.findMany({
       where: { userId: user.id },
       orderBy: { attemptNumber: 'desc' },
@@ -1033,7 +1033,7 @@ export class BetaService {
         ok: true,
         preservedReport: true,
         reportId: report?.id || null,
-        message: 'РћС‚С‡С‘С‚ СѓР¶Рµ Р·Р°РІРµСЂС€С‘РЅ Рё СЃРѕС…СЂР°РЅС‘РЅ; СЃР±СЂРѕСЃ РЅРµ Р·Р°С‚СЂРѕРЅСѓР» СЂРµР·СѓР»СЊС‚Р°С‚',
+        message: 'Отчёт уже завершён и сохранён; сброс не затронул результат',
       };
     }
     const inProgress = attempts.filter(

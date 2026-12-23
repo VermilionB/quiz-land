@@ -402,19 +402,8 @@ export async function buildBetaReportPdf(
 export async function publishBetaReportPdf(
   report: TBetaReport,
   nickname?: string,
-): Promise<'shared' | 'downloaded' | 'cancelled'> {
+): Promise<'downloaded'> {
   const file = await buildBetaReportPdf(report, nickname);
-  const shareData = { files: [file], title: 'QuizLand' };
-  try {
-    if (navigator.share && navigator.canShare?.(shareData)) {
-      await navigator.share(shareData);
-      return 'shared';
-    }
-  } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') {
-      return 'cancelled';
-    }
-  }
   const url = URL.createObjectURL(file);
   const link = document.createElement('a');
   link.href = url;

@@ -48,8 +48,12 @@ export default function BetaPage() {
   });
 
   const startMutation = useMutation({
-    mutationFn: () =>
-      startBetaAttempt({ campaignCode: campaign, lang: locale }),
+    mutationFn: (retake?: boolean) =>
+      startBetaAttempt({
+        campaignCode: campaign,
+        lang: locale,
+        retake: Boolean(retake),
+      }),
     onSuccess: (attempt) => {
       void queryClient.invalidateQueries({ queryKey: ['betaStatus'] });
       if (attempt.status === 'COMPLETED' && attempt.reportId) {
@@ -72,7 +76,7 @@ export default function BetaPage() {
       setFormError('');
       await queryClient.invalidateQueries({ queryKey: ['betaStatus'] });
       if (result?.status === 'ENROLLED') {
-        startMutation.mutate();
+        startMutation.mutate(false);
       }
     },
     onError: (error) => {
@@ -194,7 +198,22 @@ export default function BetaPage() {
               >
                 {t('beta.openReport')}
               </Button>
+              <Button
+                style='white'
+                loading={busy}
+                after={<RotateCcw />}
+                onClick={() => startMutation.mutate(true)}
+              >
+                {t('beta.retake')}
+              </Button>
             </div>
+            {startMutation.isError && (
+              <p className={styles.errorText}>
+                {startMutation.error instanceof Error
+                  ? startMutation.error.message
+                  : t('beta.errorTitle')}
+              </p>
+            )}
           </section>
         )}
 
@@ -222,7 +241,7 @@ export default function BetaPage() {
               <Button
                 loading={busy}
                 after={<ArrowRight />}
-                onClick={() => startMutation.mutate()}
+                onClick={() => startMutation.mutate(false)}
               >
                 {t('beta.start')}
               </Button>

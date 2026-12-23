@@ -426,7 +426,8 @@
       "reviewNote": "Пояснения видны только вам в приватном отчёте.",
       "version": "Версия: {{version}}",
       "participant": "Участник: {{name}}",
-      "aboutTest": "О тесте"
+      "aboutTest": "О тесте",
+      "downloadCard": "Скачать карточку"
     },
     "admin": {
       "title": "Админка beta",
@@ -453,7 +454,8 @@
       "orders": "Платежи Stars",
       "refund": "Возврат",
       "noOrders": "Заказов пока нет"
-    }
+    },
+    "retake": "Пройти ещё раз"
   },
   "leaderboard": {
     "title": "Рейтинг",

@@ -425,7 +425,8 @@
       "reviewNote": "Explanations are visible only to you in this private report.",
       "version": "Version: {{version}}",
       "participant": "Participant: {{name}}",
-      "aboutTest": "About the test"
+      "aboutTest": "About the test",
+      "downloadCard": "Download card"
     },
     "admin": {
       "title": "Beta admin",
@@ -452,7 +453,8 @@
       "orders": "Stars payments",
       "refund": "Refund",
       "noOrders": "No orders yet"
-    }
+    },
+    "retake": "Take again"
   },
   "leaderboard": {
     "title": "Leaderboard",

@@ -291,81 +291,238 @@ function makeMatrixTask(index) {
   };
 }
 
+function sequenceDistractors(correct, options = {}) {
+  const pool = [];
+  const add = (patch) => pool.push(normalizeConfig({ ...correct, ...patch }));
+  for (const shape of options.shapes || []) add({ shape });
+  for (const color of options.colors || []) add({ color });
+  for (const count of options.counts || []) add({ count });
+  for (const rotation of options.rotations || []) add({ rotation });
+  for (const mirrorH of options.mirrors || []) add({ mirrorH });
+  for (const shape of (options.shapes || []).slice(0, 1)) {
+    for (const color of (options.colors || []).slice(0, 2)) add({ shape, color });
+    for (const count of (options.counts || []).slice(0, 2)) add({ shape, count });
+  }
+  for (const color of (options.colors || []).slice(0, 2)) {
+    for (const count of (options.counts || []).slice(0, 2)) add({ color, count });
+    for (const rotation of (options.rotations || []).slice(0, 2)) add({ color, rotation });
+  }
+  for (const count of (options.counts || []).slice(0, 2)) {
+    for (const rotation of (options.rotations || []).slice(0, 2)) add({ count, rotation });
+  }
+  if (options.mirrors?.length) {
+    for (const color of (options.colors || []).slice(0, 1)) add({ mirrorH: options.mirrors[0], color });
+  }
+  const fallbackShapes = ['circle', 'square', 'triangle', 'diamond', 'L'];
+  for (const shape of fallbackShapes) add({ shape });
+  let variant = 0;
+  while (pool.length < 12 && variant < 20) {
+    variant++;
+    add({ color: COLORS[(variant + 1) % COLORS.length], count: (variant % 3) + 1 });
+  }
+  return pool;
+}
+
 function makeSequenceTask(index) {
   const difficulty = index < 3 ? 1 : index < 7 ? 2 : 3;
   const frames = [];
   let correct;
-  let distractorPool;
+  let pool;
   let expl;
-  const kind = index % 3;
 
-  if (kind === 0) {
+  if (index === 0) {
     const shapes = ['circle', 'square', 'triangle'];
-    const start = index % 3;
-    const colors = [COLORS[(index + 1) % 6], COLORS[(index + 2) % 6], COLORS[(index + 3) % 6]];
+    const start = 1;
+    const color = COLORS[2];
     for (let i = 0; i < 4; i++) {
-      frames.push(normalizeConfig({ shape: shapes[(start + i) % 3], color: colors[i % 3], count: 1 }));
+      frames.push(normalizeConfig({ shape: shapes[(start + i) % 3], color, count: 1 }));
     }
-    correct = normalizeConfig({ shape: shapes[(start + 4) % 3], color: colors[4 % 3], count: 1 });
-    distractorPool = [];
-    for (const shape of shapes) {
-      for (const color of colors) {
-        distractorPool.push({ shape, color, count: 1, rotation: 0 });
-      }
-    }
-    for (const shape of shapes) {
-      distractorPool.push({ shape, color: colors[0], count: 2 });
-    }
+    correct = normalizeConfig({ shape: shapes[(start + 4) % 3], color, count: 1 });
+    pool = sequenceDistractors(correct, {
+      shapes: ['circle', 'square', 'triangle', 'diamond'],
+      colors: [COLORS[0], COLORS[1], COLORS[4]],
+      counts: [2, 3],
+    });
     expl = explanation(
-      'Форма и цвет фигур меняются по кругу: каждая следующая фигура сдвигается на один шаг в заданной последовательности.',
-      'The shape and color cycle: each next figure shifts one step in the sequence.',
-      'Hình dạng và màu sắc thay đổi theo chu kỳ: mỗi hình tiếp theo dịch chuyển một bước trong dãy.',
+      'Форма фигуры повторяется по кругу: круг → квадрат → треугольник. Цвет и количество остаются неизменными.',
+      'The shape cycles: circle → square → triangle. The color and count stay the same.',
+      'Hình dạng lặp lại theo chu kỳ: tròn → vuông → tam giác. Màu sắc và số lượng không đổi.',
     );
-  } else if (kind === 1) {
-    const color = COLORS[(index + 2) % 6];
-    const start = (index * 90) % 360;
+  } else if (index === 1) {
+    const shape = 'square';
+    const color = COLORS[3];
+    const counts = [1, 2, 3, 2];
     for (let i = 0; i < 4; i++) {
-      frames.push(normalizeConfig({ shape: 'L', color, count: 1, rotation: start + i * 90 }));
+      frames.push(normalizeConfig({ shape, color, count: counts[i] }));
     }
-    correct = normalizeConfig({ shape: 'L', color, count: 1, rotation: start + 4 * 90 });
-    distractorPool = [];
-    for (const shape of ['L', 'T']) {
-      for (const rotation of [0, 90, 180, 270]) {
-        for (const mirrorH of [false, true]) {
-          if (shape === 'T' && mirrorH) continue;
-          distractorPool.push({ shape, color: shape === 'L' ? color : COLORS[(index + 4) % 6], count: 1, rotation, mirrorH });
-        }
-      }
-    }
+    correct = normalizeConfig({ shape, color, count: 1 });
+    pool = sequenceDistractors(correct, {
+      counts: [2, 3],
+      shapes: ['circle', 'triangle', 'diamond'],
+      colors: [COLORS[0], COLORS[5]],
+    });
     expl = explanation(
-      'На каждом шаге фигура поворачивается на 90° по часовой стрелке. После четвёртого поворота она занимает исходное положение.',
-      'At each step the figure rotates 90° clockwise. After four turns it returns to its starting position.',
-      'Mỗi bước hình xoay 90° theo chiều kim đồng hồ. Sau bốn lần xoay, hình trở về vị trí ban đầu.',
+      'Количество фигур сначала растёт 1 → 2 → 3, а затем снова убывает 3 → 2 → 1. Следующий шаг — одна фигура.',
+      'The number of figures grows 1 → 2 → 3 and then shrinks 3 → 2 → 1. The next frame has one figure.',
+      'Số lượng hình tăng 1 → 2 → 3 rồi giảm 3 → 2 → 1. Bước tiếp theo là một hình.',
     );
-  } else {
-    const shape = ['circle', 'square', 'triangle'][index % 3];
+  } else if (index === 2) {
+    const color = COLORS[0];
+    const offset = 0;
+    for (let i = 0; i < 4; i++) {
+      frames.push(normalizeConfig({ shape: 'L', color, count: 1, rotation: offset + i * 90 }));
+    }
+    correct = normalizeConfig({ shape: 'L', color, count: 1, rotation: offset + 4 * 90 });
+    pool = sequenceDistractors(correct, {
+      rotations: [offset + 90, offset + 180, offset + 270],
+      shapes: ['T'],
+      colors: [COLORS[2], COLORS[4]],
+      mirrors: [true],
+    });
+    expl = explanation(
+      'На каждом шаге фигура поворачивается на 90° по часовой стрелке. Четыре поворота возвращают её в исходное положение.',
+      'The figure rotates 90° clockwise at each step. Four turns bring it back to its starting position.',
+      'Mỗi bước hình xoay 90° theo chiều kim đồng hồ. Bốn lần xoay đưa hình về vị trí ban đầu.',
+    );
+  } else if (index === 3) {
+    const colors = [COLORS[1], COLORS[4]];
+    const shapePairs = ['circle', 'square', 'triangle'];
+    const frameShapes = [shapePairs[0], shapePairs[0], shapePairs[1], shapePairs[1]];
+    for (let i = 0; i < 4; i++) {
+      frames.push(normalizeConfig({ shape: frameShapes[i], color: colors[i % 2], count: 1 }));
+    }
+    correct = normalizeConfig({ shape: shapePairs[2], color: colors[0], count: 1 });
+    pool = sequenceDistractors(correct, {
+      shapes: ['circle', 'square', 'diamond'],
+      colors: [colors[1], COLORS[2], COLORS[5]],
+      counts: [2],
+    });
+    expl = explanation(
+      'Каждая фигура повторяется два раза: круг, круг, квадрат, квадрат — значит, дальше идёт треугольник. Цвет чередуется через один.',
+      'Each shape appears twice: circle, circle, square, square — so the triangle comes next. The color alternates every frame.',
+      'Mỗi hình xuất hiện hai lần: tròn, tròn, vuông, vuông — tiếp theo là tam giác. Màu sắc xen kẽ theo từng khung.',
+    );
+  } else if (index === 4) {
+    const color = COLORS[4];
+    const offset = 45;
+    for (let i = 0; i < 4; i++) {
+      frames.push(normalizeConfig({ shape: 'L', color, count: 1, rotation: offset + i * 45 }));
+    }
+    correct = normalizeConfig({ shape: 'L', color, count: 1, rotation: offset + 4 * 45 });
+    pool = sequenceDistractors(correct, {
+      rotations: [offset + 135, offset + 225, offset + 270, offset + 90, 0],
+      shapes: ['T'],
+      colors: [COLORS[1], COLORS[2]],
+      mirrors: [true],
+    });
+    expl = explanation(
+      'Угол поворота увеличивается на 45° на каждом шаге: 45°, 90°, 135°, 180°. Следующая фигура должна быть повёрнута на 225°.',
+      'The rotation angle increases by 45° each step: 45°, 90°, 135°, 180°. The next figure should be rotated by 225°.',
+      'Góc xoay tăng thêm 45° mỗi bước: 45°, 90°, 135°, 180°. Hình tiếp theo cần xoay 225°.',
+    );
+  } else if (index === 5) {
+    const shape = 'triangle';
+    const colors = [COLORS[5], COLORS[2], COLORS[0]];
     const counts = [1, 2, 3, 1];
-    const colors = [COLORS[index % 6], COLORS[(index + 2) % 6], COLORS[(index + 4) % 6]];
     for (let i = 0; i < 4; i++) {
       frames.push(normalizeConfig({ shape, color: colors[i % 3], count: counts[i] }));
     }
     correct = normalizeConfig({ shape, color: colors[1], count: 2 });
-    distractorPool = [];
-    for (const count of [1, 2, 3]) {
-      for (const color of colors) {
-        for (const s of ['circle', 'square', 'triangle', 'diamond']) {
-          distractorPool.push({ shape: s, color, count });
-        }
-      }
+    pool = sequenceDistractors(correct, {
+      counts: [1, 3],
+      colors: [colors[0], colors[2], COLORS[3]],
+      shapes: ['circle', 'square', 'diamond'],
+    });
+    expl = explanation(
+      'Количество фигур повторяет цикл 1 → 2 → 3 → 1, поэтому дальше снова 2. Цвет также идёт по кругу из трёх оттенков, и после третьего возвращается второй.',
+      'The count repeats 1 → 2 → 3 → 1, so the next frame has 2 figures. The color cycles through three shades and returns to the second one.',
+      'Số lượng lặp lại 1 → 2 → 3 → 1, nên tiếp theo là 2 hình. Màu sắc cũng lặp theo ba sắc thái và quay lại màu thứ hai.',
+    );
+  } else if (index === 6) {
+    const shape = 'diamond';
+    const colors = [COLORS[3], COLORS[0]];
+    const counts = [3, 2, 1, 2];
+    for (let i = 0; i < 4; i++) {
+      frames.push(normalizeConfig({ shape, color: colors[i % 2], count: counts[i] }));
+    }
+    correct = normalizeConfig({ shape, color: colors[0], count: 3 });
+    pool = sequenceDistractors(correct, {
+      counts: [1, 2],
+      colors: [colors[1], COLORS[2], COLORS[5]],
+      shapes: ['circle', 'square', 'triangle'],
+    });
+    expl = explanation(
+      'Количество элементов меняется волной: 3 → 2 → 1 → 2 → 3. Цвет чередуется каждый шаг, поэтому следующим будет первый цвет.',
+      'The number of elements follows a wave: 3 → 2 → 1 → 2 → 3. The color alternates each frame, so the first color comes next.',
+      'Số lượng phần tử theo dạng sóng: 3 → 2 → 1 → 2 → 3. Màu sắc xen kẽ mỗi khung nên tiếp theo là màu đầu tiên.',
+    );
+  } else if (index === 7) {
+    const shapes = ['circle', 'square', 'triangle'];
+    const colors = [COLORS[1], COLORS[4]];
+    for (let i = 0; i < 4; i++) {
+      frames.push(normalizeConfig({ shape: shapes[i % 3], color: colors[i % 2], count: 1 }));
+    }
+    correct = normalizeConfig({ shape: shapes[1], color: colors[0], count: 1 });
+    pool = sequenceDistractors(correct, {
+      shapes: ['circle', 'triangle', 'diamond'],
+      colors: [colors[1], COLORS[0], COLORS[2]],
+      counts: [2, 3],
+    });
+    expl = explanation(
+      'Форма повторяется через три шага (круг → квадрат → треугольник), а цвет меняется через каждые два шага. После круга и треугольника снова идёт квадрат, а цвет возвращается к первому.',
+      'The shape cycles every three steps (circle → square → triangle), while the color changes every two steps. After the triangle comes the square and the color returns to the first one.',
+      'Hình dạng lặp theo ba bước (tròn → vuông → tam giác), còn màu sắc đổi mỗi hai bước. Sau tam giác là hình vuông và màu quay lại màu đầu tiên.',
+    );
+  } else if (index === 8) {
+    const shapes = ['circle', 'square', 'triangle'];
+    const colors = [COLORS[2], COLORS[0]];
+    const counts = [1, 2, 3, 1];
+    for (let i = 0; i < 4; i++) {
+      frames.push(normalizeConfig({ shape: shapes[i % 3], color: colors[i % 2], count: counts[i] }));
+    }
+    correct = normalizeConfig({ shape: shapes[1], color: colors[0], count: 2 });
+    pool = sequenceDistractors(correct, {
+      shapes: ['circle', 'triangle', 'diamond'],
+      colors: [colors[1], COLORS[1], COLORS[4]],
+      counts: [1, 3],
+    });
+    for (const shape of ['circle', 'square', 'triangle']) {
+      for (const count of [1, 2, 3]) addSequencePair(pool, correct, colors[0], shape, count);
     }
     expl = explanation(
-      'Количество элементов повторяет цикл 1 → 2 → 3 → 1, поэтому следующим будет 2. Цвет также продолжает цикл из трёх оттенков.',
-      'The number of elements cycles 1 → 2 → 3 → 1, so the next is 2. The color also continues its three-color cycle.',
-      'Số lượng phần tử lặp theo chu kỳ 1 → 2 → 3 → 1, vì vậy tiếp theo là 2. Màu sắc cũng tiếp tục chu kỳ ba màu.',
+      'Здесь работают три независимых правила: форма идёт по кругу из трёх фигур, цвет чередуется через один, а количество повторяет 1 → 2 → 3 → 1. Для пятого шага получаем квадрат, первый цвет и две фигуры.',
+      'Three rules work together: the shape cycles through three figures, the color alternates every frame, and the count repeats 1 → 2 → 3 → 1. The fifth frame is a square in the first color with two figures.',
+      'Có ba quy luật cùng lúc: hình dạng lặp theo ba hình, màu sắc xen kẽ mỗi khung và số lượng lặp 1 → 2 → 3 → 1. Khung thứ năm là hình vuông màu đầu tiên với hai hình.',
+    );
+  } else {
+    const color = COLORS[3];
+    for (let i = 0; i < 4; i++) {
+      frames.push(
+        normalizeConfig({
+          shape: 'L',
+          color,
+          count: 1,
+          rotation: i * 90,
+          mirrorH: i % 2 === 1,
+        }),
+      );
+    }
+    correct = normalizeConfig({ shape: 'L', color, count: 1, rotation: 0, mirrorH: false });
+    pool = sequenceDistractors(correct, {
+      rotations: [45, 90, 180, 270],
+      mirrors: [true],
+      shapes: ['T'],
+      colors: [COLORS[1], COLORS[4]],
+      counts: [2],
+    });
+    expl = explanation(
+      'Каждый шаг фигура поворачивается на 90° и одновременно отражается по горизонтали. Через два шага отражение возвращается к исходному состоянию, а четыре поворота — к исходному углу.',
+      'Each step rotates the figure by 90° and toggles its horizontal reflection. After two steps the reflection returns to its original state, and after four rotations the angle also returns.',
+      'Mỗi bước hình xoay 90° và đồng thời lật ngang. Sau hai bước phép lật trở về trạng thái ban đầu, sau bốn lần xoay góc cũng trở về ban đầu.',
     );
   }
 
-  const optionsData = buildOptions(correct, distractorPool, index + 1);
+  const optionsData = buildOptions(correct, pool, index + 1);
   return {
     id: `sequence-${String(index + 1).padStart(2, '0')}`,
     category: 'sequences',
@@ -377,6 +534,10 @@ function makeSequenceTask(index) {
     correctOptionId: optionsData.correctOptionId,
     explanation: expl,
   };
+}
+
+function addSequencePair(pool, correct, color, shape, count) {
+  pool.push(normalizeConfig({ ...correct, shape, color, count }));
 }
 
 const SPATIAL_OPS = [
@@ -590,11 +751,11 @@ async function seedBetaVersion() {
   };
   const interpretations = buildInterpretations();
   await prisma.betaQuizVersion.updateMany({
-    where: { version: { not: 'demo-v1' } },
+    where: { version: { not: 'demo-v2' } },
     data: { isActive: false },
   });
   await prisma.betaQuizVersion.upsert({
-    where: { version: 'demo-v1' },
+    where: { version: 'demo-v2' },
     update: {
       isActive: true,
       title,
@@ -604,7 +765,7 @@ async function seedBetaVersion() {
       timeLimitSeconds: 1800,
     },
     create: {
-      version: 'demo-v1',
+      version: 'demo-v2',
       isActive: true,
       title,
       description,
@@ -634,7 +795,7 @@ async function main() {
   const updatedQuizzes = await backfillQuizzes();
   const taskCount = await seedBetaVersion();
   await seedDefaults();
-  console.log(JSON.stringify({ ok: true, updatedQuizzes, taskCount, version: 'demo-v1' }));
+  console.log(JSON.stringify({ ok: true, updatedQuizzes, taskCount, version: 'demo-v2' }));
 }
 
 main()

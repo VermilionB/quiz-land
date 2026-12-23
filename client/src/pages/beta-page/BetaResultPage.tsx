@@ -6,6 +6,7 @@ import {
   Download,
   FileText,
   Home,
+  ImageDown,
   Share2,
   Sparkles,
   X,
@@ -23,6 +24,8 @@ import { Button } from '@/shared/components/Button';
 import { Loader } from '@/shared/components/Loader';
 import { getTelegramMiniAppUrl } from '@/shared/telegramLinks';
 import {
+  downloadResultCard,
+  isMobileDevice,
   publishResultCard,
   type ResultCard,
 } from '@/pages/quiz-completed-page/components/result-export';
@@ -125,39 +128,48 @@ export default function BetaResultPage() {
     if (pdfStatus === 'loading') return;
     setPdfStatus('loading');
     try {
-      const result = await publishBetaReportPdf(report, nickname);
-      if (result !== 'cancelled') {
-        void sendBetaEvent({
-          eventName: 'downloaded',
-          reportId: report.id,
-          locale,
-        }).catch(() => undefined);
-      }
+      await publishBetaReportPdf(report, nickname);
+      void sendBetaEvent({
+        eventName: 'downloaded',
+        reportId: report.id,
+        locale,
+        payload: { format: 'pdf' },
+      }).catch(() => undefined);
       setPdfStatus('idle');
     } catch {
       setPdfStatus('error');
     }
   };
 
+  const buildCard = (): ResultCard => ({
+    quizTitle: report.title,
+    resultTitle: report.interpretation?.title || t('beta.result.eyebrow'),
+    stat: t('beta.result.score', {
+      score: report.score,
+      max: report.maxScore,
+    }),
+    summary: report.interpretation?.text || report.description,
+    note: report.disclaimer,
+    accent: 'mint',
+    guestName: nickname.trim() || t('beta.result.guest'),
+  });
+
+  const handleDownloadCard = () => {
+    void downloadResultCard(buildCard(), 'png');
+    void sendBetaEvent({
+      eventName: 'downloaded',
+      reportId: report.id,
+      locale,
+      payload: { format: 'png_card' },
+    }).catch(() => undefined);
+  };
+
   const handleShare = async () => {
     if (shareStatus === 'loading') return;
     setShareStatus('loading');
     try {
-      const card: ResultCard = {
-        quizTitle: report.title,
-        resultTitle:
-          report.interpretation?.title || t('beta.result.eyebrow'),
-        stat: t('beta.result.score', {
-          score: report.score,
-          max: report.maxScore,
-        }),
-        summary: report.interpretation?.text || report.description,
-        note: report.disclaimer,
-        accent: 'mint',
-        guestName: nickname.trim() || t('beta.result.guest'),
-      };
       await publishResultCard(
-        card,
+        buildCard(),
         'png',
         t('beta.result.shareText', {
           score: report.score,
@@ -175,6 +187,12 @@ export default function BetaResultPage() {
       setShareStatus('error');
     }
   };
+
+  const canShareCard =
+    isMobileDevice() &&
+    typeof navigator !== 'undefined' &&
+    typeof navigator.share === 'function' &&
+    typeof navigator.canShare === 'function';
 
   const handleFeedback = () => {
     if (!feedback.trim() || feedbackMutation.isPending) return;
@@ -282,12 +300,21 @@ export default function BetaResultPage() {
             </Button>
             <Button
               style='white'
-              loading={shareStatus === 'loading'}
-              onClick={() => void handleShare()}
-              after={<Share2 />}
+              onClick={handleDownloadCard}
+              after={<ImageDown />}
             >
-              {t('beta.result.shareCard')}
+              {t('beta.result.downloadCard')}
             </Button>
+            {canShareCard && (
+              <Button
+                style='white'
+                loading={shareStatus === 'loading'}
+                onClick={() => void handleShare()}
+                after={<Share2 />}
+              >
+                {t('beta.result.shareCard')}
+              </Button>
+            )}
           </div>
           {pdfStatus === 'error' && (
             <p className={styles.errorText}>{t('beta.result.pdfError')}</p>
