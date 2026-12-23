@@ -4,11 +4,17 @@ import type { TBetaReport } from './types';
 
 const WIDTH = 1240;
 const HEIGHT = 1754;
-const MARGIN = 78;
+const MARGIN = 72;
+const CONTENT_WIDTH = WIDTH - MARGIN * 2;
+const PAGE_BOTTOM = HEIGHT - MARGIN - 54;
 const ACCENT = '#80f4d6';
-const TEXT = '#f4f3ff';
-const MUTED = '#b9b7d9';
-const PANEL = '#202346';
+const TEXT = '#f7f6ff';
+const MUTED = '#c7c5e4';
+const PINK = '#ff9fbc';
+const CARD = '#1e2147';
+const CARD_ALT = '#191c3f';
+const CARD_BORDER = '#323667';
+const FONT_FAMILY = 'Arial, "Segoe UI", "DejaVu Sans", sans-serif';
 
 function jpegBytes(dataUrl: string): Uint8Array {
   const binary = atob(dataUrl.split(',')[1]);
@@ -83,7 +89,7 @@ function roundRectPath(
   height: number,
   radius: number,
 ) {
-  const r = Math.min(radius, width / 2, height / 2);
+  const r = Math.max(0, Math.min(radius, width / 2, height / 2));
   ctx.beginPath();
   ctx.moveTo(x + r, y);
   ctx.arcTo(x + width, y, x + width, y + height, r);
@@ -113,15 +119,17 @@ export async function buildBetaReportPdf(
   if (!ctx) throw new Error('Canvas context unavailable');
 
   const pages: Uint8Array[] = [];
-  let y = MARGIN;
   let pageNo = 0;
+  let cursorY = MARGIN;
 
   const setFont = (size: number, weight: 400 | 600 | 700 | 800 = 400) => {
-    ctx.font = `${weight} ${size}px Arial, "Segoe UI", "Noto Sans", sans-serif`;
+    ctx.font = `${weight} ${size}px ${FONT_FAMILY}`;
   };
 
   const wrapLines = (value: string, maxWidth: number): string[] => {
-    const words = value.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+    const normalized = String(value || '').replace(/\s+/g, ' ').trim();
+    if (!normalized) return [];
+    const words = normalized.split(' ').filter(Boolean);
     const lines: string[] = [];
     let current = '';
     for (let word of words) {
@@ -146,18 +154,73 @@ export async function buildBetaReportPdf(
       current = word;
     }
     if (current) lines.push(current);
-    return lines.length ? lines : [''];
+    return lines;
+  };
+
+  const layoutLines = (
+    value: string,
+    maxWidth: number,
+    size: number,
+    weight: 400 | 600 | 700 | 800 = 400,
+  ): string[] => {
+    setFont(size, weight);
+    return wrapLines(value, maxWidth);
+  };
+
+  const drawLine = (
+    value: string,
+    x: number,
+    top: number,
+    size: number,
+    color: string,
+    weight: 400 | 600 | 700 | 800 = 400,
+    align: CanvasTextAlign = 'left',
+  ) => {
+    setFont(size, weight);
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.fillText(value, x, top + size);
+    ctx.textAlign = 'left';
+  };
+
+  const drawLines = (
+    lines: string[],
+    x: number,
+    top: number,
+    size: number,
+    color: string,
+    lineHeight: number,
+    weight: 400 | 600 | 700 | 800 = 400,
+  ): number => {
+    let currentTop = top;
+    setFont(size, weight);
+    ctx.fillStyle = color;
+    for (const line of lines) {
+      setFont(size, weight);
+      ctx.fillStyle = color;
+      ctx.fillText(line, x, currentTop + size);
+      currentTop += lineHeight;
+    }
+    return currentTop;
   };
 
   const drawFooter = () => {
-    setFont(20, 600);
-    ctx.fillStyle = MUTED;
-    ctx.textAlign = 'left';
-    ctx.fillText(
-      `QuizLand · ${i18n.t('beta.result.eyebrow')} · ${pageNo}`,
-      MARGIN,
-      HEIGHT - 42,
+    ctx.strokeStyle = 'rgba(199,197,228,0.22)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(MARGIN, HEIGHT - 58);
+    ctx.lineTo(WIDTH - MARGIN, HEIGHT - 58);
+    ctx.stroke();
+    drawLine('QuizLand', MARGIN, HEIGHT - 44, 18, ACCENT, 800);
+    drawLine(
+      i18n.t('beta.result.eyebrow'),
+      MARGIN + 112,
+      HEIGHT - 44,
+      17,
+      MUTED,
+      400,
     );
+    drawLine(String(pageNo), WIDTH - MARGIN, HEIGHT - 44, 17, MUTED, 600, 'right');
   };
 
   const finalizePage = () => {
@@ -169,83 +232,66 @@ export async function buildBetaReportPdf(
     if (pageNo > 0) finalizePage();
     pageNo++;
     const gradient = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
-    gradient.addColorStop(0, '#24265b');
-    gradient.addColorStop(0.55, '#191a38');
-    gradient.addColorStop(1, '#101525');
+    gradient.addColorStop(0, '#222552');
+    gradient.addColorStop(0.55, '#181a3a');
+    gradient.addColorStop(1, '#101426');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
-    y = MARGIN;
+    const glow = ctx.createRadialGradient(WIDTH - 120, 80, 10, WIDTH - 120, 80, 430);
+    glow.addColorStop(0, 'rgba(128,244,214,0.14)');
+    glow.addColorStop(1, 'rgba(128,244,214,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, WIDTH, 560);
+    cursorY = MARGIN;
   };
+
+  const remainingHeight = () => PAGE_BOTTOM - cursorY;
 
   const ensureSpace = (height: number) => {
-    if (y + height > HEIGHT - MARGIN - 46) startPage();
+    if (height > remainingHeight()) startPage();
   };
 
-  const drawText = (
-    value: string,
-    size: number,
-    color = TEXT,
-    weight: 400 | 600 | 700 | 800 = 400,
-    x = MARGIN,
-    align: CanvasTextAlign = 'left',
+  const drawCard = (
+    height: number,
+    drawContent: (contentX: number, contentWidth: number, top: number) => void,
+    options: { accent?: string; fill?: string; inset?: number } = {},
   ) => {
-    setFont(size, weight);
-    ctx.fillStyle = color;
-    ctx.textAlign = align;
-    ctx.fillText(value, x, y + size);
-    ctx.textAlign = 'left';
-    y += size * 1.25;
-  };
-
-  const drawParagraph = (
-    value: string,
-    size = 27,
-    color = TEXT,
-    weight: 400 | 600 | 700 | 800 = 400,
-    options: { lineHeight?: number; gapAfter?: number; maxWidth?: number } = {},
-  ) => {
-    if (!value) return;
-    const lineHeight = options.lineHeight ?? Math.round(size * 1.42);
-    const maxWidth = options.maxWidth ?? WIDTH - MARGIN * 2;
-    setFont(size, weight);
-    const lines = wrapLines(value, maxWidth);
-    for (const line of lines) {
-      ensureSpace(lineHeight);
-      setFont(size, weight);
-      ctx.fillStyle = color;
-      ctx.textAlign = 'left';
-      ctx.fillText(line, MARGIN, y + size);
-      y += lineHeight;
-    }
-    y += options.gapAfter ?? 10;
-  };
-
-  const drawPanel = (height: number) => {
     ensureSpace(height);
-    const top = y;
-    ctx.fillStyle = PANEL;
-    roundRectPath(ctx, MARGIN, top, WIDTH - MARGIN * 2, height, 28);
+    const top = cursorY;
+    const inset = options.inset ?? 44;
+    ctx.fillStyle = options.fill || CARD;
+    roundRectPath(ctx, MARGIN, top, CONTENT_WIDTH, height, 26);
     ctx.fill();
-    ctx.fillStyle = ACCENT;
-    ctx.fillRect(MARGIN, top + 18, 8, height - 36);
-    y = top + 30;
+    ctx.strokeStyle = CARD_BORDER;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    if (options.accent) {
+      ctx.fillStyle = options.accent;
+      roundRectPath(ctx, MARGIN + 17, top + 24, 6, height - 48, 3);
+      ctx.fill();
+    }
+    const contentX = MARGIN + inset + (options.accent ? 18 : 0);
+    const contentWidth = CONTENT_WIDTH - inset * 2 - (options.accent ? 18 : 0);
+    drawContent(contentX, contentWidth, top);
+    cursorY = top + height + 24;
   };
 
-  const drawImageFit = async (src: string, maxWidth: number, maxHeight: number) => {
-    const image = await loadImage(src);
-    if (!image) return;
-    const w = image.naturalWidth || image.width || 1;
-    const h = image.naturalHeight || image.height || 1;
-    const scale = Math.min(maxWidth / w, maxHeight / h);
-    const dw = Math.round(w * scale);
-    const dh = Math.round(h * scale);
-    ensureSpace(dh + 20);
-    const x = MARGIN + (maxWidth - dw) / 2;
-    ctx.fillStyle = '#f7f5ff';
-    roundRectPath(ctx, x - 10, y - 8, dw + 20, dh + 16, 20);
-    ctx.fill();
-    ctx.drawImage(image, x, y, dw, dh);
-    y += dh + 26;
+  const drawCardTitle = (
+    title: string,
+    contentX: number,
+    contentWidth: number,
+    top: number,
+    size = 27,
+  ) => {
+    drawLine(title, contentX, top, size, ACCENT, 800);
+    const ruleY = top + size + 16;
+    ctx.strokeStyle = 'rgba(128,244,214,0.22)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(contentX, ruleY);
+    ctx.lineTo(contentX + contentWidth, ruleY);
+    ctx.stroke();
+    return ruleY + 18;
   };
 
   const formatTime = (seconds: number) => {
@@ -253,6 +299,7 @@ export async function buildBetaReportPdf(
     const secs = seconds % 60;
     return `${mins}:${String(secs).padStart(2, '0')}`;
   };
+
   const formatDate = (value: string | null) => {
     if (!value) return '—';
     try {
@@ -262,135 +309,359 @@ export async function buildBetaReportPdf(
     }
   };
 
+  // ---------- Page 1: summary ----------
   startPage();
-  drawText(
+
+  // Brand badge + eyebrow
+  ctx.fillStyle = ACCENT;
+  roundRectPath(ctx, MARGIN, cursorY + 2, 16, 16, 5);
+  ctx.fill();
+  drawLine('QUIZLAND', MARGIN + 28, cursorY - 1, 18, ACCENT, 800);
+  drawLine(
     i18n.t('beta.result.eyebrow').toUpperCase(),
-    22,
-    ACCENT,
-    800,
-  );
-  drawText(report.title, 48, TEXT, 800);
-  if (nickname?.trim()) {
-    drawParagraph(
-      i18n.t('beta.result.participant', { name: nickname.trim() }),
-      24,
-      ACCENT,
-      600,
-      { gapAfter: 4 },
-    );
-  }
-  drawParagraph(
-    `${i18n.t('beta.result.date', { date: formatDate(report.completedAt) })} · ${i18n.t('beta.result.version', { version: report.version })} · ${i18n.t('beta.result.reportId', { id: report.id })}`,
-    20,
+    WIDTH - MARGIN,
+    cursorY - 1,
+    17,
     MUTED,
-    400,
-    { gapAfter: 18 },
+    700,
+    'right',
   );
+  cursorY += 38;
 
-  drawPanel(260);
-  drawText(
-    i18n.t('beta.result.score', { score: report.score, max: report.maxScore }),
-    64,
-    TEXT,
-    800,
-  );
-  drawText(
-    `${i18n.t('beta.result.percent', { percent: report.percentage })} · ${i18n.t('beta.result.timeSpent', { time: formatTime(report.timeSpentSeconds) })}`,
-    26,
-    ACCENT,
-    600,
-  );
-  drawParagraph(report.description, 22, MUTED, 400, { gapAfter: 4 });
-  y += 12;
-
-  ensureSpace(120);
-  drawText(i18n.t('beta.result.categories'), 30, ACCENT, 700);
-  for (const category of report.categories) {
-    ensureSpace(50);
-    const label = i18n.t(`beta.category.${category.key}`, {
-      defaultValue: category.key,
-    });
-    setFont(24, 600);
-    ctx.fillStyle = TEXT;
-    ctx.fillText(label, MARGIN, y + 24);
-    ctx.fillStyle = '#34386a';
-    roundRectPath(ctx, MARGIN + 300, y + 6, 560, 18, 9);
-    ctx.fill();
-    const ratio = category.total > 0 ? category.correct / category.total : 0;
-    ctx.fillStyle = ACCENT;
-    roundRectPath(
-      ctx,
-      MARGIN + 300,
-      y + 6,
-      Math.max(8, 560 * ratio),
-      18,
-      9,
-    );
-    ctx.fill();
-    ctx.fillStyle = TEXT;
-    ctx.textAlign = 'right';
-    ctx.fillText(`${category.correct}/${category.total}`, WIDTH - MARGIN, y + 24);
-    ctx.textAlign = 'left';
-    y += 40;
+  const titleLines = layoutLines(report.title, CONTENT_WIDTH, 46, 800);
+  for (const line of titleLines) {
+    drawLine(line, MARGIN, cursorY, 46, TEXT, 800);
+    cursorY += 56;
   }
-  y += 16;
+  cursorY += 4;
 
-  if (report.interpretation) {
-    ensureSpace(130);
-    drawText(i18n.t('beta.result.interpretation'), 32, ACCENT, 800);
-    drawText(report.interpretation.title, 34, TEXT, 800);
-    drawParagraph(report.interpretation.text, 25, TEXT, 400, { gapAfter: 12 });
-    if (report.interpretation.recommendations.length) {
-      drawText(i18n.t('beta.result.recommendations'), 26, ACCENT, 700);
-      for (const rec of report.interpretation.recommendations) {
-        drawParagraph(`• ${rec}`, 23, TEXT, 400, { gapAfter: 2 });
-      }
-    }
-    y += 10;
-  }
-
-  drawParagraph(report.disclaimer, 20, MUTED, 400, { gapAfter: 10 });
-
-  startPage();
-  drawText(i18n.t('beta.result.review'), 40, TEXT, 800);
-  drawParagraph(i18n.t('beta.result.reviewNote'), 21, MUTED, 400, {
-    gapAfter: 16,
-  });
-
-  for (const question of report.questions) {
-    ensureSpace(260);
-    const categoryLabel = i18n.t(`beta.category.${question.category}`, {
-      defaultValue: question.category,
-    });
-    drawText(
-      `#${question.order} · ${categoryLabel}`,
-      22,
+  if (nickname?.trim()) {
+    drawLine(
+      i18n.t('beta.result.participant', { name: nickname.trim() }),
+      MARGIN,
+      cursorY,
+      24,
       ACCENT,
       700,
     );
-    drawParagraph(question.prompt, 27, TEXT, 700, { gapAfter: 6 });
-    if (question.image) {
-      await drawImageFit(question.image, 340, 250);
+    cursorY += 34;
+  }
+
+  const metaText = `${i18n.t('beta.result.date', { date: formatDate(report.completedAt) })}  ·  ${i18n.t('beta.result.version', { version: report.version })}  ·  ${i18n.t('beta.result.reportId', { id: report.id })}`;
+  const metaLines = layoutLines(metaText, CONTENT_WIDTH, 18, 400);
+  cursorY = drawLines(metaLines, MARGIN, cursorY, 18, MUTED, 26, 400);
+  cursorY += 22;
+
+  // Score card
+  const descSize = 21;
+  const descLineHeight = 31;
+  const descLines = layoutLines(report.description || '', 880, descSize, 400);
+  const scoreCardHeight =
+    34 + 82 + 14 + 34 + (descLines.length ? 16 + descLines.length * descLineHeight : 0) + 30;
+  drawCard(
+    scoreCardHeight,
+    (contentX, contentWidth, top) => {
+      let cy = top + 32;
+      drawLine(
+        i18n.t('beta.result.score', {
+          score: report.score,
+          max: report.maxScore,
+        }),
+        contentX,
+        cy,
+        68,
+        TEXT,
+        800,
+      );
+      cy += 86;
+      drawLine(
+        `${i18n.t('beta.result.percent', { percent: report.percentage })}  ·  ${i18n.t('beta.result.timeSpent', { time: formatTime(report.timeSpentSeconds) })}`,
+        contentX,
+        cy,
+        25,
+        ACCENT,
+        700,
+      );
+      cy += 40;
+      if (descLines.length) {
+        ctx.fillStyle = 'rgba(255,255,255,0.09)';
+        ctx.fillRect(contentX, cy, contentWidth, 2);
+        cy += 16;
+        drawLines(descLines, contentX, cy, descSize, MUTED, descLineHeight, 400);
+      }
+    },
+    { accent: ACCENT },
+  );
+
+  // Categories card
+  const categoryRows = report.categories || [];
+  const categoriesHeight = 34 + 27 + 28 + Math.max(1, categoryRows.length) * 46 + 26;
+  drawCard(categoriesHeight, (contentX, contentWidth, top) => {
+    let cy = drawCardTitle(
+      i18n.t('beta.result.categories'),
+      contentX,
+      contentWidth,
+      top + 30,
+      25,
+    );
+    if (!categoryRows.length) {
+      drawLine('—', contentX, cy, 22, MUTED, 400);
+      return;
     }
+    const barOffset = 270;
+    const barWidth = Math.max(100, contentWidth - barOffset - 80);
+    for (const category of categoryRows) {
+      const label = i18n.t(`beta.category.${category.key}`, {
+        defaultValue: category.key,
+      });
+      drawLine(label, contentX, cy + 5, 22, TEXT, 600);
+      const barX = contentX + barOffset;
+      const barY = cy + 12;
+      ctx.fillStyle = '#34386a';
+      roundRectPath(ctx, barX, barY, barWidth, 16, 8);
+      ctx.fill();
+      const ratio = category.total > 0 ? category.correct / category.total : 0;
+      ctx.fillStyle = ACCENT;
+      roundRectPath(ctx, barX, barY, Math.max(10, barWidth * ratio), 16, 8);
+      ctx.fill();
+      drawLine(
+        `${category.correct}/${category.total}`,
+        contentX + contentWidth,
+        cy + 5,
+        22,
+        TEXT,
+        700,
+        'right',
+      );
+      cy += 46;
+    }
+  });
+
+  // Interpretation + recommendations card
+  if (report.interpretation) {
+    const interpSize = 23;
+    const interpLH = 34;
+    const interpLines = layoutLines(
+      report.interpretation.text || '',
+      CONTENT_WIDTH - 130,
+      interpSize,
+      400,
+    );
+    const recSize = 21;
+    const recLH = 31;
+    const recLines = report.interpretation.recommendations.map((rec) => ({
+      text: rec,
+      lines: layoutLines(`•  ${rec}`, CONTENT_WIDTH - 130, recSize, 400),
+    }));
+    const interpTitleLines = layoutLines(
+      report.interpretation.title || '',
+      CONTENT_WIDTH - 130,
+      31,
+      800,
+    );
+    const height =
+      30 +
+      25 +
+      28 +
+      interpTitleLines.length * 39 +
+      8 +
+      interpLines.length * interpLH +
+      (recLines.length ? 20 + 26 + 16 + recLines.reduce((sum, item) => sum + item.lines.length * recLH, 0) : 0) +
+      30;
+
+    if (height <= PAGE_BOTTOM - MARGIN) {
+      drawCard(height, (contentX, contentWidth, top) => {
+        let cy = drawCardTitle(
+          i18n.t('beta.result.interpretation'),
+          contentX,
+          contentWidth,
+          top + 30,
+          25,
+        );
+        cy = drawLines(interpTitleLines, contentX, cy, 31, TEXT, 39, 800);
+        cy += 8;
+        cy = drawLines(interpLines, contentX, cy, interpSize, TEXT, interpLH, 400);
+        if (recLines.length) {
+          cy += 18;
+          drawLine(
+            i18n.t('beta.result.recommendations'),
+            contentX,
+            cy,
+            23,
+            ACCENT,
+            700,
+          );
+          cy += 40;
+          for (const rec of recLines) {
+            cy = drawLines(rec.lines, contentX, cy, recSize, TEXT, recLH, 400);
+            cy += 2;
+          }
+        }
+      });
+    } else {
+      // Large interpretation: text card + recommendations card on separate pages if needed.
+      drawCard(
+        30 + 25 + 28 + interpTitleLines.length * 39 + 8 + interpLines.length * interpLH + 30,
+        (contentX, contentWidth, top) => {
+          let cy = drawCardTitle(
+            i18n.t('beta.result.interpretation'),
+            contentX,
+            contentWidth,
+            top + 30,
+            25,
+          );
+          cy = drawLines(interpTitleLines, contentX, cy, 31, TEXT, 39, 800);
+          cy += 8;
+          drawLines(interpLines, contentX, cy, interpSize, TEXT, interpLH, 400);
+        },
+      );
+      if (recLines.length) {
+        const recHeight =
+          30 + 25 + 28 + 16 + recLines.reduce((sum, item) => sum + item.lines.length * recLH, 0) + 30;
+        drawCard(recHeight, (contentX, contentWidth, top) => {
+          const cy = drawCardTitle(
+            i18n.t('beta.result.recommendations'),
+            contentX,
+            contentWidth,
+            top + 30,
+            25,
+          );
+          let ry = cy + 6;
+          for (const rec of recLines) {
+            ry = drawLines(rec.lines, contentX, ry, recSize, TEXT, recLH, 400);
+            ry += 2;
+          }
+        });
+      }
+    }
+  }
+
+  // Disclaimer card
+  const disclaimerLines = layoutLines(report.disclaimer || '', CONTENT_WIDTH - 88, 18, 400);
+  const disclaimerHeight = 26 + disclaimerLines.length * 26 + 24;
+  drawCard(
+    disclaimerHeight,
+    (contentX, _contentWidth, top) => {
+      const cy = top + 24;
+      drawLines(disclaimerLines, contentX, cy, 18, MUTED, 26, 400);
+    },
+    { fill: CARD_ALT, inset: 30 },
+  );
+
+  // ---------- Review pages ----------
+  startPage();
+  const reviewTitleLines = layoutLines(
+    i18n.t('beta.result.review'),
+    CONTENT_WIDTH,
+    38,
+    800,
+  );
+  for (const line of reviewTitleLines) {
+    drawLine(line, MARGIN, cursorY, 38, TEXT, 800);
+    cursorY += 46;
+  }
+  const noteLines = layoutLines(
+    i18n.t('beta.result.reviewNote'),
+    CONTENT_WIDTH,
+    19,
+    400,
+  );
+  cursorY = drawLines(noteLines, MARGIN, cursorY, 19, MUTED, 27, 400);
+  cursorY += 20;
+
+  const contentInset = 42;
+  const cardContentWidth = CONTENT_WIDTH - contentInset * 2 - 18;
+
+  for (const question of report.questions) {
+    const categoryLabel = i18n.t(`beta.category.${question.category}`, {
+      defaultValue: question.category,
+    });
+    const promptLines = layoutLines(question.prompt, cardContentWidth, 25, 700);
+    const explanationLines = layoutLines(
+      question.explanation || '',
+      cardContentWidth,
+      21,
+      400,
+    );
     const letterOf = (id: string | null) => {
       if (!id) return i18n.t('beta.result.noAnswer');
       return i18n.t('beta.result.option', { letter: id });
     };
-    const status = question.isCorrect
+    const statusText = question.isCorrect
       ? i18n.t('beta.result.correct')
       : i18n.t('beta.result.wrong');
-    drawParagraph(
-      `${i18n.t('beta.result.yourAnswer')}: ${letterOf(question.selectedOptionId)} · ${i18n.t('beta.result.correctAnswer')}: ${letterOf(question.correctOptionId)} · ${status}`,
-      22,
-      question.isCorrect ? ACCENT : '#ff9fbc',
+    const answerLines = layoutLines(
+      `${i18n.t('beta.result.yourAnswer')}: ${letterOf(question.selectedOptionId)}  ·  ${i18n.t('beta.result.correctAnswer')}: ${letterOf(question.correctOptionId)}  ·  ${statusText}`,
+      cardContentWidth,
+      19,
       600,
-      { gapAfter: 4 },
     );
-    drawParagraph(question.explanation, 22, TEXT, 400, { gapAfter: 22 });
-    ensureSpace(2);
-    ctx.fillStyle = 'rgba(216,214,255,.18)';
-    ctx.fillRect(MARGIN, y, WIDTH - MARGIN * 2, 2);
-    y += 24;
+
+    let image: HTMLImageElement | null = null;
+    let imageW = 0;
+    let imageH = 0;
+    if (question.image) {
+      image = await loadImage(question.image);
+      if (image) {
+        const iw = image.naturalWidth || image.width || 1;
+        const ih = image.naturalHeight || image.height || 1;
+        const maxW = Math.min(300, cardContentWidth);
+        const maxH = 170;
+        const scale = Math.min(maxW / iw, maxH / ih);
+        imageW = Math.round(iw * scale);
+        imageH = Math.round(ih * scale);
+      }
+    }
+
+    let cardHeight = 28 + 26 + 10 + promptLines.length * 34;
+    if (image) {
+      cardHeight += 10 + imageH + 16;
+    }
+    cardHeight += answerLines.length * 28 + 10 + explanationLines.length * 31 + 26;
+    const maxCardHeight = PAGE_BOTTOM - MARGIN - 10;
+    if (cardHeight > maxCardHeight) {
+      // Extremely long card: allow it to start on a fresh page; content sizes are bounded.
+      ensureSpace(maxCardHeight);
+    } else {
+      ensureSpace(cardHeight);
+    }
+
+    drawCard(
+      cardHeight,
+      (contentX, _contentWidth, top) => {
+        let cy = top + 26;
+        drawLine(
+          `#${question.order}  ·  ${categoryLabel}`,
+          contentX,
+          cy,
+          20,
+          ACCENT,
+          700,
+        );
+        cy += 34;
+        cy = drawLines(promptLines, contentX, cy, 25, TEXT, 34, 700);
+        if (image) {
+          cy += 8;
+          ctx.fillStyle = '#f7f5ff';
+          roundRectPath(ctx, contentX - 8, cy - 8, imageW + 16, imageH + 16, 16);
+          ctx.fill();
+          ctx.drawImage(image as HTMLImageElement, contentX, cy, imageW, imageH);
+          cy += imageH + 20;
+        }
+        cy = drawLines(
+          answerLines,
+          contentX,
+          cy,
+          19,
+          question.isCorrect ? ACCENT : PINK,
+          28,
+          600,
+        );
+        cy += 10;
+        drawLines(explanationLines, contentX, cy, 21, TEXT, 31, 400);
+      },
+      { accent: question.isCorrect ? ACCENT : PINK },
+    );
   }
 
   if (pageNo === 0) startPage();

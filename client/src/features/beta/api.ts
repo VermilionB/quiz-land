@@ -62,6 +62,27 @@ export const getBetaReport = async (
   return response?.data;
 };
 
+export interface TBetaReportSummary {
+  id: string;
+  attemptId: string;
+  attemptNumber: number;
+  title: string;
+  version: string;
+  score: number;
+  maxScore: number;
+  percentage: number;
+  timeSpentSeconds: number;
+  completedAt: string;
+  createdAt: string;
+}
+
+export const getBetaReports = async (
+  lang: string,
+): Promise<TBetaReportSummary[]> => {
+  const response = await api.get('/beta/reports', { params: { lang } });
+  return response?.data;
+};
+
 export const getLatestBetaReport = async (
   lang: string,
 ): Promise<TBetaReport | null> => {

@@ -824,6 +824,51 @@ export class BetaService {
     return this.buildReportView(report, version, locale);
   }
 
+  async listReports(user: TUser, langRaw?: string) {
+    const locale = normalizeLocale(langRaw, normalizeLocale(user.language_code));
+    const reports = await this.prisma.betaReport.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: 'desc' },
+      include: {
+        attempt: {
+          select: {
+            attemptNumber: true,
+            score: true,
+            maxScore: true,
+            timeSpentSeconds: true,
+            completedAt: true,
+            version: { select: { title: true, version: true } },
+          },
+        },
+      },
+    });
+    return reports.map((report) => {
+      const snapshot = (report.snapshot || {}) as Record<string, any>;
+      const score = snapshot.score ?? report.attempt.score ?? 0;
+      const maxScore = snapshot.maxScore ?? report.attempt.maxScore ?? 30;
+      return {
+        id: report.id,
+        attemptId: report.attemptId,
+        attemptNumber: report.attempt.attemptNumber,
+        title: localize(
+          snapshot.title || report.attempt.version.title,
+          locale,
+        ),
+        version: report.attempt.version.version,
+        score,
+        maxScore,
+        percentage:
+          snapshot.percentage ??
+          (maxScore > 0 ? Math.round((score / maxScore) * 1000) / 10 : 0),
+        timeSpentSeconds:
+          snapshot.timeSpentSeconds ?? report.attempt.timeSpentSeconds ?? 0,
+        completedAt:
+          snapshot.completedAt || report.attempt.completedAt || report.createdAt,
+        createdAt: report.createdAt,
+      };
+    });
+  }
+
   async getLatestReport(user: TUser, langRaw?: string) {
     const report = await this.prisma.betaReport.findFirst({
       where: { userId: user.id },

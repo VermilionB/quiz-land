@@ -67,6 +67,11 @@ export class BetaController {
     return this.betaService.finishAttempt(user, attemptId, dto);
   }
 
+  @Get('reports')
+  listReports(@ReqUser() user: TUser, @Query('lang') lang?: string) {
+    return this.betaService.listReports(user, lang);
+  }
+
   @Get('report/latest')
   getLatestReport(@ReqUser() user: TUser, @Query('lang') lang?: string) {
     return this.betaService.getLatestReport(user, lang);
