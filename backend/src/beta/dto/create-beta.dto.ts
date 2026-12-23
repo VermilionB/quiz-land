@@ -26,6 +26,11 @@ export class BetaEnrollDto {
   @IsString()
   @MaxLength(8)
   locale?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  platform?: string;
 }
 
 export class BetaStartAttemptDto {
@@ -42,6 +47,11 @@ export class BetaStartAttemptDto {
   @IsOptional()
   @IsBoolean()
   retake?: boolean;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  platform?: string;
 }
 
 export class BetaSubmitAnswerDto {
@@ -59,17 +69,30 @@ export class BetaFinishAttemptDto {
   @IsString()
   @MaxLength(8)
   lang?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  platform?: string;
 }
 
 export class BetaEventDto {
   @IsString()
-  @IsIn(['visit', 'report_opened', 'downloaded', 'share_clicked', 'voluntary_feedback'])
+  @IsIn([
+    'visit',
+    'report_opened',
+    'downloaded',
+    'share_clicked',
+    'voluntary_feedback',
+    'client_error',
+  ])
   eventName:
     | 'visit'
     | 'report_opened'
     | 'downloaded'
     | 'share_clicked'
-    | 'voluntary_feedback';
+    | 'voluntary_feedback'
+    | 'client_error';
 
   @IsOptional()
   @IsString()
@@ -80,6 +103,11 @@ export class BetaEventDto {
   @IsString()
   @MaxLength(8)
   locale?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  platform?: string;
 
   @IsOptional()
   @IsObject()

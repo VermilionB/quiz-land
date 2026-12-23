@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Post,
@@ -26,8 +27,14 @@ export class BetaController {
     @ReqUser() user: TUser,
     @Query('campaign') campaign?: string,
     @Query('lang') lang?: string,
+    @Query('platform') platform?: string,
   ) {
-    return this.betaService.getStatus(user, campaign, lang);
+    return this.betaService.getStatus(user, campaign, lang, platform);
+  }
+
+  @Delete('me')
+  deleteMyData(@ReqUser() user: TUser) {
+    return this.betaService.deleteMyData(user);
   }
 
   @Post('enroll')

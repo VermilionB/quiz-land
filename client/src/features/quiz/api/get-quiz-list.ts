@@ -63,6 +63,7 @@ export const getCatalogMeta = async () => {
     duration: Record<string, number>;
     languages: Record<string, number>;
     access: Record<string, number>;
+    formats: Record<string, number>;
   }>('/quiz/filters/meta');
   return response.data;
 };

@@ -35,6 +35,8 @@ export const PROD_QUIZ_DURATIONS = ['short', 'medium', 'long'] as const;
 export type TProdQuizDuration = typeof PROD_QUIZ_DURATIONS[number];
 export const PROD_QUIZ_ACCESS = ['free', 'paid', 'premium'] as const;
 export type TProdQuizAccess = typeof PROD_QUIZ_ACCESS[number];
+export const PROD_QUIZ_FORMATS = ['scores', 'profile', 'correct'] as const;
+export type TProdQuizFormat = typeof PROD_QUIZ_FORMATS[number];
 export const PROD_QUIZ_LANGUAGES = ['ru', 'en', 'vi'] as const;
 export type TProdQuizLanguage = typeof PROD_QUIZ_LANGUAGES[number];
 export const PROD_QUIZ_STATUSES = ['new', 'completed', 'not_completed'] as const;
@@ -47,6 +49,7 @@ export type TProdQuizFilters = {
   difficulty: TProdQuizDifficulty[];
   duration: TProdQuizDuration[];
   access: TProdQuizAccess[];
+  format: TProdQuizFormat[];
   languages: TProdQuizLanguage[];
   status: TProdQuizStatus[];
   sort: TProdQuizSort | '';
@@ -57,6 +60,7 @@ export const EMPTY_PROD_QUIZ_FILTERS: TProdQuizFilters = {
   difficulty: [],
   duration: [],
   access: [],
+  format: [],
   languages: [],
   status: [],
   sort: '',
@@ -68,6 +72,7 @@ export function activeProdQuizFilters(filters: TProdQuizFilters) {
     filters.difficulty.length +
     filters.duration.length +
     filters.access.length +
+    filters.format.length +
     filters.languages.length +
     filters.status.length +
     Number(Boolean(filters.sort))
@@ -80,6 +85,7 @@ export function prodFilterParams(filters: TProdQuizFilters = EMPTY_PROD_QUIZ_FIL
     ...(filters.difficulty.length ? { difficulty: filters.difficulty.join(',') } : {}),
     ...(filters.duration.length ? { duration: filters.duration.join(',') } : {}),
     ...(filters.access.length ? { access: filters.access.join(',') } : {}),
+    ...(filters.format.length ? { format: filters.format.join(',') } : {}),
     ...(filters.languages.length ? { language: filters.languages.join(',') } : {}),
     ...(filters.status.length ? { status: filters.status.join(',') } : {}),
     ...(filters.sort ? { sort: filters.sort } : {}),

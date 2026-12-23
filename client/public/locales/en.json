@@ -84,7 +84,8 @@
       "access": "Access",
       "language": "Language",
       "status": "Status",
-      "sort": "Sort"
+      "sort": "Sort",
+      "format": "Result format"
     },
     "categories": {
       "educational": "Educational",
@@ -127,6 +128,11 @@
       "popular": "Popular",
       "new": "New",
       "duration": "By duration"
+    },
+    "format": {
+      "scores": "Scores",
+      "profile": "Personality profile",
+      "correct": "Correct answers"
     }
   },
   "create_page": {
@@ -452,9 +458,23 @@
       "refresh": "Refresh",
       "orders": "Stars payments",
       "refund": "Refund",
-      "noOrders": "No orders yet"
+      "noOrders": "No orders yet",
+      "refusals": "Refusals",
+      "errors": "Errors",
+      "testAccounts": "Test accounts",
+      "testAttempts": "Test attempts",
+      "languages": "Languages",
+      "platforms": "Platforms",
+      "visits": "Visits",
+      "language": "Language",
+      "platform": "Platform",
+      "unique": "Unique"
     },
-    "retake": "Take again"
+    "retake": "Take again",
+    "deleteHint": "You can delete your beta data at any time: enrollment, attempts and reports. This frees a beta seat but keeps your QuizLand profile.",
+    "deleteData": "Delete my beta data",
+    "deleteConfirm": "Delete your beta enrollment, attempts and reports? This cannot be undone.",
+    "deleteDone": "Beta data deleted."
   },
   "leaderboard": {
     "title": "Leaderboard",

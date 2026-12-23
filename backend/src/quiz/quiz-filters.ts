@@ -2,6 +2,8 @@ import { QuizDifficulty, QuizPublicationStatus } from '@prisma/client';
 
 export type TCatalogSort = 'popular' | 'new' | 'duration';
 
+export type TCatalogResultFormat = 'scores' | 'profile' | 'correct';
+
 export interface TCatalogFilters {
   categories: string[];
   difficulty: QuizDifficulty[];
@@ -9,6 +11,7 @@ export interface TCatalogFilters {
   access: ('free' | 'paid' | 'premium')[];
   languages: string[];
   status: ('new' | 'completed' | 'not_completed')[];
+  format: TCatalogResultFormat[];
   sort?: TCatalogSort;
 }
 
@@ -44,6 +47,10 @@ export function parseCatalogFilters(query: Record<string, unknown>): TCatalogFil
     (value): value is 'new' | 'completed' | 'not_completed' =>
       ['new', 'completed', 'not_completed'].includes(value),
   );
+  const format = splitList(query.format).filter(
+    (value): value is TCatalogResultFormat =>
+      ['scores', 'profile', 'correct'].includes(value),
+  );
   const sortRaw = String(query.sort ?? '').trim();
   const sort = (['popular', 'new', 'duration'] as const).includes(
     sortRaw as TCatalogSort,
@@ -60,8 +67,17 @@ export function parseCatalogFilters(query: Record<string, unknown>): TCatalogFil
       ? splitList(query.language)
       : splitList(query.languages),
     status,
+    format,
     sort,
   };
+}
+
+export function resultFormatOf(
+  scoringAlgorithm: string | null | undefined,
+): TCatalogResultFormat {
+  if (scoringAlgorithm === 'PERSONALITY_TEST') return 'profile';
+  if (scoringAlgorithm === 'WEIGHTED_SCALE') return 'scores';
+  return 'correct';
 }
 
 export function durationBucket(minutes: number | null | undefined): 'short' | 'medium' | 'long' | null {

@@ -12,11 +12,15 @@ import {
   X,
 } from 'lucide-react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 
-import { getBetaReport, sendBetaEvent } from '@/features/beta/api';
+import {
+  getBetaReport,
+  reportBetaClientError,
+  sendBetaEvent,
+} from '@/features/beta/api';
 import { publishBetaReportPdf } from '@/features/beta/report-pdf';
 import type { TBetaReport } from '@/features/beta/types';
 import { PageLayout } from '@/layouts/page-layout';
@@ -57,6 +61,10 @@ export default function BetaResultPage() {
   const locale = normalizeLocale(i18n.resolvedLanguage || i18n.language);
   const navigate = useNavigate();
   const { id } = useParams();
+  const [searchParams] = useSearchParams();
+  const autoPdf = searchParams.get('autopdf') === '1';
+  const autoPdfStarted = useRef(false);
+  const reportedReportError = useRef<unknown>(null);
   const [showReview, setShowReview] = useState(false);
   const [nickname, setNickname] = useState('');
   const [pdfStatus, setPdfStatus] = useState<'idle' | 'loading' | 'error'>('idle');
@@ -83,9 +91,47 @@ export default function BetaResultPage() {
       setFeedback('');
       setFeedbackSent(true);
     },
+    onError: (error) => {
+      reportBetaClientError('feedback_send', error, locale);
+    },
   });
 
   const report = reportQuery.data;
+
+  useEffect(() => {
+    if (
+      reportQuery.isError &&
+      reportQuery.error !== reportedReportError.current
+    ) {
+      reportedReportError.current = reportQuery.error;
+      reportBetaClientError('report_load', reportQuery.error, locale);
+    }
+  }, [reportQuery.isError, reportQuery.error, locale]);
+
+  const handlePdf = useCallback(async () => {
+    if (!report || pdfStatus === 'loading') return;
+    setPdfStatus('loading');
+    try {
+      await publishBetaReportPdf(report, nickname);
+      void sendBetaEvent({
+        eventName: 'downloaded',
+        reportId: report.id,
+        locale,
+        payload: { format: 'pdf' },
+      }).catch(() => undefined);
+      setPdfStatus('idle');
+    } catch (error) {
+      reportBetaClientError('pdf_download', error, locale);
+      setPdfStatus('error');
+    }
+  }, [report, nickname, pdfStatus, locale]);
+
+  useEffect(() => {
+    if (!autoPdf || !report || autoPdfStarted.current) return;
+    autoPdfStarted.current = true;
+    void handlePdf();
+    navigate(`/beta/result/${report.id}`, { replace: true });
+  }, [autoPdf, report, handlePdf, navigate]);
 
   if (reportQuery.isLoading) {
     return (
@@ -124,23 +170,6 @@ export default function BetaResultPage() {
     );
   }
 
-  const handlePdf = async () => {
-    if (pdfStatus === 'loading') return;
-    setPdfStatus('loading');
-    try {
-      await publishBetaReportPdf(report, nickname);
-      void sendBetaEvent({
-        eventName: 'downloaded',
-        reportId: report.id,
-        locale,
-        payload: { format: 'pdf' },
-      }).catch(() => undefined);
-      setPdfStatus('idle');
-    } catch {
-      setPdfStatus('error');
-    }
-  };
-
   const buildCard = (): ResultCard => ({
     quizTitle: report.title,
     resultTitle: report.interpretation?.title || t('beta.result.eyebrow'),
@@ -155,7 +184,9 @@ export default function BetaResultPage() {
   });
 
   const handleDownloadCard = () => {
-    void downloadResultCard(buildCard(), 'png');
+    void downloadResultCard(buildCard(), 'png').catch((error) =>
+      reportBetaClientError('card_download', error, locale),
+    );
     void sendBetaEvent({
       eventName: 'downloaded',
       reportId: report.id,
@@ -183,7 +214,8 @@ export default function BetaResultPage() {
         locale,
       }).catch(() => undefined);
       setShareStatus('idle');
-    } catch {
+    } catch (error) {
+      reportBetaClientError('card_share', error, locale);
       setShareStatus('error');
     }
   };

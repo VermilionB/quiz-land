@@ -6,12 +6,13 @@ import {
   Flag,
 } from 'lucide-react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 import {
   finishBetaAttempt,
+  reportBetaClientError,
   startBetaAttempt,
   submitBetaAnswer,
 } from '@/features/beta/api';
@@ -57,6 +58,17 @@ export default function BetaTestPage() {
   });
 
   const attempt = attemptQuery.data;
+  const reportedAttemptError = useRef<unknown>(null);
+
+  useEffect(() => {
+    if (
+      attemptQuery.isError &&
+      attemptQuery.error !== reportedAttemptError.current
+    ) {
+      reportedAttemptError.current = attemptQuery.error;
+      reportBetaClientError('attempt_load', attemptQuery.error, locale);
+    }
+  }, [attemptQuery.isError, attemptQuery.error, locale]);
 
   useEffect(() => {
     if (!attempt || initializedAttemptId === attempt.id) return;
@@ -87,6 +99,7 @@ export default function BetaTestPage() {
     mutationFn: ({ questionId, optionId }: { questionId: string; optionId: string }) =>
       submitBetaAnswer(attempt!.id, { questionId, optionId }),
     onError: (error) => {
+      reportBetaClientError('answer_save', error, locale);
       setClientError(
         error instanceof Error ? error.message : t('beta.saveError'),
       );
@@ -96,9 +109,10 @@ export default function BetaTestPage() {
   const finishMutation = useMutation({
     mutationFn: () => finishBetaAttempt(attempt!.id, locale),
     onSuccess: (report) => {
-      navigate(`/beta/result/${report.id}`, { replace: true });
+      navigate(`/beta/result/${report.id}?autopdf=1`, { replace: true });
     },
     onError: (error) => {
+      reportBetaClientError('attempt_finish', error, locale);
       setClientError(
         error instanceof Error ? error.message : t('beta.saveError'),
       );

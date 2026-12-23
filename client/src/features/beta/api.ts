@@ -1,11 +1,23 @@
+import { retrieveLaunchParams } from '@tma.js/sdk-react';
+
 import { api } from '@/shared/api';
 import type { TBetaAttempt, TBetaReport, TBetaStatus } from './types';
+
+function getPlatform(): string | undefined {
+  try {
+    return retrieveLaunchParams().tgWebAppPlatform || undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 export const getBetaStatus = async (params: {
   campaign?: string;
   lang: string;
 }): Promise<TBetaStatus> => {
-  const response = await api.get('/beta/status', { params });
+  const response = await api.get('/beta/status', {
+    params: { ...params, platform: getPlatform() },
+  });
   return response?.data;
 };
 
@@ -15,7 +27,10 @@ export const enrollBeta = async (payload: {
   ageConfirmed: boolean;
   locale: string;
 }) => {
-  const response = await api.post('/beta/enroll', payload);
+  const response = await api.post('/beta/enroll', {
+    ...payload,
+    platform: getPlatform(),
+  });
   return response?.data;
 };
 
@@ -24,7 +39,10 @@ export const startBetaAttempt = async (payload: {
   lang: string;
   retake?: boolean;
 }): Promise<TBetaAttempt> => {
-  const response = await api.post('/beta/attempt/start', payload);
+  const response = await api.post('/beta/attempt/start', {
+    ...payload,
+    platform: getPlatform(),
+  });
   return response?.data;
 };
 
@@ -48,7 +66,15 @@ export const finishBetaAttempt = async (
   attemptId: string,
   lang: string,
 ): Promise<TBetaReport> => {
-  const response = await api.post(`/beta/attempt/${attemptId}/finish`, { lang });
+  const response = await api.post(`/beta/attempt/${attemptId}/finish`, {
+    lang,
+    platform: getPlatform(),
+  });
+  return response?.data;
+};
+
+export const deleteBetaMe = async () => {
+  const response = await api.delete('/beta/me');
   return response?.data;
 };
 
@@ -83,6 +109,8 @@ export const getBetaReports = async (
   return response?.data;
 };
 
+export const deleteMyBetaData = deleteBetaMe;
+
 export const getLatestBetaReport = async (
   lang: string,
 ): Promise<TBetaReport | null> => {
@@ -96,14 +124,39 @@ export const sendBetaEvent = async (payload: {
     | 'report_opened'
     | 'downloaded'
     | 'share_clicked'
-    | 'voluntary_feedback';
+    | 'voluntary_feedback'
+    | 'client_error';
   reportId?: string;
   locale?: string;
   payload?: Record<string, unknown>;
 }) => {
-  const response = await api.post('/beta/events', payload);
+  const response = await api.post('/beta/events', {
+    ...payload,
+    platform: getPlatform(),
+  });
   return response?.data;
 };
+
+export function reportBetaClientError(
+  context: string,
+  error: unknown,
+  locale?: string,
+) {
+  const message =
+    error instanceof Error
+      ? error.message
+      : typeof error === 'string'
+        ? error
+        : '';
+  void sendBetaEvent({
+    eventName: 'client_error',
+    locale,
+    payload: {
+      context,
+      ...(message ? { message: message.slice(0, 240) } : {}),
+    },
+  }).catch(() => undefined);
+}
 
 export const getBetaAdminStats = async () => {
   const response = await api.get('/beta/admin/stats');

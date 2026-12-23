@@ -88,6 +88,7 @@ export default function QuizzesPage() {
                 (filters as TProdQuizFilters).difficulty.length +
                 (filters as TProdQuizFilters).duration.length +
                 (filters as TProdQuizFilters).access.length +
+                (filters as TProdQuizFilters).format.length +
                 (filters as TProdQuizFilters).languages.length +
                 (filters as TProdQuizFilters).status.length > 0 ? (
               <Button

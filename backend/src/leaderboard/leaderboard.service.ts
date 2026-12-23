@@ -42,8 +42,10 @@ export class LeaderboardService {
 
   private getExcludedTelegramIds(): Set<string> {
     return new Set(
-      (process.env.LEADERBOARD_EXCLUDED_TELEGRAM_IDS ?? '')
-        .split(',')
+      [
+        ...(process.env.LEADERBOARD_EXCLUDED_TELEGRAM_IDS ?? '').split(','),
+        ...(process.env.BETA_TEST_TELEGRAM_IDS ?? '').split(','),
+      ]
         .map((value) => value.trim())
         .filter(Boolean),
     );
@@ -366,7 +368,14 @@ export class LeaderboardService {
     profiles: Awaited<ReturnType<LeaderboardService['getProfiles']>>,
   ): Promise<{ rows: BoardRow[]; total: number }> {
     const periodStart = this.getPeriodStart(period);
+    const activeVersion = await this.prisma.betaQuizVersion.findFirst({
+      where: { isActive: true },
+      orderBy: { createdAt: 'desc' },
+      select: { id: true },
+    });
+    if (!activeVersion) return { rows: [], total: profiles.length };
     const reports = await this.prisma.betaReport.findMany({
+      where: { attempt: { versionId: activeVersion.id } },
       include: {
         attempt: {
           select: {

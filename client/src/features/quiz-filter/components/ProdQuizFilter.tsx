@@ -8,6 +8,7 @@ import {
   PROD_QUIZ_CATEGORIES,
   PROD_QUIZ_DIFFICULTIES,
   PROD_QUIZ_DURATIONS,
+  PROD_QUIZ_FORMATS,
   PROD_QUIZ_LANGUAGES,
   PROD_QUIZ_SORTS,
   PROD_QUIZ_STATUSES,
@@ -25,6 +26,7 @@ export interface TCatalogMeta {
   duration: Record<string, number>;
   languages: Record<string, number>;
   access: Record<string, number>;
+  formats: Record<string, number>;
 }
 
 interface IProps {
@@ -65,6 +67,9 @@ export const ProdQuizFilter = ({
   );
   const access = PROD_QUIZ_ACCESS.filter(
     (value) => !meta || (meta.access?.[value] ?? 0) > 0,
+  );
+  const formats = PROD_QUIZ_FORMATS.filter(
+    (value) => !meta || (meta.formats?.[value] ?? 0) > 0,
   );
   const languages = PROD_QUIZ_LANGUAGES.filter(
     (value) => !meta || (meta.languages?.[value] ?? 0) > 0,
@@ -192,6 +197,29 @@ export const ProdQuizFilter = ({
                 >
                   {selected && <Check aria-hidden size={15} />}
                   {t(`filter.access.${value}`)}
+                  {valueCount !== undefined ? ` · ${valueCount}` : ''}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <fieldset className={styles.group}>
+          <legend>{t('filter.groups.format')}</legend>
+          <div className={styles.choices}>
+            {formats.map((value) => {
+              const selected = draft.format.includes(value);
+              const valueCount = meta?.formats?.[value];
+              return (
+                <button
+                  key={value}
+                  type='button'
+                  className={styles.chip}
+                  aria-pressed={selected}
+                  onClick={() => handleToggle('format', value)}
+                >
+                  {selected && <Check aria-hidden size={15} />}
+                  {t(`filter.format.${value}`)}
                   {valueCount !== undefined ? ` · ${valueCount}` : ''}
                 </button>
               );

@@ -3,6 +3,8 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  OnModuleDestroy,
+  OnModuleInit,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import {
@@ -42,8 +44,54 @@ const DISCLAIMER: Record<TBetaLocale, string> = {
 };
 
 @Injectable()
-export class BetaService {
+export class BetaService implements OnModuleInit, OnModuleDestroy {
+  private cleanupTimer?: NodeJS.Timeout;
+  private cleanupStartTimer?: NodeJS.Timeout;
+
   constructor(private readonly prisma: PrismaService) {}
+
+  onModuleInit() {
+    if (process.env.BETA_RETENTION_SWEEP === 'false') return;
+    const intervalRaw = Number(
+      process.env.BETA_RETENTION_SWEEP_INTERVAL_MS ?? 24 * 60 * 60 * 1000,
+    );
+    const interval =
+      Number.isFinite(intervalRaw) && intervalRaw >= 60_000
+        ? intervalRaw
+        : 24 * 60 * 60 * 1000;
+    const sweep = () => {
+      void this.runCleanup().catch(() => undefined);
+    };
+    this.cleanupStartTimer = setTimeout(sweep, 10_000);
+    this.cleanupStartTimer.unref?.();
+    this.cleanupTimer = setInterval(sweep, interval);
+    this.cleanupTimer.unref?.();
+  }
+
+  onModuleDestroy() {
+    if (this.cleanupStartTimer) clearTimeout(this.cleanupStartTimer);
+    if (this.cleanupTimer) clearInterval(this.cleanupTimer);
+  }
+
+  private getTestTelegramIds(): Set<string> {
+    return new Set(
+      (process.env.BETA_TEST_TELEGRAM_IDS ?? '')
+        .split(',')
+        .map((value) => value.trim())
+        .filter(Boolean)
+        .slice(0, 5),
+    );
+  }
+
+  private isTestTelegramId(telegramId: string | number): boolean {
+    return this.getTestTelegramIds().has(String(telegramId));
+  }
+
+  private normalizePlatform(raw?: string | null): string | null {
+    if (typeof raw !== 'string') return null;
+    const value = raw.trim().toLowerCase().slice(0, 32);
+    return value || null;
+  }
 
   private normalizeCampaign(raw?: string | null): string {
     const value = (raw ?? '').trim().toLowerCase();
@@ -52,6 +100,22 @@ export class BetaService {
       throw new BadRequestException('Некорректный код приглашения');
     }
     return value;
+  }
+
+  private normalizeCampaignForUser(
+    raw: string | null | undefined,
+    userId: string,
+  ): string {
+    try {
+      return this.normalizeCampaign(raw);
+    } catch (error) {
+      void this.recordEventInternal('invalid_invite', userId, {
+        payload: {
+          campaign: String(raw ?? '').slice(0, 64),
+        } as Prisma.InputJsonValue,
+      });
+      throw error;
+    }
   }
 
   private getSubjectKey(userId: string): string {
@@ -68,6 +132,7 @@ export class BetaService {
     data: {
       campaignCode?: string | null;
       locale?: TBetaLocale;
+      platform?: string | null;
       payload?: Prisma.InputJsonValue;
     } = {},
   ) {
@@ -78,6 +143,7 @@ export class BetaService {
           subjectKey: userId ? this.getSubjectKey(userId) : null,
           campaignCode: data.campaignCode ?? null,
           locale: data.locale ?? null,
+          platform: data.platform ?? null,
           payload: data.payload,
         },
       });
@@ -145,9 +211,15 @@ export class BetaService {
     };
   }
 
-  async getStatus(user: TUser, campaignRaw?: string, langRaw?: string) {
-    const campaignCode = this.normalizeCampaign(campaignRaw);
+  async getStatus(
+    user: TUser,
+    campaignRaw?: string,
+    langRaw?: string,
+    platformRaw?: string,
+  ) {
+    const campaignCode = this.normalizeCampaignForUser(campaignRaw, user.id);
     const locale = normalizeLocale(langRaw, normalizeLocale(user.language_code));
+    const platform = this.normalizePlatform(platformRaw);
     const [settings, quota, version, enrollment] = await Promise.all([
       this.getSettings(),
       this.getQuota(),
@@ -190,6 +262,7 @@ export class BetaService {
     await this.recordEventInternal('visit', user.id, {
       campaignCode,
       locale,
+      platform,
     });
 
     const tasks = version ? parseTasks(version.tasks) : [];
@@ -222,8 +295,12 @@ export class BetaService {
   }
 
   async enroll(user: TUser, dto: BetaEnrollDto) {
-    const campaignCode = this.normalizeCampaign(dto.campaignCode);
+    const campaignCode = this.normalizeCampaignForUser(
+      dto.campaignCode,
+      user.id,
+    );
     const locale = normalizeLocale(dto.locale, normalizeLocale(user.language_code));
+    const platform = this.normalizePlatform(dto.platform);
 
     const existing = await this.prisma.betaEnrollment.findUnique({
       where: { userId: user.id },
@@ -245,8 +322,11 @@ export class BetaService {
 
     let status: BetaEnrollmentStatus = BetaEnrollmentStatus.WAITLIST;
     let quotaClaimed = false;
+    const testUser = this.isTestTelegramId(user.telegramId);
 
-    if (settings.enrollmentEnabled && quota.used < quota.cap) {
+    if (testUser) {
+      status = BetaEnrollmentStatus.ENROLLED;
+    } else if (settings.enrollmentEnabled && quota.used < quota.cap) {
       const update = await this.prisma.betaQuota.updateMany({
         where: { id: 'beta', used: { lt: quota.cap } },
         data: { used: { increment: 1 } },
@@ -273,7 +353,12 @@ export class BetaService {
       await this.recordEventInternal(
         status === BetaEnrollmentStatus.ENROLLED ? 'enrolled' : 'waitlisted',
         user.id,
-        { campaignCode, locale },
+        {
+          campaignCode,
+          locale,
+          platform,
+          payload: testUser ? { testUser: true } : undefined,
+        },
       );
       return { ...this.enrollmentView(created), alreadyEnrolled: false };
     } catch (error) {
@@ -381,6 +466,8 @@ export class BetaService {
 
   async startAttempt(user: TUser, dto: BetaStartAttemptDto) {
     const locale = normalizeLocale(dto.lang, normalizeLocale(user.language_code));
+    const platform = this.normalizePlatform(dto.platform);
+    this.normalizeCampaignForUser(dto.campaignCode, user.id);
     const enrollment = await this.prisma.betaEnrollment.findUnique({
       where: { userId: user.id },
     });
@@ -428,6 +515,7 @@ export class BetaService {
       await this.recordEventInternal('started', user.id, {
         campaignCode: enrollment.campaignCode,
         locale,
+        platform,
         payload: { attemptId: created.id, version: version.version },
       });
       return this.getAttemptView(created, created.version, locale);
@@ -539,6 +627,7 @@ export class BetaService {
 
   async finishAttempt(user: TUser, attemptId: string, dto: BetaFinishAttemptDto) {
     const locale = normalizeLocale(dto.lang, normalizeLocale(user.language_code));
+    const platform = this.normalizePlatform(dto.platform);
     const attempt = await this.prisma.betaAttempt.findUnique({
       where: { id: attemptId },
       include: { version: true, report: true, enrollment: true },
@@ -701,6 +790,7 @@ export class BetaService {
       await this.recordEventInternal('completed', user.id, {
         campaignCode: attempt.enrollment.campaignCode,
         locale,
+        platform,
         payload: { reportId: report.id, score, maxScore },
       });
     }
@@ -880,6 +970,7 @@ export class BetaService {
 
   async recordClientEvent(user: TUser, dto: BetaEventDto) {
     const locale = normalizeLocale(dto.locale, normalizeLocale(user.language_code));
+    const platform = this.normalizePlatform(dto.platform);
     let campaignCode: string | null = null;
     if (dto.reportId) {
       const report = await this.prisma.betaReport.findUnique({
@@ -889,7 +980,12 @@ export class BetaService {
       if (report && report.userId !== user.id) {
         throw new ForbiddenException('Нет доступа к отчёту');
       }
-      if (!report && (dto.eventName === 'report_opened' || dto.eventName === 'downloaded' || dto.eventName === 'share_clicked')) {
+      if (
+        !report &&
+        (dto.eventName === 'report_opened' ||
+          dto.eventName === 'downloaded' ||
+          dto.eventName === 'share_clicked')
+      ) {
         throw new NotFoundException('Отчёт не найден');
       }
     }
@@ -901,49 +997,180 @@ export class BetaService {
 
     if (dto.eventName === 'visit') return { ok: true };
 
-    const payload = { ...(dto.payload ?? {}) };
+    let payload = { ...(dto.payload ?? {}) };
     if (dto.eventName === 'voluntary_feedback' && typeof payload.message === 'string') {
       payload.message = payload.message.slice(0, 2000);
+    }
+    if (dto.eventName === 'client_error') {
+      const context =
+        typeof payload.context === 'string'
+          ? payload.context.slice(0, 64)
+          : 'unknown';
+      const message =
+        typeof payload.message === 'string'
+          ? payload.message.slice(0, 300)
+          : '';
+      payload = message ? { context, message } : { context };
     }
     await this.recordEventInternal(dto.eventName, user.id, {
       campaignCode,
       locale,
+      platform,
       payload: payload as Prisma.InputJsonValue,
     });
     return { ok: true };
   }
 
+  async deleteMyData(user: TUser) {
+    const enrollment = await this.prisma.betaEnrollment.findUnique({
+      where: { userId: user.id },
+    });
+    const reports = await this.prisma.betaReport.findMany({
+      where: { userId: user.id },
+      select: { id: true },
+    });
+    const reportIds = reports.map((report) => report.id);
+    const subjectKey = this.getSubjectKey(user.id);
+    const wasCountedSeat =
+      enrollment?.status === BetaEnrollmentStatus.ENROLLED &&
+      !this.isTestTelegramId(user.telegramId);
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.betaAnalyticsEvent.deleteMany({ where: { subjectKey } });
+      await tx.entitlement.deleteMany({
+        where: { userId: user.id, productType: 'BETA_REPORT' },
+      });
+      await tx.betaReport.deleteMany({ where: { userId: user.id } });
+      await tx.betaAttempt.deleteMany({ where: { userId: user.id } });
+      await tx.betaEnrollment.deleteMany({ where: { userId: user.id } });
+      if (wasCountedSeat) {
+        await tx.betaQuota.updateMany({
+          where: { id: 'beta', used: { gt: 0 } },
+          data: { used: { decrement: 1 } },
+        });
+      }
+      await tx.adminAudit.create({
+        data: {
+          action: 'beta.user.delete',
+          actorTelegramId: 'self-service',
+          details: {
+            reports: reportIds.length,
+            hadEnrollment: Boolean(enrollment),
+            releasedQuotaSeat: wasCountedSeat,
+          } as Prisma.InputJsonValue,
+        },
+      });
+    });
+
+    return {
+      ok: true,
+      deletedReports: reportIds.length,
+      hadEnrollment: Boolean(enrollment),
+    };
+  }
+
   async adminStats() {
-    const [settings, quota, enrollmentGroups, campaignGroups, attempts, reports, events, enrollments] =
+    const testIds = this.getTestTelegramIds();
+    const [settings, quota, enrollments, attempts, reportRows, events, testUsers] =
       await Promise.all([
         this.getSettings(),
         this.getQuota(),
-        this.prisma.betaEnrollment.groupBy({
-          by: ['status'],
-          _count: { _all: true },
-        }),
-        this.prisma.betaEnrollment.groupBy({
-          by: ['campaignCode', 'status'],
-          _count: { _all: true },
+        this.prisma.betaEnrollment.findMany({
+          select: {
+            status: true,
+            campaignCode: true,
+            userId: true,
+            user: { select: { telegram_id: true } },
+          },
         }),
         this.prisma.betaAttempt.findMany({
-          select: { id: true, userId: true, status: true, score: true, maxScore: true },
+          select: {
+            id: true,
+            userId: true,
+            status: true,
+            score: true,
+            maxScore: true,
+            user: { select: { telegram_id: true } },
+          },
         }),
-        this.prisma.betaReport.count(),
+        this.prisma.betaReport.findMany({
+          select: { id: true, user: { select: { telegram_id: true } } },
+        }),
         this.prisma.betaAnalyticsEvent.findMany({
-          select: { eventName: true, subjectKey: true },
+          select: {
+            eventName: true,
+            subjectKey: true,
+            platform: true,
+            locale: true,
+            campaignCode: true,
+          },
         }),
-        this.prisma.betaEnrollment.findMany({
-          select: { status: true, createdAt: true, campaignCode: true, userId: true },
-        }),
+        testIds.size
+          ? this.prisma.user.findMany({
+              where: { telegram_id: { in: Array.from(testIds) } },
+              select: { id: true },
+            })
+          : Promise.resolve([] as { id: string }[]),
       ]);
 
+    const isTest = (telegramId: string | number) =>
+      testIds.has(String(telegramId));
+    const testSubjectKeys = new Set(
+      testUsers.map((item) => this.getSubjectKey(item.id)),
+    );
+    const realEnrollments = enrollments.filter(
+      (item) => !isTest(item.user.telegram_id),
+    );
+    const testEnrollments = enrollments.length - realEnrollments.length;
+    const realAttempts = attempts.filter(
+      (attempt) => !isTest(attempt.user.telegram_id),
+    );
+    const realReports = reportRows.filter(
+      (report) => !isTest(report.user.telegram_id),
+    );
+    const realEvents = events.filter(
+      (event) =>
+        !event.subjectKey || !testSubjectKeys.has(event.subjectKey),
+    );
+
     const enrollmentCounts: Record<string, number> = {};
-    for (const group of enrollmentGroups) {
-      enrollmentCounts[group.status] = group._count._all;
+    const campaignsMap = new Map<
+      string,
+      {
+        enrolled: number;
+        waitlist: number;
+        visits: number;
+        visitors: Set<string>;
+      }
+    >();
+    const getCampaign = (campaignCode: string) => {
+      let campaign = campaignsMap.get(campaignCode);
+      if (!campaign) {
+        campaign = {
+          enrolled: 0,
+          waitlist: 0,
+          visits: 0,
+          visitors: new Set<string>(),
+        };
+        campaignsMap.set(campaignCode, campaign);
+      }
+      return campaign;
+    };
+    for (const enrollment of realEnrollments) {
+      enrollmentCounts[enrollment.status] =
+        (enrollmentCounts[enrollment.status] || 0) + 1;
+      const campaign = getCampaign(enrollment.campaignCode || 'unknown');
+      if (enrollment.status === BetaEnrollmentStatus.ENROLLED) {
+        campaign.enrolled++;
+      } else {
+        campaign.waitlist++;
+      }
     }
+
     const eventsMap = new Map<string, { count: number; subjects: Set<string> }>();
-    for (const event of events) {
+    const platformsMap = new Map<string, { count: number; subjects: Set<string> }>();
+    const languagesMap = new Map<string, { count: number; subjects: Set<string> }>();
+    for (const event of realEvents) {
       const entry = eventsMap.get(event.eventName) || {
         count: 0,
         subjects: new Set<string>(),
@@ -951,23 +1178,41 @@ export class BetaService {
       entry.count++;
       if (event.subjectKey) entry.subjects.add(event.subjectKey);
       eventsMap.set(event.eventName, entry);
+      if (event.platform) {
+        const platform = platformsMap.get(event.platform) || {
+          count: 0,
+          subjects: new Set<string>(),
+        };
+        platform.count++;
+        if (event.subjectKey) platform.subjects.add(event.subjectKey);
+        platformsMap.set(event.platform, platform);
+      }
+      if (event.locale) {
+        const language = languagesMap.get(event.locale) || {
+          count: 0,
+          subjects: new Set<string>(),
+        };
+        language.count++;
+        if (event.subjectKey) language.subjects.add(event.subjectKey);
+        languagesMap.set(event.locale, language);
+      }
+      if (event.eventName === 'visit' && event.campaignCode) {
+        const campaign = getCampaign(event.campaignCode);
+        campaign.visits++;
+        if (event.subjectKey) campaign.visitors.add(event.subjectKey);
+      }
     }
-    const campaignsMap = new Map<string, { enrolled: number; waitlist: number }>();
-    for (const group of campaignGroups) {
-      const key = group.campaignCode || 'unknown';
-      const entry = campaignsMap.get(key) || { enrolled: 0, waitlist: 0 };
-      if (group.status === BetaEnrollmentStatus.ENROLLED) entry.enrolled += group._count._all;
-      else entry.waitlist += group._count._all;
-      campaignsMap.set(key, entry);
-    }
-    const startedUsers = new Set(attempts.map((attempt) => attempt.userId)).size;
-    const completedAttempts = attempts.filter(
+
+    const startedUsers = new Set(
+      realAttempts.map((attempt) => attempt.userId),
+    ).size;
+    const completedAttempts = realAttempts.filter(
       (attempt) => attempt.status === BetaAttemptStatus.COMPLETED,
     );
-
-    const feedbackEvents = events.filter(
-      (event) => event.eventName === 'voluntary_feedback',
-    );
+    const eventCount = (name: string) => eventsMap.get(name)?.count || 0;
+    const invalidInviteCount = eventCount('invalid_invite');
+    const clientErrorCount = eventCount('client_error');
+    const waitlistCount = enrollmentCounts[BetaEnrollmentStatus.WAITLIST] || 0;
 
     return {
       settings: { enrollmentEnabled: settings.enrollmentEnabled },
@@ -977,21 +1222,41 @@ export class BetaService {
         remaining: Math.max(0, quota.cap - quota.used),
       },
       enrollments: {
-        total: enrollments.length,
+        total: realEnrollments.length,
         enrolled: enrollmentCounts[BetaEnrollmentStatus.ENROLLED] || 0,
-        waitlist: enrollmentCounts[BetaEnrollmentStatus.WAITLIST] || 0,
+        waitlist: waitlistCount,
+        testAccounts: testEnrollments,
       },
       attempts: {
-        total: attempts.length,
+        total: realAttempts.length,
         startedUsers,
-        inProgress: attempts.filter(
+        inProgress: realAttempts.filter(
           (attempt) => attempt.status === BetaAttemptStatus.IN_PROGRESS,
         ).length,
         completed: completedAttempts.length,
-        completedUsers: new Set(completedAttempts.map((attempt) => attempt.userId)).size,
+        completedUsers: new Set(
+          completedAttempts.map((attempt) => attempt.userId),
+        ).size,
+        testAttempts: attempts.length - realAttempts.length,
       },
-      reports: reports,
-      feedback: feedbackEvents.length,
+      reports: realReports.length,
+      feedback: eventCount('voluntary_feedback'),
+      refusals: waitlistCount + invalidInviteCount,
+      errors: clientErrorCount + invalidInviteCount,
+      languages: Array.from(languagesMap.entries())
+        .map(([language, entry]) => ({
+          language,
+          count: entry.count,
+          uniqueUsers: entry.subjects.size,
+        }))
+        .sort((a, b) => a.language.localeCompare(b.language)),
+      platforms: Array.from(platformsMap.entries())
+        .map(([platform, entry]) => ({
+          platform,
+          count: entry.count,
+          uniqueUsers: entry.subjects.size,
+        }))
+        .sort((a, b) => a.platform.localeCompare(b.platform)),
       events: Array.from(eventsMap.entries())
         .map(([eventName, entry]) => ({
           eventName,
@@ -1000,7 +1265,13 @@ export class BetaService {
         }))
         .sort((a, b) => a.eventName.localeCompare(b.eventName)),
       campaigns: Array.from(campaignsMap.entries())
-        .map(([campaignCode, counts]) => ({ campaignCode, ...counts }))
+        .map(([campaignCode, counts]) => ({
+          campaignCode,
+          enrolled: counts.enrolled,
+          waitlist: counts.waitlist,
+          visits: counts.visits,
+          uniqueVisitors: counts.visitors.size,
+        }))
         .sort((a, b) => a.campaignCode.localeCompare(b.campaignCode)),
     };
   }
@@ -1114,7 +1385,7 @@ export class BetaService {
           orderBy: { attemptNumber: 'asc' },
           include: { report: true },
         },
-        user: { select: { language: true } },
+        user: { select: { language: true, telegram_id: true } },
       },
       orderBy: { createdAt: 'asc' },
     });
@@ -1122,7 +1393,12 @@ export class BetaService {
     return {
       exportedAt: new Date().toISOString(),
       version: 1,
-      participants: enrollments.map((enrollment) => {
+      participants: enrollments
+        .filter(
+          (enrollment) =>
+            !this.isTestTelegramId(enrollment.user.telegram_id),
+        )
+        .map((enrollment) => {
         const firstAttempt = enrollment.attempts.find(
           (attempt) => attempt.attemptNumber === 1,
         );
@@ -1157,7 +1433,7 @@ export class BetaService {
     };
   }
 
-  async adminCleanup(actor?: TUser) {
+  private async runCleanup() {
     const daysRaw = Number(process.env.BETA_RETENTION_DAYS ?? 90);
     const days =
       Number.isFinite(daysRaw) && daysRaw > 0 ? Math.floor(daysRaw) : 90;
@@ -1167,6 +1443,21 @@ export class BetaService {
       select: { id: true },
     });
     const attemptIds = oldAttempts.map((attempt) => attempt.id);
+    const oldReports = attemptIds.length
+      ? await this.prisma.betaReport.findMany({
+          where: { attemptId: { in: attemptIds } },
+          select: { id: true },
+        })
+      : [];
+    const reportIds = oldReports.map((report) => report.id);
+    const deletedEntitlements = reportIds.length
+      ? await this.prisma.entitlement.deleteMany({
+          where: {
+            productType: 'BETA_REPORT',
+            targetId: { in: reportIds },
+          },
+        })
+      : { count: 0 };
     const deletedReports = attemptIds.length
       ? await this.prisma.betaReport.deleteMany({
           where: { attemptId: { in: attemptIds } },
@@ -1180,25 +1471,26 @@ export class BetaService {
     const deletedEvents = await this.prisma.betaAnalyticsEvent.deleteMany({
       where: { createdAt: { lt: cutoff } },
     });
+    return {
+      retentionDays: days,
+      deletedReports: deletedReports.count,
+      deletedEntitlements: deletedEntitlements.count,
+      deletedAttempts: deletedAttempts.count,
+      deletedEvents: deletedEvents.count,
+    };
+  }
+
+  async adminCleanup(actor?: TUser) {
+    const result = await this.runCleanup();
     if (actor) {
       await this.prisma.adminAudit.create({
         data: {
           action: 'beta.cleanup',
           actorTelegramId: String(actor.telegramId),
-          details: {
-            retentionDays: days,
-            deletedReports: deletedReports.count,
-            deletedAttempts: deletedAttempts.count,
-            deletedEvents: deletedEvents.count,
-          } as Prisma.InputJsonValue,
+          details: result as unknown as Prisma.InputJsonValue,
         },
       });
     }
-    return {
-      retentionDays: days,
-      deletedReports: deletedReports.count,
-      deletedAttempts: deletedAttempts.count,
-      deletedEvents: deletedEvents.count,
-    };
+    return result;
   }
 }

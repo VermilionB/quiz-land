@@ -9,15 +9,18 @@ import {
   RotateCcw,
   ShieldCheck,
   Sparkles,
+  Trash2,
 } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
 
 import {
+  deleteMyBetaData,
   enrollBeta,
   getBetaStatus,
+  reportBetaClientError,
   startBetaAttempt,
 } from '@/features/beta/api';
 import { PageLayout } from '@/layouts/page-layout';
@@ -41,11 +44,20 @@ export default function BetaPage() {
   const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [formError, setFormError] = useState('');
+  const [deleteMessage, setDeleteMessage] = useState('');
 
   const statusQuery = useQuery({
     queryKey: ['betaStatus', campaign, locale],
     queryFn: () => getBetaStatus({ campaign, lang: locale }),
   });
+  const reportedStatusError = useRef<unknown>(null);
+
+  useEffect(() => {
+    if (statusQuery.isError && statusQuery.error !== reportedStatusError.current) {
+      reportedStatusError.current = statusQuery.error;
+      reportBetaClientError('status_load', statusQuery.error, locale);
+    }
+  }, [statusQuery.isError, statusQuery.error, locale]);
 
   const startMutation = useMutation({
     mutationFn: (retake?: boolean) =>
@@ -62,7 +74,34 @@ export default function BetaPage() {
         navigate('/beta/test', { replace: true });
       }
     },
+    onError: (error) => {
+      reportBetaClientError('attempt_start', error, locale);
+    },
   });
+
+  const deleteMutation = useMutation({
+    mutationFn: deleteMyBetaData,
+    onSuccess: () => {
+      setDeleteMessage(t('beta.deleteDone'));
+      void queryClient.invalidateQueries({ queryKey: ['betaStatus'] });
+      void queryClient.invalidateQueries({ queryKey: ['betaAttempt'] });
+      void queryClient.invalidateQueries({ queryKey: ['betaReports'] });
+      void queryClient.invalidateQueries({ queryKey: ['getUserData'] });
+    },
+    onError: (error) => {
+      reportBetaClientError('delete_my_data', error, locale);
+      setDeleteMessage(
+        error instanceof Error ? error.message : t('beta.errorTitle'),
+      );
+    },
+  });
+
+  const handleDeleteMyData = () => {
+    if (deleteMutation.isPending) return;
+    if (!window.confirm(t('beta.deleteConfirm'))) return;
+    setDeleteMessage('');
+    deleteMutation.mutate();
+  };
 
   const enrollMutation = useMutation({
     mutationFn: () =>
@@ -80,6 +119,7 @@ export default function BetaPage() {
       }
     },
     onError: (error) => {
+      reportBetaClientError('enroll', error, locale);
       setFormError(error instanceof Error ? error.message : t('beta.errorTitle'));
     },
   });
@@ -321,6 +361,20 @@ export default function BetaPage() {
             </summary>
             <p>{t('beta.termsText')}</p>
           </details>
+        </section>
+
+        <section className={styles.privacyActions}>
+          <p>{t('beta.deleteHint')}</p>
+          <Button
+            size='sm'
+            style='white'
+            loading={deleteMutation.isPending}
+            onClick={handleDeleteMyData}
+            after={<Trash2 />}
+          >
+            {t('beta.deleteData')}
+          </Button>
+          {deleteMessage && <p className={styles.deleteMessage}>{deleteMessage}</p>}
         </section>
       </div>
     </PageLayout>

@@ -24,6 +24,7 @@ import type { TUser } from '../user/user.decorator';
 import {
   durationBucket,
   isPublished,
+  resultFormatOf,
   type TCatalogFilters,
 } from './quiz-filters';
 
@@ -296,6 +297,7 @@ export class QuizService {
       access: [],
       languages: [],
       status: [],
+      format: [],
     },
   ) {
     try {
@@ -420,6 +422,12 @@ export class QuizService {
           });
           if (!matches) return false;
         }
+        if (
+          filters.format.length > 0 &&
+          !filters.format.includes(resultFormatOf(quiz.scoringAlgorithm))
+        ) {
+          return false;
+        }
         if (filters.status.length > 0 && filters.status.length < 3) {
           const createdAt = new Date(quiz.createdAt).getTime();
           const isNew = createdAt >= newCutoff;
@@ -512,6 +520,7 @@ export class QuizService {
         languages: true,
         accessMode: true,
         reportMode: true,
+        scoringAlgorithm: true,
       },
     });
     const categories: Record<string, number> = {};
@@ -519,6 +528,7 @@ export class QuizService {
     const duration: Record<string, number> = { short: 0, medium: 0, long: 0 };
     const languages: Record<string, number> = {};
     const access: Record<string, number> = { free: 0, paid: 0, premium: 0 };
+    const formats: Record<string, number> = { scores: 0, profile: 0, correct: 0 };
 
     for (const quiz of quizzes) {
       for (const category of quiz.categories || []) {
@@ -542,6 +552,8 @@ export class QuizService {
       }
       if (accessMode === QuizAccessMode.PAID) access.paid++;
       if (reportMode === QuizReportMode.PREMIUM) access.premium++;
+      const format = resultFormatOf(quiz.scoringAlgorithm);
+      formats[format] = (formats[format] || 0) + 1;
     }
 
     return {
@@ -551,6 +563,7 @@ export class QuizService {
       duration,
       languages,
       access,
+      formats,
     };
   }
 

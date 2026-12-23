@@ -188,7 +188,8 @@
       "access": "Quyền truy cập",
       "language": "Ngôn ngữ",
       "status": "Trạng thái",
-      "sort": "Sắp xếp"
+      "sort": "Sắp xếp",
+      "format": "Định dạng kết quả"
     },
     "categories": {
       "educational": "Giáo dục",
@@ -231,6 +232,11 @@
       "popular": "Phổ biến",
       "new": "Mới",
       "duration": "Theo thời lượng"
+    },
+    "format": {
+      "scores": "Điểm số",
+      "profile": "Hồ sơ tính cách",
+      "correct": "Đáp án đúng"
     }
   },
   "create_page": {
@@ -451,9 +457,23 @@
       "refresh": "Làm mới",
       "orders": "Thanh toán Stars",
       "refund": "Hoàn tiền",
-      "noOrders": "Chưa có đơn hàng"
+      "noOrders": "Chưa có đơn hàng",
+      "refusals": "Từ chối",
+      "errors": "Lỗi",
+      "testAccounts": "Tài khoản thử nghiệm",
+      "testAttempts": "Lượt thử nghiệm",
+      "languages": "Ngôn ngữ",
+      "platforms": "Thiết bị",
+      "visits": "Lượt truy cập",
+      "language": "Ngôn ngữ",
+      "platform": "Nền tảng",
+      "unique": "Duy nhất"
     },
-    "retake": "Làm lại"
+    "retake": "Làm lại",
+    "deleteHint": "Bạn có thể xóa dữ liệu beta của mình bất cứ lúc nào: đăng ký, các lượt làm và báo cáo. Thao tác này giải phóng suất beta nhưng giữ hồ sơ QuizLand.",
+    "deleteData": "Xóa dữ liệu beta của tôi",
+    "deleteConfirm": "Xóa đăng ký beta, tất cả lượt làm và báo cáo? Không thể hoàn tác.",
+    "deleteDone": "Đã xóa dữ liệu beta."
   },
   "leaderboard": {
     "title": "Bảng xếp hạng",

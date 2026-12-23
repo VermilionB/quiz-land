@@ -294,6 +294,14 @@ export default function BetaAdminPage() {
             <span>{t('beta.admin.feedback')}</span>
             <strong>{stats.feedback ?? 0}</strong>
           </div>
+          <div className={styles.statCard}>
+            <span>{t('beta.admin.refusals')}</span>
+            <strong>{stats.refusals ?? 0}</strong>
+          </div>
+          <div className={styles.statCard}>
+            <span>{t('beta.admin.errors')}</span>
+            <strong>{stats.errors ?? 0}</strong>
+          </div>
         </section>
 
         <section className={styles.panel}>
@@ -301,6 +309,13 @@ export default function BetaAdminPage() {
           <p>
             {t('beta.admin.enrollmentEnabled')}:{' '}
             <strong>{stats.settings?.enrollmentEnabled ? 'ON' : 'OFF'}</strong>
+          </p>
+          <p>
+            {t('beta.admin.testAccounts')}:{' '}
+            <strong>{stats.enrollments?.testAccounts ?? 0}</strong>
+            {' · '}
+            {t('beta.admin.testAttempts')}:{' '}
+            <strong>{stats.attempts?.testAttempts ?? 0}</strong>
           </p>
           <div className={styles.actions}>
             <Button
@@ -372,6 +387,8 @@ export default function BetaAdminPage() {
               <thead>
                 <tr>
                   <th>Campaign</th>
+                  <th>{t('beta.admin.visits')}</th>
+                  <th>{t('beta.admin.unique')}</th>
                   <th>{t('beta.admin.enrolled')}</th>
                   <th>{t('beta.admin.waitlist')}</th>
                 </tr>
@@ -380,6 +397,8 @@ export default function BetaAdminPage() {
                 {(stats.campaigns || []).map((campaign: any) => (
                   <tr key={campaign.campaignCode}>
                     <td>{campaign.campaignCode}</td>
+                    <td>{campaign.visits ?? 0}</td>
+                    <td>{campaign.uniqueVisitors ?? 0}</td>
                     <td>{campaign.enrolled}</td>
                     <td>{campaign.waitlist}</td>
                   </tr>
@@ -397,7 +416,7 @@ export default function BetaAdminPage() {
                 <tr>
                   <th>Event</th>
                   <th>Count</th>
-                  <th>Unique</th>
+                  <th>{t('beta.admin.unique')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -406,6 +425,54 @@ export default function BetaAdminPage() {
                     <td>{event.eventName}</td>
                     <td>{event.count}</td>
                     <td>{event.uniqueUsers}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className={styles.panel}>
+          <h2>{t('beta.admin.languages')}</h2>
+          <div className={styles.tableWrap}>
+            <table>
+              <thead>
+                <tr>
+                  <th>{t('beta.admin.language')}</th>
+                  <th>Count</th>
+                  <th>{t('beta.admin.unique')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(stats.languages || []).map((item: any) => (
+                  <tr key={item.language}>
+                    <td>{item.language}</td>
+                    <td>{item.count}</td>
+                    <td>{item.uniqueUsers ?? 0}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className={styles.panel}>
+          <h2>{t('beta.admin.platforms')}</h2>
+          <div className={styles.tableWrap}>
+            <table>
+              <thead>
+                <tr>
+                  <th>{t('beta.admin.platform')}</th>
+                  <th>Count</th>
+                  <th>{t('beta.admin.unique')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(stats.platforms || []).map((item: any) => (
+                  <tr key={item.platform}>
+                    <td>{item.platform}</td>
+                    <td>{item.count}</td>
+                    <td>{item.uniqueUsers ?? 0}</td>
                   </tr>
                 ))}
               </tbody>
