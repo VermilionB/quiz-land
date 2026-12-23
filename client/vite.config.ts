@@ -50,7 +50,7 @@ export default defineConfig(({ mode }) => {
       outDir: '../docs',
       emptyOutDir: true,
     },
-    base: '/quiz-land/',
+    base: env.VITE_BASE_PATH || process.env.VITE_BASE_PATH || '/quiz-land/',
   };
 });
 
