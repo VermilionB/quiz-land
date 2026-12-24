@@ -51,7 +51,11 @@ export const QuizType = () => {
                     disabled={isDisabled}
                     active={field.value === 'STRICT_MATCH'}
                     label='Точный ответ (Да / Нет)'
-                    onClick={() => field.onChange('STRICT_MATCH')}
+                    onClick={() =>
+                      field.onChange(
+                        field.value === 'STRICT_MATCH' ? undefined : 'STRICT_MATCH',
+                      )
+                    }
                   />
                   <FieldDescription>
                     Пользователь должен выбрать все правильные варианты ответа (и только их),
@@ -64,7 +68,13 @@ export const QuizType = () => {
                     disabled={isDisabled}
                     active={field.value === 'WEIGHTED_SCALE'}
                     label='Взвешенная шкала (Сумма баллов)'
-                    onClick={() => field.onChange('WEIGHTED_SCALE')}
+                    onClick={() =>
+                      field.onChange(
+                        field.value === 'WEIGHTED_SCALE'
+                          ? undefined
+                          : 'WEIGHTED_SCALE',
+                      )
+                    }
                   />
                   <FieldDescription>
                     Каждый вариант ответа имеет свой вес (например, от 0 до 3 баллов). Баллы за
@@ -77,7 +87,13 @@ export const QuizType = () => {
                     disabled={isDisabled}
                     active={field.value === 'PERSONALITY_TEST'}
                     label='Оценка по категориям'
-                    onClick={() => field.onChange('PERSONALITY_TEST')}
+                    onClick={() =>
+                      field.onChange(
+                        field.value === 'PERSONALITY_TEST'
+                          ? undefined
+                          : 'PERSONALITY_TEST',
+                      )
+                    }
                   />
                   <FieldDescription>
                     Баллы пользователя распределяются между разными категориями (например,

@@ -37,7 +37,8 @@ export const QuestionOptionsList = ({ questionIndex }: IProps) => {
 
   const fieldType = useWatch({ control, name: `questions.${questionIndex}.field` });
   const questionCategories = useWatch({ control, name: 'questionCategories' });
-  const scoringAlgorithm = useWatch({ control, name: 'scoringAlgorithm' });
+  const scoringAlgorithm =
+    useWatch({ control, name: 'scoringAlgorithm' }) || 'STRICT_MATCH';
 
   const categories = useDeferredValue(questionCategories);
 

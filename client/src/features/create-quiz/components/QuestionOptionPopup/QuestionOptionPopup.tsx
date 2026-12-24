@@ -40,7 +40,8 @@ export const QuestionOptionPopup = () => {
     },
   });
 
-  const scoringAlgorithm = useWatch({ control, name: 'scoringAlgorithm' });
+  const scoringAlgorithm =
+    useWatch({ control, name: 'scoringAlgorithm' }) || 'STRICT_MATCH';
   const optionType = useWatch({ control, name: `questions.${questionIndex as number}.field` });
   const questionCategories = useWatch({ control, name: 'questionCategories' });
 
