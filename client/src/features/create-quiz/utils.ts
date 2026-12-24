@@ -1,6 +1,28 @@
 import type { IFormData } from '@/features/create-quiz/types';
 import type { TQuiz } from '@/shared/types/quiz';
 
+export const TITLE_WORD_MAX_LENGTH = 20;
+
+export function findTooLongTitleWord(
+  title: string | null | undefined,
+  maxLength: number = TITLE_WORD_MAX_LENGTH,
+): string | null {
+  if (typeof title !== 'string') return null;
+  for (const rawWord of title.trim().split(/\s+/u)) {
+    const word = rawWord.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+    if (Array.from(word).length > maxLength) return word;
+  }
+  return null;
+}
+
+export const validateTitleWords = (
+  title: string | undefined,
+  t: (key: string, options?: Record<string, unknown>) => string,
+) => {
+  if (!title || !findTooLongTitleWord(title)) return true;
+  return t('validation.word_max_length', { value: TITLE_WORD_MAX_LENGTH });
+};
+
 export const validateDescription =
   ({ min, max }, t) =>
   (value = '') => {

@@ -1,51 +1,121 @@
 import clsx from 'clsx';
 import { ChevronDown } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useClickOutside } from '@/shared/hooks/useClickOutside';
 
 import styles from './Select.module.css';
 
+export interface ISelectOption {
+  value: string;
+  label: string;
+}
+
 interface IProps {
   value: string;
   placeholder?: string;
   onChange: (value: string) => void;
-  options: { value: string; label: string }[];
+  options: ISelectOption[];
+  disabled?: boolean;
+  id?: string;
+  name?: string;
+  ariaLabel?: string;
+  className?: string;
+  menuClassName?: string;
+  size?: 'default' | 'compact';
+  variant?: 'default' | 'pill';
+  emptyText?: string;
 }
 
-export const Select = ({ value, onChange, placeholder = 'Не выбрано', options }: IProps) => {
+export const Select = ({
+  value,
+  onChange,
+  placeholder = 'Выберите значение',
+  options,
+  disabled = false,
+  id,
+  name,
+  ariaLabel,
+  className,
+  menuClassName,
+  size = 'default',
+  variant = 'default',
+  emptyText = 'Нет вариантов',
+}: IProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
 
-  useClickOutside({ ref, onClickOutside: () => setIsOpen(false) });
+  useClickOutside({
+    ref,
+    onClickOutside: () => {
+      if (isOpen) setIsOpen(false);
+    },
+  });
 
-  const handleSetValue = (value: string) => {
+  useEffect(() => {
+    if (disabled && isOpen) setIsOpen(false);
+  }, [disabled, isOpen]);
+
+  const handleSetValue = (nextValue: string) => {
     setIsOpen(false);
-    onChange(value);
+    if (nextValue !== value) onChange(nextValue);
   };
 
-  const label = options?.find((o) => o.value === value)?.label;
+  const label = options.find((option) => option.value === value)?.label;
 
   return (
     <div
       ref={ref}
-      className={styles.select}
+      className={clsx(
+        styles.select,
+        size === 'compact' && styles.compact,
+        variant === 'pill' && styles.pill,
+        disabled && styles.disabled,
+        className,
+      )}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && isOpen) {
+          event.stopPropagation();
+          setIsOpen(false);
+        }
+      }}
     >
       <button
+        id={id}
+        name={name}
         type='button'
-        onClick={() => setIsOpen((v) => !v)}
+        disabled={disabled}
+        aria-label={ariaLabel ?? label ?? placeholder}
+        aria-haspopup='listbox'
+        aria-expanded={isOpen}
+        onClick={() => {
+          if (!disabled) setIsOpen((open) => !open);
+        }}
         className={styles.selectPlaceholder}
       >
-        <p>{label ? label : placeholder}</p>
-        <ChevronDown className={clsx(styles.icon, isOpen && styles.iconRotate)} />
+        <p>{label || placeholder}</p>
+        <ChevronDown
+          aria-hidden
+          className={clsx(styles.icon, isOpen && styles.iconRotate)}
+        />
       </button>
-      <div className={clsx(styles.selectList, isOpen && styles.selectListOpen)}>
+      <div
+        className={clsx(
+          styles.selectList,
+          isOpen && styles.selectListOpen,
+          menuClassName,
+        )}
+        role='listbox'
+        aria-label={ariaLabel ?? label ?? placeholder}
+      >
         <div className={styles.selectListContent}>
           {options.length ? (
             options.map((option) => (
               <button
                 type='button'
                 key={option.value}
+                role='option'
+                aria-selected={value === option.value}
                 className={clsx(
                   styles.selectItem,
                   value === option.value && styles.selectItemActive,
@@ -56,7 +126,7 @@ export const Select = ({ value, onChange, placeholder = 'Не выбрано', o
               </button>
             ))
           ) : (
-            <p className={styles.selectEmpty}>Список пуст</p>
+            <p className={styles.selectEmpty}>{emptyText}</p>
           )}
         </div>
       </div>

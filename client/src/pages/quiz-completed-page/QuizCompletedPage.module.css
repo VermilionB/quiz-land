@@ -1,5 +1,5 @@
 .premiumSection {
-  margin: 1.5rem 0;
+  margin: 1rem 0 0;
   padding: 1rem;
   border-radius: 1rem;
   background: rgba(255, 255, 255, 0.06);
@@ -35,95 +35,157 @@
 }
 
 .container {
-    padding: var(--default-padding);
+  padding: var(--default-padding);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
-.title {
-    margin-bottom: calc(var(--default-padding) * 2);
-    text-align: center;
-    font-size: 1.5rem;
-    font-weight: 700;
+.posterWrap {
+  width: 100%;
+  min-width: 0;
 }
 
 .poster {
-    margin: auto;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: auto;
+  margin: 0;
+  border-radius: 1rem;
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
-.resultHeader {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1rem;
-    margin-bottom: calc(var(--default-padding) * 2);
+.poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 1rem;
+}
+
+.resultCard {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.title {
+  margin: 0;
+  text-align: left;
+  font-size: 1.35rem;
+  line-height: 1.25;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  hyphens: auto;
 }
 
 .resultInfo {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.85rem;
+  width: 100%;
+  min-width: 0;
 }
 
 .resultTitle {
-    text-align: center;
-    font-weight: 700;
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+  color: #d5d3ef;
+  font-size: 0.9rem;
 }
 
 .resultTime {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .resultTimeIcon {
-    width: 1.25rem;
-    height: 1.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
 }
 
 .resultCategory {
-    padding: 1rem;
-    text-align: center;
-    font-weight: 700;
-    border-radius: 0.5rem;
-    background: rgba(255, 255, 255, 0.1);
+  width: 100%;
+  max-width: 22rem;
+  padding: 1rem;
+  text-align: center;
+  font-weight: 700;
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.1);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .resultProgress {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 70%;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(16rem, 72%);
+  aspect-ratio: 1;
 }
 
 .resultProgressText {
-    display: flex;
-    align-items: center;
-    position: absolute;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .resultTextResult {
-    margin-right: 0.3rem;
-    font-weight: 700;
-    font-size: 110%;
+  margin-right: 0.3rem;
+  font-weight: 700;
+  font-size: 1.4rem;
 }
 
 .resultTextCount {
-    margin-left: 0.3rem;
-    color: rgba(255, 255, 255, 0.5);
-    font-size: 70%;
+  margin-left: 0.3rem;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.9rem;
 }
 
-.actions {
-    margin-bottom: calc(var(--default-padding) * 2);
-    display: grid;
-    gap: 1rem;
+.barsWrap {
+  width: 100%;
+  min-width: 0;
+}
+
+.barsWrap > div {
+  margin-bottom: 0;
 }
 
 .feedbackNotice {
-    margin-bottom: calc(var(--default-padding));
-    padding: 0.5rem 1rem;
-    border-radius: 0.5rem;
-    font-size: 0.85rem;
-    border-left: 3px solid #0ca6ff;
-    background-color: rgba(255,255,255,0.05);
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  border-left: 3px solid #0ca6ff;
+  background-color: rgba(255, 255, 255, 0.05);
+  overflow-wrap: anywhere;
+}
+
+.resultCard :global(.description) {
+  margin-top: 0;
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  margin-top: 0;
+  display: grid;
+  gap: 1rem;
 }

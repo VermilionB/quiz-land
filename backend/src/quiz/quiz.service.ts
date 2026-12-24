@@ -27,6 +27,10 @@ import {
   resultFormatOf,
   type TCatalogFilters,
 } from './quiz-filters';
+import {
+  findTooLongTitleWord,
+  QUIZ_TITLE_WORD_MAX_LENGTH,
+} from './quiz-title';
 
 const getImagePath = (quizId: string, image: string) =>
   `uploads/quizzes/${quizId}/${image}`;
@@ -53,6 +57,11 @@ export class QuizService {
   async create(createQuizDto: CreateQuizDto, user: TUser) {
     if (!createQuizDto.poster) {
       throw new BadRequestException('Постер обязателен');
+    }
+    if (findTooLongTitleWord(createQuizDto.title)) {
+      throw new BadRequestException(
+        `Каждое слово в названии — не более ${QUIZ_TITLE_WORD_MAX_LENGTH} символов`,
+      );
     }
 
     const quizId = uuid();
@@ -117,6 +126,11 @@ export class QuizService {
   }
 
   async update(quizId: string, updateQuizDto: CreateQuizDto, userId: string) {
+    if (findTooLongTitleWord(updateQuizDto.title)) {
+      throw new BadRequestException(
+        `Каждое слово в названии — не более ${QUIZ_TITLE_WORD_MAX_LENGTH} символов`,
+      );
+    }
     try {
       const currentQuiz = await this.prisma.quiz.findUnique({
         where: { id: quizId },

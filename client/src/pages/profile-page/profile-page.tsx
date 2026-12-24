@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { useTranslation } from 'react-i18next';
 import { getBetaReports } from '@/features/beta/api';
-import { QuizCard } from '@/features/quiz/components/QuizCard';
+import { getQuizAccessBadges, QuizCard } from '@/features/quiz/components/QuizCard';
 import { QuizList } from '@/features/quiz/components/QuizList';
 import { PageLayout } from '@/layouts/page-layout';
 import { Button } from '@/shared/components/Button';
@@ -102,6 +102,7 @@ export default function ProfilePage() {
                   ? `completed/${data?.sessions?.[0]?.id}`
                   : `quiz/${data.id}`
               }
+              badges={getQuizAccessBadges(data)}
               actions={profileActiveTab === 'my' && <CardActions item={data} />}
             />
           )}

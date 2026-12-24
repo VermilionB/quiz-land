@@ -93,6 +93,28 @@ const recordsForLocale = () => {
 };
 const sessions = new Map<string, TQuizSession>();
 const files = new Map<string, string>();
+
+const localDateKey = (date: Date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(
+    date.getDate(),
+  ).padStart(2, '0')}`;
+
+const buildDemoWeeklyActivity = () => {
+  const counts = new Map<string, number>();
+  for (const session of sessions.values()) {
+    if (session.status !== 'COMPLETED') continue;
+    const at = new Date(session.completedAt || session.updatedAt);
+    const key = localDateKey(at);
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today.getTime() - (6 - index) * 24 * 60 * 60 * 1000);
+    const key = localDateKey(date);
+    return { date: key, count: counts.get(key) || 0 };
+  });
+};
 const getQuiz = (id?: string): TQuiz => {
   const quiz = recordsForLocale().find(q => q.id === id);
   if (!quiz) throw new Error(t('demoNotFound'));
@@ -153,7 +175,9 @@ export const demoAdapter: AxiosAdapter = async (config) => {
       quizzes_created: userQuizzes.length,
       quizzes_completed: done.length,
       average_score: done.length ? Math.round(done.reduce((a, s) => a + (s.score || 0), 0) / done.length) : 0,
-      total_time_spent: done.reduce((a, s) => a + s.timeSpentSeconds, 0), joined_at: today, last_active_at: today,
+      total_time_spent: done.reduce((a, s) => a + s.timeSpentSeconds, 0),
+      weekly_activity: buildDemoWeeklyActivity(),
+      joined_at: today, last_active_at: today,
     };
   } else if (entity === 'quiz' && method === 'get') {
     if (action) {

@@ -1,5 +1,7 @@
 import type { TFunction } from 'i18next';
 
+import { validateTitleWords } from './utils';
+
 export const validationRules = (t: TFunction<'translation', undefined>) => ({
   title: {
     required: t('validation.required'),
@@ -11,6 +13,7 @@ export const validationRules = (t: TFunction<'translation', undefined>) => ({
       value: 50,
       message: t('validation.max_length', { value: 50 }),
     },
+    validate: (value: string) => validateTitleWords(value, t),
   },
   description: {
     required: t('validation.required'),

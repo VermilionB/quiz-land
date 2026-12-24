@@ -172,7 +172,6 @@
   align-items: center;
 }
 
-.catalogControls select,
 .catalogControls input {
   padding: 0.45rem 0.55rem;
   border-radius: 0.65rem;
@@ -185,4 +184,8 @@
 
 .catalogControls input[type='number'] {
   width: 5.2rem;
+}
+
+.catalogSelect {
+  max-width: 100%;
 }

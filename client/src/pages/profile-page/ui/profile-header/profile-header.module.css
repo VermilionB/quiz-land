@@ -24,3 +24,7 @@
   font-weight: 700;
   font-size: 0.8rem;
 }
+
+.languageSelect {
+  flex: none;
+}

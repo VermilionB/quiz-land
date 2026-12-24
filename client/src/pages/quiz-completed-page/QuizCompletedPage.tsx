@@ -126,15 +126,17 @@ export default function QuizCompletedPage({ sessionData }: IProps) {
   return (
     <PageLayout>
       <div className={styles.container}>
-        <p className={styles.title}>{quizTitle}</p>
-        <div className={styles.resultHeader}>
-          {poster && (
+        {poster && (
+          <div className={styles.posterWrap}>
             <LazyImage
               className={styles.poster}
               image={buildUrl(poster)}
               title={quizTitle}
             />
-          )}
+          </div>
+        )}
+        <section className={styles.resultCard}>
+          <p className={styles.title}>{quizTitle}</p>
           <div className={styles.resultInfo}>
             <p className={styles.resultTitle}>{t('quizUi.result')}</p>
             {isScoreAlgorithm ? (
@@ -157,12 +159,16 @@ export default function QuizCompletedPage({ sessionData }: IProps) {
               <Time seconds={sessionData.timeSpentSeconds} />
             </div>
           </div>
-        </div>
 
-        {!!categoryStatistic?.length && <ResultBars categoryStatistic={categoryStatistic} />}
+          {!!categoryStatistic?.length && (
+            <div className={styles.barsWrap}>
+              <ResultBars categoryStatistic={categoryStatistic} />
+            </div>
+          )}
 
-        {feedbackNotice && <p className={styles.feedbackNotice}>{feedbackNotice}</p>}
-        {feedback && <Description text={feedback} />}
+          {feedbackNotice && <p className={styles.feedbackNotice}>{feedbackNotice}</p>}
+          {feedback && <Description text={feedback} />}
+        </section>
 
         {IS_DEMO && <ResultExports card={reportCard} />}
         {!IS_DEMO && reportMode === 'PREMIUM' && (

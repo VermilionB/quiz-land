@@ -11,6 +11,7 @@ import { Select } from '@/shared/components/Select';
 import { Toggle } from '@/shared/components/Toggle';
 import { FieldError, FieldLabel } from '@/shared/shadcn/ui/field';
 import { Textarea } from '@/shared/shadcn/ui/textarea';
+import { dismissKeyboard } from '@/shared/utils/dismissKeyboard';
 
 import styles from './QuestionOptionPopup.module.css';
 
@@ -49,6 +50,7 @@ export const QuestionOptionPopup = () => {
     errors?.questions?.[questionIndex]?.options?.[optionIndex]?.image?.message;
 
   const onClose = () => {
+    dismissKeyboard();
     setValue('optionPopup', { isOpen: false, optionIndex, questionIndex });
   };
 

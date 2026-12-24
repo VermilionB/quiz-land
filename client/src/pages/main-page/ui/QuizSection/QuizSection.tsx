@@ -1,7 +1,7 @@
 import { CircleCheckBig } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
-import { QuizCard } from '@/features/quiz/components/QuizCard';
+import { getQuizAccessBadges, QuizCard } from '@/features/quiz/components/QuizCard';
 import { QuizList } from '@/features/quiz/components/QuizList';
 import { Button } from '@/shared/components/Button';
 import { buildUrl } from '@/shared/utils/buildUrl';
@@ -22,6 +22,7 @@ export const QuizSection = () => {
               image={buildUrl(data.poster)}
               title={data.title}
               link={`quiz/${data.id}`}
+              badges={getQuizAccessBadges(data)}
             />
           )}
         />

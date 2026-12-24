@@ -1,0 +1,77 @@
+.weeklyActivity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #d5d3ef;
+}
+
+.chart {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0.2rem;
+  height: 4.6rem;
+  min-width: 0;
+}
+
+.day {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+.count {
+  font-size: 0.58rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #c8c6e3;
+}
+
+.track {
+  flex: 1;
+  width: 100%;
+  max-width: 1.15rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-radius: 0.35rem;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.bar {
+  width: 100%;
+  border-radius: 0.35rem 0.35rem 0 0;
+  background: #80f4d6;
+}
+
+.barZero {
+  height: 2px;
+  background: rgba(200, 198, 227, 0.45);
+}
+
+.weekday {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.56rem;
+  line-height: 1;
+  color: #c8c6e3;
+}
+
+.today .weekday,
+.today .count {
+  color: #80f4d6;
+}

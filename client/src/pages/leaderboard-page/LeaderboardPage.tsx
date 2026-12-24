@@ -14,6 +14,10 @@ import {
 import { PageLayout } from '@/layouts/page-layout';
 import { Button } from '@/shared/components/Button';
 import { Loader } from '@/shared/components/Loader';
+import { Select } from '@/shared/components/Select';
+import { Toggle } from '@/shared/components/Toggle';
+import { Field, FieldLabel } from '@/shared/shadcn/ui/field';
+import { Input } from '@/shared/shadcn/ui/input';
 import { buildUrl } from '@/shared/utils/buildUrl';
 
 import styles from './LeaderboardPage.module.css';
@@ -208,19 +212,20 @@ export default function LeaderboardPage() {
             ))}
           </div>
           {scope === 'quiz' && (
-            <label className={styles.selectLabel}>
-              <span>{t('leaderboard.selectQuiz')}</span>
-              <select
+            <Field>
+              <FieldLabel htmlFor='leaderboard-quiz'>{t('leaderboard.selectQuiz')}</FieldLabel>
+              <Select
+                id='leaderboard-quiz'
                 value={quizId}
-                onChange={(event) => setQuizId(event.target.value)}
-              >
-                {(quizzesQuery.data || []).map((quiz) => (
-                  <option key={quiz.id} value={quiz.id}>
-                    {quiz.title}
-                  </option>
-                ))}
-              </select>
-            </label>
+                onChange={setQuizId}
+                placeholder={t('leaderboard.selectQuiz')}
+                options={(quizzesQuery.data || []).map((quiz) => ({
+                  value: quiz.id,
+                  label: quiz.title,
+                }))}
+                emptyText={t('leaderboard.empty')}
+              />
+            </Field>
           )}
           <p className={styles.rules}>{t(rulesKey)}</p>
           {period === 'week' && board?.periodStart && (
@@ -248,24 +253,26 @@ export default function LeaderboardPage() {
                 <ShieldCheck size={18} />
               </div>
               <div className={styles.form}>
-                <label className={styles.selectLabel}>
-                  <span>{t('leaderboard.nickname')}</span>
-                  <input
+                <Field>
+                  <FieldLabel htmlFor='leaderboard-nickname'>{t('leaderboard.nickname')}</FieldLabel>
+                  <Input
+                    id='leaderboard-nickname'
+                    className={styles.nicknameInput}
                     value={nickname}
                     maxLength={30}
                     placeholder={t('leaderboard.nicknamePlaceholder')}
                     onChange={(event) => setNickname(event.target.value)}
                   />
-                </label>
-                <label className={styles.checkbox}>
-                  <input
-                    type='checkbox'
-                    checked={showAvatar}
+                </Field>
+                <Field>
+                  <Toggle
+                    full
+                    active={showAvatar}
                     disabled={!profile?.avatarAvailable}
-                    onChange={(event) => setShowAvatar(event.target.checked)}
+                    onClick={() => setShowAvatar((value) => !value)}
+                    label={t('leaderboard.showAvatar')}
                   />
-                  <span>{t('leaderboard.showAvatar')}</span>
-                </label>
+                </Field>
                 {formError && <p className={styles.error}>{formError}</p>}
                 <div className={styles.actions}>
                   <Button

@@ -57,3 +57,9 @@
 .editorBtn[data-active='true'] {
   background-color: rgb(172 166 255 / 80%);
 }
+
+.editorBtn svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  stroke-width: 2.4;
+}

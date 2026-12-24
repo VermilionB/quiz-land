@@ -1,7 +1,10 @@
 {
   "language": {
     "label": "Ngôn ngữ ứng dụng",
-    "failed": "Không thể đổi ngôn ngữ."
+    "failed": "Không thể đổi ngôn ngữ.",
+    "ru": "Tiếng Nga",
+    "en": "Tiếng Anh",
+    "vi": "Tiếng Việt"
   },
   "quizUi": {
     "shareApp": "Làm và tạo bài trắc nghiệm trên Quizland!",
@@ -102,7 +105,9 @@
     "betaBadge": "Beta",
     "conditionsTitle": "Điều kiện",
     "accessPaidNote": "Quyền làm bài mở sau khi thanh toán Stars",
-    "reportPremiumNote": "Kết quả cơ bản miễn phí, báo cáo mở rộng và PDF trả phí"
+    "reportPremiumNote": "Kết quả cơ bản miễn phí, báo cáo mở rộng và PDF trả phí",
+    "badgePaid": "Mua một lần",
+    "badgePremium": "Premium"
   },
   "resultExport": {
     "title": "Thẻ kết quả",
@@ -127,7 +132,10 @@
     "description": "Cùng làm hoặc tạo một bài trắc nghiệm nhé!",
     "completed": "Đã làm",
     "created": "Đã tạo",
-    "to_profile": "Đến hồ sơ"
+    "to_profile": "Đến hồ sơ",
+    "weekly_activity": "Hoạt động 7 ngày",
+    "weekly_activity_aria": "Biểu đồ số bài đã hoàn thành trong 7 ngày qua",
+    "activity_day": "{{day}}: {{count}}"
   },
   "main_page": {
     "popular": "Bài trắc nghiệm phổ biến",
@@ -215,8 +223,8 @@
     },
     "access": {
       "free": "Miễn phí",
-      "paid": "Trả phí làm bài",
-      "premium": "Trả phí báo cáo"
+      "paid": "Trả phí",
+      "premium": "Premium"
     },
     "language": {
       "ru": "Русский",
@@ -303,7 +311,12 @@
         "personality": "Đặt tên và chọn điều kiện để hiển thị kết quả này."
       }
     },
-    "check_fields": "Kiểm tra thông tin đã nhập"
+    "check_fields": "Kiểm tra thông tin đã nhập",
+    "editor": {
+      "align_left": "Căn trái",
+      "align_center": "Căn giữa",
+      "align_right": "Căn phải"
+    }
   },
   "validation": {
     "required": "Bắt buộc",
@@ -321,7 +334,8 @@
     },
     "result_feedbacks": {
       "from_greater_than_to": "Giá trị “Từ” không được lớn hơn “Đến”."
-    }
+    },
+    "word_max_length": "Mỗi từ trong tiêu đề tối đa {{value}} ký tự"
   },
   "shared": {
     "load_image": "Tải ảnh lên",
@@ -331,7 +345,9 @@
     "image": {
       "size": "Tệp không được lớn hơn {{value}} MB",
       "format": "Chỉ hỗ trợ tệp PNG và JPEG",
-      "load": "Không tải lên được. Vui lòng thử lại."
+      "load": "Không tải lên được. Vui lòng thử lại.",
+      "max_source": "Tệp quá lớn: tối đa {{value}} MB",
+      "compress_failed": "Không thể chuẩn bị ảnh. Hãy thử tệp khác."
     }
   },
   "beta": {

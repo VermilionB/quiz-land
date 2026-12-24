@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { QuizCard } from '@/features/quiz/components/QuizCard';
+import { getQuizAccessBadges, QuizCard } from '@/features/quiz/components/QuizCard';
 import { QuizCardAuthor } from '@/features/quiz/components/QuizCard/quiz-card-author';
 import { QuizList } from '@/features/quiz/components/QuizList';
 import { PageLayout } from '@/layouts/page-layout';
@@ -16,7 +16,7 @@ import {
   type QuizFilters,
   type TProdQuizFilters,
 } from '@/shared/types/quiz-filter';
-import type { TQuiz, TQuizListType } from '@/shared/types/quiz';
+import type { TQuizListType } from '@/shared/types/quiz';
 import { buildUrl } from '@/shared/utils/buildUrl';
 
 import { QuizzesPageFilter } from './components/QuizzesPageFilter';
@@ -28,18 +28,6 @@ const tabOptions = [
   { label: 'quizzes_page.tab.my', value: 'my' },
   { label: 'quizzes_page.tab.shared', value: 'shared' },
 ];
-
-function accessBadge(t: (key: string, options?: Record<string, unknown>) => string, quiz: TQuiz) {
-  const accessMode = quiz.accessMode ?? 'FREE';
-  const reportMode = quiz.reportMode ?? 'FREE';
-  if (accessMode === 'PAID') {
-    return t('quizUi.paidAccess', { price: quiz.priceXtr ?? 0 });
-  }
-  if (reportMode === 'PREMIUM') {
-    return t('quizUi.premiumReport');
-  }
-  return t('quizUi.free');
-}
 
 export default function QuizzesPage() {
   const { t } = useTranslation();
@@ -106,7 +94,7 @@ export default function QuizzesPage() {
               image={buildUrl(data.poster)}
               title={data.title}
               link={`quiz/${data.id}`}
-              badge={accessBadge(t, data)}
+              badges={getQuizAccessBadges(data)}
               actions={
                 data?.author && (
                   <QuizCardAuthor

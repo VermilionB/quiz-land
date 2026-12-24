@@ -22,6 +22,7 @@ import {
 import { PageLayout } from '@/layouts/page-layout';
 import { Button } from '@/shared/components/Button';
 import { Loader } from '@/shared/components/Loader';
+import { Select } from '@/shared/components/Select';
 
 import styles from './BetaAdminPage.module.css';
 
@@ -66,16 +67,19 @@ function CatalogAdminRow({
         </span>
       </div>
       <div className={styles.catalogControls}>
-        <select
+        <Select
+          className={styles.catalogSelect}
+          size='compact'
+          variant='pill'
           value={mode}
-          onChange={(event) =>
-            setMode(event.target.value as 'FREE' | 'PAID' | 'PREMIUM')
-          }
-        >
-          <option value='FREE'>Бесплатно</option>
-          <option value='PAID'>Платное прохождение</option>
-          <option value='PREMIUM'>Платный отчёт</option>
-        </select>
+          onChange={(value) => setMode(value as 'FREE' | 'PAID' | 'PREMIUM')}
+          ariaLabel='Режим доступа'
+          options={[
+            { value: 'FREE', label: 'Бесплатно' },
+            { value: 'PAID', label: 'Платное прохождение' },
+            { value: 'PREMIUM', label: 'Платный отчёт' },
+          ]}
+        />
         {mode !== 'FREE' && (
           <input
             type='number'
@@ -85,16 +89,21 @@ function CatalogAdminRow({
             aria-label='Цена в Stars'
           />
         )}
-        <select
+        <Select
+          className={styles.catalogSelect}
+          size='compact'
+          variant='pill'
           value={status}
-          onChange={(event) =>
-            setStatus(event.target.value as 'PUBLISHED' | 'UNPUBLISHED' | 'DRAFT')
+          onChange={(value) =>
+            setStatus(value as 'PUBLISHED' | 'UNPUBLISHED' | 'DRAFT')
           }
-        >
-          <option value='PUBLISHED'>Опубликован</option>
-          <option value='UNPUBLISHED'>Снят с публикации</option>
-          <option value='DRAFT'>Черновик</option>
-        </select>
+          ariaLabel='Статус публикации'
+          options={[
+            { value: 'PUBLISHED', label: 'Опубликован' },
+            { value: 'UNPUBLISHED', label: 'Снят с публикации' },
+            { value: 'DRAFT', label: 'Черновик' },
+          ]}
+        />
         <Button
           size='sm'
           style='white'

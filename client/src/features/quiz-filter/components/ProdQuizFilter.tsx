@@ -65,9 +65,7 @@ export const ProdQuizFilter = ({
   const durations = PROD_QUIZ_DURATIONS.filter(
     (value) => !meta || (meta.duration?.[value] ?? 0) > 0,
   );
-  const access = PROD_QUIZ_ACCESS.filter(
-    (value) => !meta || (meta.access?.[value] ?? 0) > 0,
-  );
+  const access = PROD_QUIZ_ACCESS;
   const formats = PROD_QUIZ_FORMATS.filter(
     (value) => !meta || (meta.formats?.[value] ?? 0) > 0,
   );
@@ -113,22 +111,23 @@ export const ProdQuizFilter = ({
     >
       <div className={styles.filters}>
         <fieldset className={styles.group}>
-          <legend>{t('filter.groups.categories')}</legend>
+          <legend>{t('filter.groups.sort')}</legend>
           <div className={styles.choices}>
-            {categories.map((category) => {
-              const selected = draft.categories.includes(category);
-              const categoryCount = meta?.categories?.[category];
+            {PROD_QUIZ_SORTS.map((sort) => {
+              const selected = draft.sort === sort;
               return (
                 <button
-                  key={category}
+                  key={sort}
                   type='button'
                   className={styles.chip}
                   aria-pressed={selected}
-                  onClick={() => handleToggle('categories', category)}
+                  onClick={() => {
+                    onChange({ ...draft, sort: selected ? '' : sort });
+                    vibrationCallback();
+                  }}
                 >
                   {selected && <Check aria-hidden size={15} />}
-                  {t(`filter.categories.${category}`)}
-                  {categoryCount !== undefined ? ` · ${categoryCount}` : ''}
+                  {t(`filter.sort.${sort}`)}
                 </button>
               );
             })}
@@ -175,6 +174,29 @@ export const ProdQuizFilter = ({
                   {selected && <Check aria-hidden size={15} />}
                   {t(`filter.duration.${duration}`)}
                   {valueCount !== undefined ? ` · ${valueCount}` : ''}
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <fieldset className={styles.group}>
+          <legend>{t('filter.groups.categories')}</legend>
+          <div className={styles.choices}>
+            {categories.map((category) => {
+              const selected = draft.categories.includes(category);
+              const categoryCount = meta?.categories?.[category];
+              return (
+                <button
+                  key={category}
+                  type='button'
+                  className={styles.chip}
+                  aria-pressed={selected}
+                  onClick={() => handleToggle('categories', category)}
+                >
+                  {selected && <Check aria-hidden size={15} />}
+                  {t(`filter.categories.${category}`)}
+                  {categoryCount !== undefined ? ` · ${categoryCount}` : ''}
                 </button>
               );
             })}
@@ -265,30 +287,6 @@ export const ProdQuizFilter = ({
                 >
                   {selected && <Check aria-hidden size={15} />}
                   {t(`filter.status.${status}`)}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-
-        <fieldset className={styles.group}>
-          <legend>{t('filter.groups.sort')}</legend>
-          <div className={styles.choices}>
-            {PROD_QUIZ_SORTS.map((sort) => {
-              const selected = draft.sort === sort;
-              return (
-                <button
-                  key={sort}
-                  type='button'
-                  className={styles.chip}
-                  aria-pressed={selected}
-                  onClick={() => {
-                    onChange({ ...draft, sort: selected ? '' : sort });
-                    vibrationCallback();
-                  }}
-                >
-                  {selected && <Check aria-hidden size={15} />}
-                  {t(`filter.sort.${sort}`)}
                 </button>
               );
             })}

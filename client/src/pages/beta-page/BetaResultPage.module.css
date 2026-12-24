@@ -42,6 +42,8 @@
   font-size: clamp(1.5rem, 6.5vw, 2rem);
   line-height: 1.15;
   font-weight: 800;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .scoreRow {

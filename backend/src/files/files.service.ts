@@ -286,7 +286,7 @@ export class FilesService {
 
     if (file.buffer.length > MAX_IMAGE_SIZE_BYTES) {
       throw new BadRequestException(
-        'Размер изображения не должен превышать 1МБ',
+        'Размер изображения не должен превышать 5МБ',
       );
     }
 

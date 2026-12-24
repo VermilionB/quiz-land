@@ -7,6 +7,11 @@ export interface ITelegramUser {
   avatar?: string;
 }
 
+export interface IUserWeeklyActivityItem {
+  date: string;
+  count: number;
+}
+
 export interface IUserProfile {
   id: string;
   telegram_id: string;
@@ -19,6 +24,7 @@ export interface IUserProfile {
   quizzes_completed: number;
   average_score: number;
   total_time_spent: number;
+  weekly_activity?: IUserWeeklyActivityItem[];
   joined_at: string;
   last_active_at: string;
 }

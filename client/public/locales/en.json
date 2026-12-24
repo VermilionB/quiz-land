@@ -22,7 +22,10 @@
     "description": "Take a quiz or make one of your own!",
     "completed": "Completed",
     "created": "Created",
-    "to_profile": "View profile"
+    "to_profile": "View profile",
+    "weekly_activity": "7-day activity",
+    "weekly_activity_aria": "Completed tests over the last 7 days",
+    "activity_day": "{{day}}: {{count}}"
   },
   "main_page": {
     "popular": "Popular quizzes",
@@ -111,8 +114,8 @@
     },
     "access": {
       "free": "Free",
-      "paid": "Paid access",
-      "premium": "Paid report"
+      "paid": "Paid",
+      "premium": "Premium"
     },
     "language": {
       "ru": "Русский",
@@ -199,6 +202,11 @@
         "weighted": "Set the score range this explanation applies to, such as 10 to 20.",
         "personality": "Name this result and specify when it should be shown."
       }
+    },
+    "editor": {
+      "align_left": "Align left",
+      "align_center": "Align center",
+      "align_right": "Align right"
     }
   },
   "validation": {
@@ -217,7 +225,8 @@
     "time_limit": "Maximum duration: 7 hours",
     "result_feedbacks": {
       "from_greater_than_to": "“From” cannot exceed “To”."
-    }
+    },
+    "word_max_length": "Each word in the title must be at most {{value}} characters"
   },
   "shared": {
     "load_image": "Upload image",
@@ -225,14 +234,19 @@
   },
   "errors": {
     "image": {
-      "size": "File size cannot exceed {{value}}MB",
+      "size": "File size cannot exceed {{value}} MB",
       "format": "Only the following files are allowed: PNG, JPEG",
-      "load": "Upload error, please try again later"
+      "load": "Upload error, please try again later",
+      "max_source": "File is too large: maximum {{value}} MB",
+      "compress_failed": "Could not prepare the image. Try another file."
     }
   },
   "language": {
     "label": "App language",
-    "failed": "Couldn't switch languages."
+    "failed": "Couldn't switch languages.",
+    "ru": "Russian",
+    "en": "English",
+    "vi": "Vietnamese"
   },
   "quizUi": {
     "shareApp": "Take and create quizzes in Quizland!",
@@ -333,7 +347,9 @@
     "betaBadge": "Beta",
     "conditionsTitle": "Conditions",
     "accessPaidNote": "Access to the test opens after Stars payment",
-    "reportPremiumNote": "Basic result is free, extended report and PDF are paid"
+    "reportPremiumNote": "Basic result is free, extended report and PDF are paid",
+    "badgePaid": "One-time purchase",
+    "badgePremium": "Premium"
   },
   "beta": {
     "badge": "Closed beta",

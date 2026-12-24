@@ -1,4 +1,4 @@
-import { Controller, Get, Body, Patch } from '@nestjs/common';
+import { Controller, Get, Body, Patch, Query } from '@nestjs/common';
 import { ReqUser, type TUser } from './user.decorator';
 import { UserService } from './user.service';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -7,12 +7,19 @@ import { UpdateUserDto } from './dto/update-user.dto';
 export class UserController {
   constructor(private readonly userService: UserService) {}
   @Get()
-  findOne(@ReqUser() user: TUser) {
-    return this.userService.findOne(user.telegramId);
+  findOne(
+    @ReqUser() user: TUser,
+    @Query('tz_offset') tzOffset?: string,
+  ) {
+    return this.userService.findOne(user.telegramId, tzOffset);
   }
 
   @Patch()
-  update(@ReqUser() user: TUser, @Body() updateUserDto: UpdateUserDto) {
-    return this.userService.update(user.id, updateUserDto);
+  update(
+    @ReqUser() user: TUser,
+    @Body() updateUserDto: UpdateUserDto,
+    @Query('tz_offset') tzOffset?: string,
+  ) {
+    return this.userService.update(user.id, updateUserDto, tzOffset);
   }
 }

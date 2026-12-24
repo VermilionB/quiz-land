@@ -1,5 +1,5 @@
 import { Images, Trash2 } from 'lucide-react';
-import { type ChangeEvent, useRef, useState } from 'react';
+import { type ChangeEvent, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/shared/components/Button';
@@ -12,6 +12,7 @@ interface IProps {
   id?: string;
   name?: string;
   loadedImage: string | null;
+  resetKey?: number;
   onDelete?: () => void;
   onChange: (
     file: File,
@@ -22,11 +23,24 @@ interface IProps {
   ) => void;
 }
 
-export const UploadImageInput = ({ id, loadedImage, name, onDelete, onChange }: IProps) => {
+export const UploadImageInput = ({
+  id,
+  loadedImage,
+  name,
+  resetKey = 0,
+  onDelete,
+  onChange,
+}: IProps) => {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [localImage, setLocalImage] = useState<string | ArrayBuffer | null>(null);
   const [progress, setProgress] = useState<number | null>(0);
+
+  useEffect(() => {
+    if (inputRef.current) inputRef.current.value = '';
+    setLocalImage(null);
+    setProgress(0);
+  }, [resetKey]);
 
   const handleDelete = () => {
     if (inputRef.current?.value) inputRef.current.value = '';
