@@ -2,7 +2,7 @@
   width: 100%;
   max-width: var(--max-app-width);
   margin: 0 auto;
-  padding: calc(var(--padding-top) + 1rem) var(--default-padding) 2rem;
+  padding: var(--default-padding) var(--default-padding) 2rem;
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
