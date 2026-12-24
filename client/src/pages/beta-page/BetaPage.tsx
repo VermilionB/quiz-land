@@ -234,7 +234,7 @@ export default function BetaPage() {
             <div className={styles.actions}>
               <Button
                 after={<ArrowRight />}
-                onClick={() => navigate(`/beta/result/${attempt.reportId}`)}
+                onClick={() => navigate(`/beta/result/${attempt.reportId}`, { replace: true })}
               >
                 {t('beta.openReport')}
               </Button>
@@ -265,7 +265,7 @@ export default function BetaPage() {
               <Button
                 loading={busy}
                 after={<ArrowRight />}
-                onClick={() => navigate('/beta/test')}
+                onClick={() => navigate('/beta/test', { replace: true })}
               >
                 {t('beta.continue')}
               </Button>

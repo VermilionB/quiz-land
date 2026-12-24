@@ -44,6 +44,7 @@ export default function BetaTestPage() {
   const { t, i18n } = useTranslation();
   const locale = normalizeLocale(i18n.resolvedLanguage || i18n.language);
   const navigate = useNavigate();
+  const goBackToBeta = () => navigate('/beta', { replace: true });
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [currentIndex, setCurrentIndex] = useState(0);
   const [initializedAttemptId, setInitializedAttemptId] = useState<string | null>(null);
@@ -157,7 +158,7 @@ export default function BetaTestPage() {
 
   if (attemptQuery.isLoading) {
     return (
-      <PageLayout withNavigation={false} backCallback={() => navigate('/beta')}>
+      <PageLayout withNavigation={false} backCallback={goBackToBeta}>
         <div className={styles.center}>
           <Loader />
           <p>{t('beta.loading')}</p>
@@ -169,13 +170,13 @@ export default function BetaTestPage() {
   if (attemptQuery.isError || !attempt) {
     const error = attemptQuery.error;
     return (
-      <PageLayout withNavigation={false} backCallback={() => navigate('/beta')}>
+      <PageLayout withNavigation={false} backCallback={goBackToBeta}>
         <div className={styles.center}>
           <h2>{t('beta.errorTitle')}</h2>
           <p>
             {error instanceof Error ? error.message : t('beta.notEnrolled')}
           </p>
-          <Button onClick={() => navigate('/beta')} after={<ArrowLeft />}>
+          <Button onClick={goBackToBeta} after={<ArrowLeft />}>
             {t('beta.prev')}
           </Button>
         </div>
@@ -197,7 +198,7 @@ export default function BetaTestPage() {
 
   if (!currentQuestion) {
     return (
-      <PageLayout withNavigation={false} backCallback={() => navigate('/beta')}>
+      <PageLayout withNavigation={false} backCallback={goBackToBeta}>
         <div className={styles.center}>
           <p>{t('beta.loading')}</p>
         </div>
@@ -215,7 +216,7 @@ export default function BetaTestPage() {
   const progressPercent = Math.round(((currentIndex + 1) / total) * 100);
 
   return (
-    <PageLayout withNavigation={false} backCallback={() => navigate('/beta')}>
+    <PageLayout withNavigation={false} backCallback={goBackToBeta}>
       <div className={styles.container}>
         <header className={styles.header}>
           <div>

@@ -60,6 +60,7 @@ export default function BetaResultPage() {
   const { t, i18n } = useTranslation();
   const locale = normalizeLocale(i18n.resolvedLanguage || i18n.language);
   const navigate = useNavigate();
+  const goBackToBeta = () => navigate('/beta', { replace: true });
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const autoPdf = searchParams.get('autopdf') === '1';
@@ -135,7 +136,7 @@ export default function BetaResultPage() {
 
   if (reportQuery.isLoading) {
     return (
-      <PageLayout backCallback={() => navigate('/beta')}>
+      <PageLayout backCallback={goBackToBeta}>
         <div className={styles.center}>
           <Loader />
           <p>{t('beta.result.loading')}</p>
@@ -146,7 +147,7 @@ export default function BetaResultPage() {
 
   if (reportQuery.isError || !report) {
     return (
-      <PageLayout backCallback={() => navigate('/beta')}>
+      <PageLayout backCallback={goBackToBeta}>
         <div className={styles.center}>
           <h2>{t('beta.result.error')}</h2>
           <p>
@@ -161,7 +162,10 @@ export default function BetaResultPage() {
             >
               {t('beta.retry')}
             </Button>
-            <Button to='/beta' after={<ArrowLeft />}>
+            <Button
+              onClick={goBackToBeta}
+              after={<ArrowLeft />}
+            >
               {t('beta.goHome')}
             </Button>
           </div>
@@ -242,7 +246,7 @@ export default function BetaResultPage() {
   };
 
   return (
-    <PageLayout backCallback={() => navigate('/beta')}>
+    <PageLayout backCallback={goBackToBeta}>
       <div className={styles.container}>
         <section className={styles.hero}>
           <p className={styles.eyebrow}>{t('beta.result.eyebrow')}</p>
@@ -490,7 +494,10 @@ export default function BetaResultPage() {
           <Button style='white' to='/' after={<Home />}>
             {t('beta.result.backHome')}
           </Button>
-          <Button to='/beta' after={<FileText />}>
+          <Button
+            onClick={goBackToBeta}
+            after={<FileText />}
+          >
             {t('beta.result.aboutTest')}
           </Button>
         </div>
